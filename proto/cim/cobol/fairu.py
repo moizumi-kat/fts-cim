@@ -22,6 +22,8 @@
     現行は "00" 以外をほぼ ABEND にしている（AWKGFL1-READ-START 等）。
     ここでは値を返すだけにし、どう扱うかは呼ぶ側（各プログラム）に任せる。
 """
+import re
+
 
 SEIJOU    = '00'
 OWARI     = '10'
@@ -56,6 +58,28 @@ def _moji_kagi(hyo, kagi):
         return set()
 
 
+def _kagi_keta(hyo, kagi):
+    """キーの文字列の列の**桁**を返す（char(06) なら 6）。
+
+       ＲＴＲＩＭ をやめて索引を使うために要る。_moji_kagi と対。
+    """
+    try:
+        from .. import schema_gen
+        t = schema_gen.TABLES.get(hyo)
+        if not t:
+            return {}
+        out = {}
+        for c in t['cols']:
+            if c[0] in kagi:
+                m = re.match(r'n?char\((\d+)\)', str(c[1] or ''), re.I)
+                if m:
+                    out[c[0]] = int(m.group(1))
+        return out
+    except KeyError:
+        # 表の定義に無い列。ここだけは起こりうるので空で返す。
+        return {}
+
+
 class Fairu:
     """索引ファイル1つ。ACCESS MODE DYNAMIC（乱＋順）。"""
 
@@ -75,7 +99,8 @@ class Fairu:
         self.db = db
         self._kaa = None
         self._kaa_cols = None
-        self.moji = _moji_kagi(hyo, self.kagi)    # 末尾空白を見ないで比べる列
+        self.moji = _moji_kagi(hyo, self.kagi)    # 文字のキー
+        self.keta = _kagi_keta(hyo, self.kagi)    # その桁（空白詰めに使う）
         self.rec = {}                 # いま読んでいるレコード
         self.status = SEIJOU
         self._ichi = None             # 順読みの位置（キーの値）
@@ -90,12 +115,39 @@ class Fairu:
         return 'rowid AS [_gyo], *' if self.jun else '*'
 
     def _hidari(self, k):
-        """比較の左辺。文字のキーは末尾空白を落として比べる。"""
-        return 'RTRIM(%s)' % self._Q(k) if k in self.moji else self._Q(k)
+        """比較の左辺。**列をそのまま**使う（索引が効くようにするため）。
+
+           ■ ＲＴＲＩＭ をやめた理由（2026-11-29 実測）
+             以前は `RTRIM(列) = ?` と書いていた。読み取り側
+             （db._val）が末尾の半角空白を落とすので、そのままの値で
+             比べると固定長のキーに当たらないからだった。
+             ところがこれでは**索引がまったく使えない**。
+                 RTRIM(SEIBAN) = ?  →  SCAN AGEKFP（全105,838件を走査）
+             1件取るのに 10〜18 ミリ秒かかり、生産実績明細表
+             （Ｄ２０１２０ＰＢ）は作業実績 817,223件を読むため
+             **2時間半たっても終わらなかった**。
+           ■ 代わりにすること
+             **右辺の値を桁いっぱいまで空白で埋める**（_migi）。
+             実データで確かめたところ、文字の列は全件が桁ぴったりに
+             空白詰めされている（ＣＪＩＳＦＰ 817,223件・ＡＪＵＫＦＰ
+             82,285件ほか、桁の違う行は0件）。ＣＯＢＯＬ のレコードも
+             固定長なので、書くときも同じ形になる。
+                 SEIBAN = ?（'610A  '）→ SEARCH … USING INDEX
+        """
+        return self._Q(k)
 
     def _migi(self, k, v):
-        """比較の右辺の値。文字のキーは末尾空白を落とす。"""
-        return v.rstrip(' ') if (k in self.moji and isinstance(v, str)) else v
+        """比較の右辺の値。文字のキーは**桁いっぱいまで空白で埋める**。"""
+        if k in self.moji and isinstance(v, str):
+            n = self.keta.get(k)
+            if n:
+                # **足りない分を空白で埋めるだけ。長い値は切らない。**
+                #   切り詰めると、桁より長い値が**別の行に当たってしまう**
+                #   （黙って違う答えを出す）。長いままなら、桁ぴったりの
+                #   行とは一致しない＝ＲＴＲＩＭ だったころと同じふるまい。
+                return v.ljust(n) if len(v) < n else v
+            return v.rstrip(' ')
+        return v
 
     def _gyochi(self):
         """**行の値の比較**（`(a,b) > (?,?)`）を使えるか。
