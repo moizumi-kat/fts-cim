@@ -21,7 +21,11 @@ import sys, os, pathlib, datetime, types, traceback, collections, signal
 
 ここ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ここ))
-sys.path.insert(0, str(ここ.parent / 'fts-cim-repo' / 'bin'))
+# ＢＩＮ の置き場。正本をそのまま取り出したときは proto と同じ階層に
+# `bin` があり、こちらの作業場では `fts-cim-repo/bin` にある。両方見る。
+for _b in (ここ.parent / 'bin', ここ.parent / 'fts-cim-repo' / 'bin'):
+    if _b.exists():
+        sys.path.insert(0, str(_b))
 try:
     sys.stdout.reconfigure(errors='replace', line_buffering=True)
 except Exception:

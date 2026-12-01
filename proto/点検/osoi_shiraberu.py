@@ -10,7 +10,11 @@ import sys, pathlib, types, datetime, signal, collections, time
 
 ここ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ここ))
-sys.path.insert(0, str(ここ.parent / 'fts-cim-repo' / 'bin'))
+# ＢＩＮ の置き場。正本をそのまま取り出したときは proto と同じ階層に
+# `bin` があり、こちらの作業場では `fts-cim-repo/bin` にある。両方見る。
+for _b in (ここ.parent / 'bin', ここ.parent / 'fts-cim-repo' / 'bin'):
+    if _b.exists():
+        sys.path.insert(0, str(_b))
 sys.path.insert(0, str(ここ / '点検'))
 # zenbu_ugokasu は sys.argv[1] を本数として読むので、先に伏せておく
 NA = sys.argv[1] if len(sys.argv) > 1 else ''

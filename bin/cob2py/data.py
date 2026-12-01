@@ -145,6 +145,32 @@ def yomu(go, hajime, owari, teisu=None):
                 if i + 1 < owari and go[i+1].shu == 'ki' and go[i+1].v == '(':
                     s += '(' + go[i+2].v + ')'
                     i += 3
+                # ■ 編集用のＰＩＣは `,` や `.` で**語が切れる**（2026-11-30 実測）
+                #     PIC  Z,ZZZ,ZZZ,ZZ9.     → 先頭の `Z` だけ拾って1桁
+                #     PIC  ZZZ9.9.            → `ZZZ9` だけ拾って小数が消える
+                #   帳票の金額欄がこれで潰れていた（生産実績明細表の
+                #   生産金額・標準工数・実績工数が出なかった原因）。
+                #   続きの `,`／`.`＋数字をつないで、元の桁に戻す。
+                while i + 1 < owari:
+                    t2 = go[i+1]
+                    if t2.shu == 'ki' and t2.v == ',':
+                        if i + 2 < owari and re.fullmatch(r'[0-9ZzV*]+',
+                                                          str(go[i+2].v)):
+                            s += ',' + go[i+2].v
+                            i += 2
+                            continue
+                        break
+                    if t2.shu == 'ki' and t2.v == '.':
+                        # 小数点か、文の終わりか。**次が 9／Ｚ だけの語**
+                        # のときだけ小数点とみなす（`03` などの階層番号は
+                        # `0` を含むので当たらない）。
+                        if i + 2 < owari and re.fullmatch(r'[9Zz]+',
+                                                          str(go[i+2].v)):
+                            s += '.' + go[i+2].v
+                            i += 2
+                            continue
+                        break
+                    break
                 _pic(ko, s)
             elif t.na('OCCURS'):
                 i += 1

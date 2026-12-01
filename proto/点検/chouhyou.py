@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """帳票を出して、紙（村上様からいただいた出力結果）と比べられる形にする。
 
-     python3 -I 点検/chouhyou.py CD2Z0125            # 工程74 生産実績明細表
-     python3 -I 点検/chouhyou.py CD2Z0221 --byou 300 # 工程192 生産日報
+     python3 -I 点検/chouhyou.py CD2Z0125 --hiki SJKDAY=260908,SJSDAY=260908
+     python3 -I 点検/chouhyou.py CD2Z0221 --byou 300 --hiki SJKDAY=260908
+
+  ＣＬ の `PGM (SJKDAY-?SJKDAY, SJSDAY-?SJSDAY)` に合わせて、
+  **名前で**渡す（村上様の「帳票出力条件.txt」の値をそのまま入れる）。
 
   ■ なぜこれが要るのか
     帳票の中身（見出し・桁・編集）は**ＣＯＢＯＬの中に書かれている**
@@ -22,7 +25,11 @@ import sys, pathlib, signal, datetime
 
 ここ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ここ))
-sys.path.insert(0, str(ここ.parent / 'fts-cim-repo' / 'bin'))
+# ＢＩＮ の置き場。正本をそのまま取り出したときは proto と同じ階層に
+# `bin` があり、こちらの作業場では `fts-cim-repo/bin` にある。両方見る。
+for _b in (ここ.parent / 'bin', ここ.parent / 'fts-cim-repo' / 'bin'):
+    if _b.exists():
+        sys.path.insert(0, str(_b))
 sys.path.insert(0, str(ここ / '点検'))
 try:
     sys.stdout.reconfigure(errors='replace', line_buffering=True)
@@ -35,8 +42,11 @@ if '--byou' in sys.argv:
 SAKI = ''
 if '--saki' in sys.argv:
     SAKI = sys.argv[sys.argv.index('--saki') + 1]
+HIKI = ''
+if '--hiki' in sys.argv:
+    HIKI = sys.argv[sys.argv.index('--hiki') + 1]
 NA = [x for x in sys.argv[1:]
-      if not x.startswith('-') and x not in (str(BYOU), SAKI)]
+      if not x.startswith('-') and x not in (str(BYOU), SAKI, HIKI)]
 sys.argv = [sys.argv[0]]
 
 from cim import db as cimdb
@@ -52,14 +62,17 @@ def _hook():
     moto = Pgm.f_kaku
 
     def kaku(self, f, *soe, **kw):
-        mae = len(self.kaita.get(self._fname(f), []) or [])
-        st = moto(self, f, *soe, **kw)
         na = self._fname(f)
-        ato = self.kaita.get(na) or []
-        if len(ato) > mae:
-            ATSUMETA.append((getattr(self, 'NA', '?'), na,
-                             soe[0] if soe else '', ato[-1]))
-        return st
+        mae = len(self.kaita.get(na, []) or [])
+        try:
+            return moto(self, f, *soe, **kw)
+        finally:
+            # **finally で拾う。** 画面打ち切り（GamenDeta）のように
+            # 中で例外が上がると、return の後ろでは拾えない（実測）。
+            ato = self.kaita.get(na) or []
+            if len(ato) > mae:
+                ATSUMETA.append((getattr(self, 'NA', '?'), na,
+                                 soe[0] if soe else '', ato[-1]))
     Pgm.f_kaku = kaku
 
 
@@ -82,7 +95,12 @@ def main():
     con = cimdb.connect()
     con.execute('BEGIN')
     _hook()
-    j = clmod.Jikkou(con=con, db=cimdb, sousa=Sousa(),
+    # ■ 画面打ち切りを外す（gamen_tome=0）
+    #   ＣＬの実行器は既定で「画面が1枚出たら止める」（gamen_tome=1）。
+    #   帳票も**表の無いファイルへの書き込み**なので同じ扱いになり、
+    #   印刷の1行目で止まっていた（＝印刷0行の原因・2026-11-30 実測）。
+    #   帳票を出すときは最後まで印刷させる。
+    j = clmod.Jikkou(con=con, db=cimdb, sousa=Sousa(), gamen_tome=0,
                      kyou=datetime.datetime(2026, 9, 9, 9, 0))
 
     def tome(s, fr):
@@ -91,7 +109,12 @@ def main():
     signal.alarm(BYOU)
     kekka = '通った'
     try:
-        j.hashiru(NA[0], [])
+        hiki = {}
+        for x in HIKI.split(','):
+            if '=' in x:
+                k, v = x.split('=', 1)
+                hiki[k.strip().upper()] = v.strip()
+        j.hashiru(NA[0], hiki or [])
     except Jikan:
         kekka = '%d秒で終わらない' % BYOU
     except BaseException as e:
@@ -116,6 +139,9 @@ def main():
         for p, fa, r, b in ATSUMETA:
             f.write('%-10s %-10s %-10s %s\n' % (p, fa, r, _moji(b).rstrip()))
     print('   → %s' % saki)
+    # ＣＬ自身の記録（どの命令で何が起きたか）。印刷が0行のとき原因を見るため。
+    for c, g, m in (getattr(j, 'log', None) or [])[-40:]:
+        print('     [CL] %-10s %5s %s' % (c, g, str(m)[:90]))
 
 
 main()

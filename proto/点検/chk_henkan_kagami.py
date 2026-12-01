@@ -12,8 +12,11 @@
 """
 import sys, pathlib, datetime, types
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent
-                       / 'fts-cim-repo' / 'bin'))
+for _b in (pathlib.Path(__file__).resolve().parent.parent.parent / 'bin',
+           pathlib.Path(__file__).resolve().parent.parent.parent
+           / 'fts-cim-repo' / 'bin'):
+    if _b.exists():
+        sys.path.insert(0, str(_b))
 from cim import db as cimdb
 from cim.cobol import vld, a10040po
 from cim.cobol.a10010po import Linkage

@@ -476,6 +476,20 @@ class Pgm:
                 r = self.ryoiki[oya]
                 if na in r.hyo:
                     return r, r.hyo[na]
+            else:
+                # ■ `項目 OF ファイル名` の修飾（2026-11-30 実測）
+                #   ＣＯＢＯＬ は **ＦＤ（ファイル）の名前**でも修飾できる。
+                #       MOVE  SEIMEI OF D20120S1  TO  DT-SEIMEI
+                #   ところが記憶域の名前は 01 レコード名（ＤＦ２０１ＦＤ）
+                #   なので `oya` が見つからず、**下の `self.hyo.get(na)` で
+                #   別の領域の同じ名前の項目**に当たっていた。
+                #   ＝ 黙って違う値を読む。帳票の明細が全行同じ中身で
+                #   出ていた原因（生産実績明細表 D20135PP）。
+                #   レコード全体に付けてある**別名項目**（kumitate の
+                #   `_rec_betsumei` が必ず足す）から、正しい領域を引く。
+                t2 = self.hyo.get(oya)
+                if t2 is not None and na in t2[0].hyo:
+                    return t2[0], t2[0].hyo[na]
         t = self.hyo.get(na)
         if t is None:
             t = self._seigyo_sagasu(na, oya)
@@ -1010,8 +1024,35 @@ class Pgm:
         self._jotai_kaku(f, st)
         return st
 
+    def _from_utsusu(self, rec_na, from_na):
+        """ＷＲＩＴＥ レコード ＦＲＯＭ 領域 の **ＦＲＯＭ** を写す。
+
+           ■ 写せていなかった（2026-11-30 実測）
+             現行の帳票は
+                 WRITE  D20130P1  FROM  DT-010  AFTER  2.
+             のように、**組み立てた行（ＤＴ－０１０）をレコードへ写してから**
+             書く。ところが f_kaku は書き先のレコード（Ｄ２０１３０Ｐ１）の
+             中身をそのまま出していたため、**印刷した行が全部空**だった。
+             生産実績明細表で 800,560 行すべてが空白で出て気づいた。
+             ＷＲＩＴＥ … ＦＲＯＭ は ＣＯＢＯＬ では
+                 MOVE 領域 TO レコード ＋ ＷＲＩＴＥ レコード
+             と同じ。集団項目の ＭＯＶＥ なので**左詰めのバイト写し・
+             余りは空白**。ここでもそのとおりにする。
+             原文 44本・363箇所が該当（帳票が中心）。
+        """
+        r = self.ryoiki.get(rec_na)
+        a = self.ryoiki.get(from_na)
+        if r is None or a is None or r is a:
+            return
+        n = min(len(r.b), len(a.b))
+        r.b[:n] = a.b[:n]
+        if len(r.b) > n:
+            r.b[n:] = b' ' * (len(r.b) - n)
+
     def f_kaku(self, f, *soe, **kw):
         moto = f
+        if soe and isinstance(soe[0], str):
+            self._from_utsusu(moto, soe[0])
         f = self._fname(f)
         fa = self.f.get(f)
         if fa is None:
@@ -1085,6 +1126,21 @@ class Pgm:
            回ごとに入れ直す（入れ忘れると見積総額が 0 のままになった）。"""
         s = self._settou(f)
         if not s:
+            # ■ 接頭辞の無いファイルは**何も写していなかった**（2026-11-30 実測）
+            #   `FD D20120S1. COPY D20120S1 OF XFDLIB.`（JOINING なし）だと
+            #   項目に接頭辞が付かないので、ここで戻ってしまい
+            #   **読んだ中身が記憶域に入らなかった**。
+            #   ＲＥＡＤ は成功（状態00）するのに項目は空白のまま＝
+            #   帳票の明細が全行同じ中身で出ていた原因（Ｄ２０１３５ＰＰ）。
+            #   書き込み側は `_rec_toru_01` で既に直してあったが、
+            #   **読み取り側が残っていた**。同じやり方で写す。
+            #   索引ファイルも同じように写す。一度「順ファイルだけ」に
+            #   絞ったが、それは誤りだった。そのとき抽出が 34,939件→0件
+            #   になったのは、**ＣＬからの日付がまだ届いていなかった**ため
+            #   （届いていない＝範囲が 000000〜999999 のときは、中身が
+            #     空のほうが「全部通る」ので件数が多く見えていただけ）。
+            #   日付が届くようにしたうえで、本来のとおり全ファイルを写す。
+            self._rec_ireru_01(f, fa)
             return
         for na, (r, k) in self.hyo.items():
             if not na.startswith(s) or not k.kata:
@@ -1103,6 +1159,45 @@ class Pgm:
                     self.S(na, fa.rec[retsu])
                 except Exception:
                     pass
+
+    def _rec_ireru_01(self, f, fa):
+        """接頭辞の無いファイルの読み取りを、**その 01 レコードへ**写す。
+
+           `_rec_toru_01`（書き込み側）と同じ見つけ方をする。
+           01 レコードにはファイル名の別名が入っているので、それで
+           レコードを特定し、**型のある項目で、列に同じ名前があるもの**
+           だけを入れる。接頭辞つきの項目名（`１３-SOSICD`）は
+           接頭辞を外した形でも試す。
+        """
+        if fa is None:
+            return
+        for rna, r in self.ryoiki.items():
+            if f not in r.hyo:
+                continue
+            for na, k in r.hyo.items():
+                if not k.kata:
+                    continue
+                kouho = [na]
+                for sep in ('-', '\uff0d'):
+                    if sep in na:
+                        kouho.append(na.split(sep, 1)[1])
+                        break
+                for retsu in kouho:
+                    if k.occurs:
+                        for i in range(k.occurs):
+                            c = self._retsu_na(retsu, i + 1, fa.rec)
+                            if c:
+                                try:
+                                    self.S(na, fa.rec[c], kai=i, oya=rna)
+                                except Exception:
+                                    pass
+                    elif retsu in fa.rec:
+                        try:
+                            self.S(na, fa.rec[retsu], oya=rna)
+                        except Exception:
+                            pass
+                        break
+            return
 
     @staticmethod
     def _retsu_na(moto, n, rec):
@@ -1297,7 +1392,8 @@ class Pgm:
         try:
             # 写し取りの道具（cob2py）の置き場を、呼ぶ側に頼らず自分で通す
             import sys as _sys
-            for _b in (ne / 'fts-cim-repo' / 'bin',
+            for _b in (ne / 'bin', ne.parent / 'bin',
+                       ne / 'fts-cim-repo' / 'bin',
                        ne.parent / 'fts-cim-repo' / 'bin'):
                 if _b.exists() and str(_b) not in _sys.path:
                     _sys.path.insert(0, str(_b))

@@ -24,9 +24,12 @@ import pathlib, re, sys, datetime
 from .hashiru import Pgm, StopRun, ExitProgram, Mikansei, GamenDeta
 
 ここ = pathlib.Path(__file__).resolve().parent
-_BIN = ここ.parent.parent.parent / 'fts-cim-repo' / 'bin'
-if str(_BIN) not in sys.path:
-    sys.path.insert(0, str(_BIN))
+# ＢＩＮ の置き場。正本をそのまま取り出したときは proto と同じ階層の
+# `bin`、こちらの作業場では `fts-cim-repo/bin`。両方見る。
+for _BIN in (ここ.parent.parent.parent / 'bin',
+             ここ.parent.parent.parent / 'fts-cim-repo' / 'bin'):
+    if _BIN.exists() and str(_BIN) not in sys.path:
+        sys.path.insert(0, str(_BIN))
 import cl_parse
 
 MOTO = None          # ＣＬ・ＣＯＢＯＬ の原文置き場（_moto で決める）
@@ -198,13 +201,60 @@ class Jikkou:
                     '/': (a // b if b else 0)}[m.group(2)]
         m = re.match(r'^%([A-Z]+)\s*\((.*)\)$', s, re.I)
         if m:
-            # %LAST(LABEL) など。試作では空にする（記録は残す）
-            return ''
+            return self._kumikomi(m.group(1).upper(), m.group(2), hensu)
         return self._atai(s, hensu)
+
+    def _kumikomi(self, na, naka, hensu):
+        """ＣＬ の組み込み関数。
+
+           ■ 作っていなかったので日付が届かなかった（2026-11-30 実測）
+             ＣＤ２Ｚ０１２５（生産実績明細表）は
+                 IF   ^%CHECK(?SJKDAY)
+                 THEN   ?LSJKDAY := 000000
+                 ELSE   ?LSJKDAY := %INTEGER(?SJKDAY)
+             と書く。すべての `%…()` を空で返していたため
+             **必ず ＴＨＥＮ 側に入り**、抽出範囲が 000000〜999999 に
+             なっていた（紙は 26.09.08〜26.09.08）。
+           ■ 使われている数（全588本）
+             %LAST 1,164 ／ %STRING 375 ／ %CHECK 144 ／ %SBSTR 116
+             ／ %INTEGER 59 ／ %NAME 25
+             %LAST はラベルの最終値を指すが意味が確かめられないので
+             これまでどおり空にし、記録を残す。
+        """
+        hiki = [x.strip() for x in cl_parse._hikisu(naka)] if naka.strip() else []
+        atai = [self._shiki(x, hensu) for x in hiki]
+        a0 = atai[0] if atai else ''
+        if na == 'CHECK':
+            # 値が入っているか（空白だけ・未設定は偽）
+            if a0 is None:
+                return False
+            return bool(str(a0).strip())
+        if na == 'INTEGER':
+            try:
+                return int(str(a0).strip() or 0)
+            except (TypeError, ValueError):
+                return None          # 数にできない → %CHECK が偽になる
+        if na == 'STRING':
+            return str(a0).strip()
+        if na == 'NAME':
+            return str(a0).strip()
+        if na == 'SBSTR':
+            s2 = str(a0)
+            try:
+                i = int(atai[1]) - 1 if len(atai) > 1 else 0
+                n = int(atai[2]) if len(atai) > 2 else None
+            except (TypeError, ValueError):
+                return s2
+            return s2[i:i + n] if n is not None else s2[i:]
+        return ''                    # %LAST ほか（意味が確かめられないもの）
 
     def _joken(self, s, hensu):
         """`?A = '1'` ／ `?A ^= '1'` ／ `ABNORMAL` を真偽にする。"""
         s = s.strip()
+        # ■ 先頭の `^` は**否定**（`IF ^%CHECK(?SJKDAY)`）。
+        #   比較の `^=` と間違えないよう、後ろに `=` が続かないときだけ。
+        if s.startswith('^') and not s[1:2] == '=':
+            return not self._joken(s[1:].strip(), hensu)
         u = s.upper()
         if u in ('ABNORMAL', '@ABNORMAL'):
             return self.pgmec != 0
@@ -409,14 +459,25 @@ class Jikkou:
         if na == 'PGM':
             # `PGM (KUBUN-?KUBUN)` … ＣＬ自身が受け取る引数の名前。
             # 呼ぶ側が名前つき（辞書）で渡したときに結びつける。
+            # ■ 括弧の中は**カンマで区切られた並び**（2026-11-30 実測）
+            #     PGM (SJKDAY-?SJKDAY,SJSDAY-?SJSDAY)
+            #   ひとかたまりのまま最初の `-` で切っていたので、変数名が
+            #   `?SJKDAY,SJSDAY-?SJSDAY` になり、**どちらの引数も入らな
+            #   かった**（生産実績明細表の日付が届かなかった原因）。
             for x in h:
-                y = x.strip().strip('()')
-                k, v = cl_parse._kiiwaado(y)
-                if k and v.startswith('?') and isinstance(hiki, dict):
-                    if k in hiki:
-                        hensu[v.upper()] = hiki[k]
-                    elif k.upper() in hiki:
-                        hensu[v.upper()] = hiki[k.upper()]
+                y = x.strip()
+                if y.startswith('('):
+                    y = y[1:-1] if y.endswith(')') else y[1:]
+                    bu = cl_parse._hikisu(y)
+                else:
+                    bu = [y]
+                for z in bu:
+                    k, v = cl_parse._kiiwaado(z.strip())
+                    if k and v.startswith('?') and isinstance(hiki, dict):
+                        if k in hiki:
+                            hensu[v.upper()] = hiki[k]
+                        elif k.upper() in hiki:
+                            hensu[v.upper()] = hiki[k.upper()]
             return
         if na == 'PARA':
             # `PARA ?A,STRING*6` … 呼ぶ側の値を順に受け取る

@@ -8,8 +8,10 @@ CSV を経由しないので、書き出しで混じる余計なバイトの問�
 """
 import os, sys, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                '..', 'fts-cim-repo', 'bin'))
+for _b in ('bin', os.path.join('fts-cim-repo', 'bin')):
+    _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', _b)
+    if os.path.isdir(_p):
+        sys.path.insert(0, _p)
 try:
     sys.stdout.reconfigure(errors='replace')
 except Exception:

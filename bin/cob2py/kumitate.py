@@ -725,6 +725,17 @@ def kioku_hyo(ne):
                 continue
             ko.append((c.na, c.ichi - k.ichi, c.naga, c.kata, c.keta,
                        c.shou, c.fugo, c.comp, c.occurs, tuple(c.dan)))
+        # ■ 01 レベルが**そのまま項目**のとき（2026-11-30 実測）
+        #     01  LINK-FROM-DAY   PIC S9(009) BINARY.
+        #   子を持たず自分に ＰＩＣ がある形。これまで ko が空のまま
+        #   登録され、**型の無い集団項目**として扱われていた。
+        #   そのため `MOVE LINK-FROM-DAY TO WK-F-DAY` が生のバイトを
+        #   文字として移し、ＣＬから渡した日付が届かなかった
+        #   （生産実績明細表の抽出範囲が 00.00.00〜99.99.00 になった）。
+        #   自分自身を項目として入れる。該当は原文 579本・2,414箇所。
+        if k.kata and not any(x[0] == k.na for x in ko):
+            ko.insert(0, (k.na, 0, k.naga, k.kata, k.keta, k.shou,
+                          k.fugo, k.comp, k.occurs, tuple(k.dan)))
         ko += _filler_seigyo(ko)
         out.append((k.na, k.naga, ko,
                     [(c.na, c.value) for c in k.mina() if c.value is not None]))
