@@ -236,7 +236,9 @@ def main():
         n += 1
 
         # 手順書は 01_ソフト/proto のものを一番上にも置く（見つけやすく）
-        for na in ('★まず これだけ.txt', 'サーバ導入手順書.txt',
+        for na in ('★まず これだけ.txt',
+                   '社内サーバ導入_途中経過へのご回答_20261202.txt',
+                   'サーバ導入手順書.txt',
                    'ＥＣ２導入手順書.txt'):
             p = NE / 'proto' / na
             if p.is_file():
@@ -282,7 +284,7 @@ def main():
                     warui.append('手順書に 8(3) が無い（bat が指している）')
         # 手順書が名前を挙げている bat が、全部入っているか
         import re
-        moji = ''
+        moji = ''   # 文書の中身をつなげたもの（bat と .txt の検めで使う）
         for x in namae:
             if x.endswith(('サーバ導入手順書.txt', 'ＥＣ２導入手順書.txt',
                            'お読みください.txt', '★まず これだけ.txt')):
@@ -294,6 +296,28 @@ def main():
             warui.append('手順書が %s を呼んでいるのに入っていない' % b)
         for b in sorted(aru - yobu):
             warui.append('%s が入っているのに手順書に出てこない' % b)
+        # 文書が名前を挙げている .txt が入っているか（参照切れ）
+        #   以前 `★まず これだけ.txt` が「★第4版の修正点.txt をご覧
+        #   ください」と書いているのに、その紙が入っていなかった。
+        #   ■ 文中から名前を切り出すので、**断片を拾わない**ようにする
+        #     （2026-12-02 実測：`ftscim.db・確認結果.txt` から
+        #       `db・確認結果.txt` を、`★まず これだけ.txt` から
+        #       `これだけ.txt` を拾って誤検出した）
+        aru_txt = set(x.split('/')[-1] for x in namae if x.endswith('.txt'))
+        # これから作られるもの・ログは、入っていなくて当たり前
+        yurusu = {'確認結果.txt', 'torikomi.log'}
+        # 名前に空白は許さない（前の語まで飲み込むため）。空白入りの
+        # 名前（`★まず これだけ.txt`）は、下の末尾一致で拾える。
+        for nama in set(re.findall(
+                r'[★0-9A-Za-zぁ-んァ-ヶ一-龠ａ-ｚＡ-Ｚ０-９ー_\.]+\.txt',
+                moji)):
+            x = nama.strip()
+            if not x or x in yurusu or x in aru_txt:
+                continue
+            # 入っているファイル名の末尾と一致すれば、同じものを指している
+            if any(a.endswith(x) or x.endswith(a) for a in aru_txt):
+                continue
+            warui.append('文書が %s を指しているのに入っていない' % x)
         if any(x.endswith('.db') for x in namae):
             warui.append('データベースが入ってしまっている')
         if any('/tenso/' in x for x in namae):
