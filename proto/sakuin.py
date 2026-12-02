@@ -1,8 +1,19 @@
 # -*- coding: utf-8 -*-
 """索引（インデックス）を張る。
 
-    python sakuin.py          # 張る
-    python sakuin.py --miru   # 何を張るかだけ見る
+    python sakuin.py            # 張る
+    python sakuin.py --miru     # 何を張るかだけ見る
+    python sakuin.py --kakidasu # キーの一覧を sakuin.json に書き出す（開発用）
+
+■ キーの一覧は **sakuin.json から読む**（2026-12-02）
+  以前はキーを**毎回ＣＯＢＯＬ原文から集め直す**作りだった。原文
+  （`../cim/utf8`）は**お渡しする zip にもリポジトリにも入っていない**
+  ため、現地では**黙って「0本の索引を張りました」**になり、
+  読み取りが全表走査のまま＝実用にならなかった（zip から取り出した
+  素の状態で実測）。
+  そこで、原文がある開発側で `--kakidasu` して `sakuin.json` に
+  固めて持ち回る。原文があればそちらからも集められる（後方互換）。
+  キーは現行の FILE-CONTROL そのもので、増減しない性質のもの。
 
 ■ なぜ要るか（2026-11-24 実測）
   現行は索引ファイル（ORGANIZATION INDEXED）なので、COBOL の READ は
@@ -30,17 +41,42 @@ try:
 except Exception:
     pass
 from cim import db as cimdb
-from cim.db import connect, Q
+from cim.db import connect, Q, index_bun
 from cim.schema_gen import TABLES
 from cim.cobol.hashiru import Pgm
 from cob2py import kumitate
 
 MOTO = ここ.parent / 'cim' / 'utf8'
+HYOJI = ここ / 'sakuin.json'          # 書き出しておいたキーの一覧
 
 
-def atsumeru():
-    """849本から {表名: {(列…)}} を集める。"""
+def yomu():
+    """書き出しておいたキーの一覧を読む。無ければ None。"""
+    if not HYOJI.is_file():
+        return None
+    import json
+    nama = json.loads(HYOJI.read_text(encoding='utf-8'))
     out = collections.defaultdict(set)
+    for hyo, kumi in nama.items():
+        if hyo not in TABLES:
+            continue
+        aru = {c[0] for c in TABLES[hyo]['cols']}
+        for retsu in kumi:
+            t = tuple(c for c in retsu if c in aru)
+            if t:
+                out[hyo].add(t)
+    return out or None
+
+
+def atsumeru(genbun_dake=False):
+    """{表名: {(列…)}} を集める。既定は書き出した一覧から。"""
+    if not genbun_dake:
+        a = yomu()
+        if a is not None:
+            return a
+    out = collections.defaultdict(set)
+    if not MOTO.is_dir():
+        return out
     for f in sorted(MOTO.glob('*.COB')):
         try:
             honbun, _d = kumitate.kumu(str(f))
@@ -66,18 +102,47 @@ def atsumeru():
     return out
 
 
+def kakidasu():
+    """ＣＯＢＯＬ原文から集めて sakuin.json に書き出す（開発側だけ）。"""
+    import json
+    if not MOTO.is_dir():
+        print('★ＣＯＢＯＬ原文（%s）がありません。書き出せません。' % MOTO)
+        return 1
+    kagi = atsumeru(genbun_dake=True)
+    nama = {hyo: sorted(list(r) for r in sorted(kagi[hyo]))
+            for hyo in sorted(kagi)}
+    HYOJI.write_text(
+        json.dumps(nama, ensure_ascii=False, indent=1, sort_keys=True) + '\n',
+        encoding='utf-8')
+    print('%s に書き出しました（%d表・キーの組 %d通り）'
+          % (HYOJI.name, len(nama), sum(len(v) for v in nama.values())))
+    return 0
+
+
 def main():
+    if '--kakidasu' in sys.argv:
+        return kakidasu()
     miru = '--miru' in sys.argv
     kagi = atsumeru()
-    print('■ 索引を張る表 %d本（キーの組 %d通り）'
-          % (len(kagi), sum(len(v) for v in kagi.values())))
+    kumi = sum(len(v) for v in kagi.values())
+    print('■ 索引を張る表 %d本（キーの組 %d通り）' % (len(kagi), kumi))
+    # ★0本は「何もしなかった」ので、黙って終わらせない。
+    #   以前これで現地が全表走査のまま動いていた（上の注記）。
+    if kumi == 0:
+        print()
+        print('★索引を1本も張れませんでした。このままでは読み取りが')
+        print('  全表走査になり、実用になりません。')
+        print('  %s が見つからないか、中身が空です。' % HYOJI)
+        print('  このファイルはお渡ししたものに同梱されています。')
+        print('  proto フォルダに置いてから、もう一度実行してください。')
+        return 1
     con = connect()
     n = 0
     for hyo in sorted(kagi):
         for i, retsu in enumerate(sorted(kagi[hyo]), 1):
             na = 'IX_%s_%d' % (hyo, i)
-            bun = ('CREATE INDEX IF NOT EXISTS %s ON %s(%s)'
-                   % (na, Q(hyo), ', '.join(Q(c) for c in retsu)))
+            # 書き方はＳＱＬ ＳｅｒｖｅｒとＳＱＬｉｔｅで違う。db.py に任せる。
+            bun = index_bun(na, hyo, ', '.join(Q(c) for c in retsu))
             if miru:
                 print('   ' + bun)
                 continue

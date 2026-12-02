@@ -265,11 +265,33 @@ class Fairu:
             self._ichi = tuple(r[k] for k in self.kagi)
             self._owari = False
             self.status = SEIJOU
-            self._tsugi_wa_ima = True
+            # ■ 次の ＲＥＡＤ ＮＥＸＴ は**この位置から**（2026-11-30 実測）
+            #   以前は「位置のレコードを1件返し、その次からカーソルを
+            #   `キー > 位置` で開く」形にしていた。キーが重なる
+            #   （同じ作業コード・同じ生産計上日が何件もある）ファイルでは
+            #   **残りを全部飛ばしてしまう**。
+            #   生産実績明細表は作業コード2400・生産計上日20260908 が
+            #   15件あるのに **1件しか拾えなかった**（紙は15行）。
+            #   カーソルを `>=` で開いて、1件目からそこで取る。
+            #
+            #   ■ 速さの代償（2026-12-02 実測）
+            #     1件目をメモリから返さず問い合わせるので、ＳＴＡＲＴ が
+            #     多いものは**約11%遅くなる**（ＣＬ SEIJTCL1：旧52.5〜53.3秒
+            #     → 新58.0〜58.9秒。3回測って再現）。
+            #     答えが間違っているより遅い方を採った（方針1-3）。
+            #     ＣＬ全588本では、旧より**通る本数が増えている**ので
+            #     全体としては得。
+            #     詰めるなら：ＳＴＡＲＴ の時点で前向きカーソルを開いて
+            #     1件目を覗き、ＲＥＡＤ ＮＥＸＴ でそれを使い回せば
+            #     問い合わせ1回に戻せる。共有部分の作り替えになるので、
+            #     やるなら検算①②・858本・ＣＬ・再現検証を通してから。
+            self._tsugi_wa_ima = False
+            self._hajime_kara = True
         return self.status
 
     def _kaa_tojiru(self):
         """開いているカーソルを捨てる。位置が動いたとき・書いたときに呼ぶ。"""
+        self._hajime_kara = False
         k = getattr(self, '_kaa', None)
         if k is not None:
             try:
@@ -302,10 +324,15 @@ class Fairu:
                        % (self._sel(), self._Q(self.hyo), self._junjo()))
                 hiki = ()
             else:
+                # ＳＴＡＲＴ の直後だけ `>=`（その位置のレコードから読む）。
+                # 以降は同じカーソルから続けて取るので、キーが重なって
+                # いても1件ずつ返る。
+                hikaku = '>=' if getattr(self, '_hajime_kara', False) else '>'
                 sql = ('SELECT %s FROM %s WHERE %s ORDER BY %s'
                        % (self._sel(), self._Q(self.hyo),
-                          self._where('>'), self._junjo()))
-                hiki = tuple(self._hikisu(self._ichi, '>'))
+                          self._where(hikaku), self._junjo()))
+                hiki = tuple(self._hikisu(self._ichi, hikaku))
+                self._hajime_kara = False
             self._kaa = self.db.ex(self.con, sql, hiki)
             self._kaa_cols = [d[0] for d in self._kaa.description]
         r = self._kaa.fetchone()

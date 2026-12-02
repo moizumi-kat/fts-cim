@@ -102,6 +102,27 @@ def Q(name):
     """日本語を含む名前を囲む。SQLite も SQL Server も [ ] を受ける。"""
     return '[%s]' % name
 
+
+def index_bun(ix, hyo, cols, driver=None):
+    """索引を張る文を作る。**書き方がＳＱＬ Ｓｅｒｖｅｒと違う**ので1か所にまとめる。
+
+       ix   索引の名前（例 IX_ABUHMP_1）
+       hyo  表の名前（囲んでいない素のもの）
+       cols 列の並び（既に組んだ文字列。例 "[PARTCD], [HINCD]"）
+
+    ■ ＳＱＬ Ｓｅｒｖｅｒ に `IF NOT EXISTS` は無い（2026-12-02）
+      `sakuin.py` が `CREATE INDEX IF NOT EXISTS` を**そのまま**送っていた。
+      ＳＱＬｉｔｅ では通るが、**ＳＱＬ Ｓｅｒｖｅｒ では構文エラー**で
+      索引が1本も張れない。読み替えは `ddl()` の中にしか入っておらず、
+      そこは db.py の静的ＤＤＬだけを通る作りだった。
+      同じ書き分けが2か所にあると必ずずれるので、ここに1つだけ置く。
+    """
+    d = driver or config.DRIVER
+    if d == 'mssql':
+        return ("IF INDEXPROPERTY(OBJECT_ID(N'%s'), N'%s', 'IndexID') IS NULL\n"
+                "CREATE INDEX %s ON %s(%s)" % (hyo, ix, ix, Q(hyo), cols))
+    return 'CREATE INDEX IF NOT EXISTS %s ON %s(%s)' % (ix, Q(hyo), cols)
+
 # ---------------------------------------------------------------- 本システム独自の表
 #   現行システムには無い、このプロトタイプだけの表。名前が現行と混ざらないよう接頭辞をつける。
 LOCAL = """
@@ -175,8 +196,7 @@ def ddl(driver=None):
             m = re.match(r'CREATE INDEX IF NOT EXISTS\s+(\w+)\s+ON\s+(\w+)\s*\((.*)\)\s*$', stmt, re.S | re.I)
             if m:
                 ix, tbl, cols = m.groups()
-                out.append("IF INDEXPROPERTY(OBJECT_ID(N'%s'), N'%s', 'IndexID') IS NULL\n"
-                           "CREATE INDEX %s ON %s(%s)" % (tbl, ix, ix, tbl, cols))
+                out.append(index_bun(ix, tbl, cols, 'mssql'))
                 continue
             out.append(stmt)
         else:

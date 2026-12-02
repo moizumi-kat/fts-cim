@@ -121,6 +121,31 @@ def main():
         print('取り込めなかった表:')
         for t, e in warui:
             print('   %-10s %s' % (t, e))
+
+    # ■ 索引（インデックス）を張る。**取り込みと続けてやる**（2026-12-02）
+    #   現行は索引ファイルなので COBOL の READ はキーで1件を引く。
+    #   索引が無いと**毎回の READ が全表走査**になり、鑑の検算が
+    #   25分かかった（AJBMFP は 880万件）。手順書に書いて人にやらせると
+    #   **張り忘れる**ので、取り込みの最後でこちらから張る。
+    #   既にあれば何もしない（CREATE INDEX IF NOT EXISTS）ので、
+    #   何度流しても害は無い。
+    print()
+    print('■ 索引を張ります（これをしないと動きが数百倍遅くなります）')
+    try:
+        import sakuin
+        if sakuin.main():
+            # 0本だった（キーの一覧が無い等）。黙って終わらせない。
+            print()
+            print('★取り込みは終わりましたが、索引が張れていません。')
+            print('  上の案内のとおりに直してから')
+            print('      python sakuin.py')
+            print('  を実行してください。')
+            return 1
+    except Exception as e:
+        print('   索引を張れませんでした: %s' % e)
+        print('   あとで  python sakuin.py  を実行してください。')
+        return 1
+
     return 0
 
 

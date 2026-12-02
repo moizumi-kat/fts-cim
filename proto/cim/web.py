@@ -10,10 +10,10 @@
                                   S → 営業用工程進捗、K → 打合せ決定内容
                                   ※ K は出図一覧・売上一覧だけ（受注一覧には無い）
 """
-import csv, io, datetime
+import csv, io, datetime, hmac, secrets
 from flask import (Flask, render_template, request, redirect, url_for, abort,
-                   Response, make_response)
-from . import repo, koutei, hearing, jikkou, master
+                   Response, make_response, session)
+from . import repo, koutei, hearing, jikkou, master, config
 from .db import connect
 
 app = Flask(__name__)
@@ -25,6 +25,94 @@ LIST_TITLE= {'J': '日報内訳　受注一覧', 'Z': '日報内訳　出図一�
 LIST_SEL  = {'J': 'J:受票', 'Z': 'J:受注票', 'U': 'J:受注票'}
 OPLBL     = {'J': '受注票照会', 'G': '製番別実行予算集計／検討物件', 'S': '営業用工程進捗', 'K': '打合せ決定内容'}
 NO = {'営業日報照会': 211, '営業日報（Ａ）照会': 212, '営業日報マスタ（目標）メンテナス': 210}
+
+
+# ------------------------------- ログイン（2026-12-02）
+#   社内サーバ（社内ＬＡＮの中）だけなら要りませんが、**クラウドに置くと
+#   ＵＲＬを知っている人なら誰でも全データが見られます**。中身は受注・
+#   売上・原価・取引先・見積の実データ1,491万件なので、外に出す前に
+#   必ず入れる必要があります。
+#   積算コード選定システムと**同じ作り**に揃えています
+#   （メールアドレス＝利用者ＩＤ ＋ 共通パスワード）。
+#
+#     APP_PASSWORD  未設定なら**認証オフ**（社内ＬＡＮでの試用向け）。
+#                   クラウドに置くときは必ず設定してください。
+#     APP_SECRET    未設定だと起動のたびにログインし直しになります。
+APP_PASSWORD = config.setting('APP_PASSWORD', '')
+app.secret_key = config.setting('APP_SECRET', '') or secrets.token_hex(32)
+
+# ログインの要らない行き先（ここ以外は全部ログインが要る）
+_SUTOORU = ('login', 'static')
+
+
+@app.before_request
+def _mon():
+    """全部の画面をまとめて守る。
+
+       画面ごとに付けて回ると**足し忘れ**が出るので、入口で一括にする。
+    """
+    if not APP_PASSWORD:
+        return None
+    if request.endpoint in _SUTOORU:
+        return None
+    if session.get('auth'):
+        return None
+    return redirect('/login')
+
+
+LOGIN_HTML = """<!DOCTYPE html><html lang=ja><head><meta charset=UTF-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>ログイン</title>
+<style>body{font-family:'Yu Gothic',Meiryo,sans-serif;background:#f7f5ef;display:flex;
+align-items:center;justify-content:center;height:100vh;margin:0}
+.box{background:#fff;border:1px solid #d6d1c4;border-radius:10px;padding:32px;width:330px}
+h1{font-size:16px;color:#1e3a28;margin:0 0 4px}
+.s{font-size:12px;color:#6b665c;margin:0 0 18px}
+input{width:100%;padding:10px;border:1px solid #d6d1c4;border-radius:6px;font-size:14px;
+box-sizing:border-box}
+button{width:100%;margin-top:12px;padding:11px;background:#1e3a28;color:#fff;border:0;
+border-radius:6px;font-size:14px;font-weight:700;cursor:pointer}
+.e{color:#c0504d;font-size:12px;margin-top:10px}</style></head>
+<body><form class=box method=post action=/login onsubmit="saveEm()">
+<h1>ＦＴＳ－ＣＩＭ　試作</h1>
+<p class=s>古川電気工業株式会社</p>
+<input type=email name=user id=uid list=emails required autofocus autocomplete=off
+       placeholder="メールアドレス（利用者ＩＤ）" style="margin-bottom:10px">
+<datalist id=emails></datalist>
+<input type=password name=pw placeholder="パスワード">
+<button>ログイン</button>
+{ERR}</form>
+<script>
+function _g(){try{return JSON.parse(localStorage.getItem('ftscim_emails')||'[]')}catch(e){return[]}}
+document.getElementById('emails').innerHTML=_g().map(function(e){
+  return '<option value="'+String(e).replace(/[<>&"]/g,'')+'">'}).join('');
+try{document.getElementById('uid').value=localStorage.getItem('ftscim_email_last')||''}catch(e){}
+function saveEm(){var em=(document.getElementById('uid').value||'').trim();if(!em)return;
+  var l=_g().filter(function(x){return x!==em});l.unshift(em);l=l.slice(0,20);
+  try{localStorage.setItem('ftscim_emails',JSON.stringify(l));
+      localStorage.setItem('ftscim_email_last',em)}catch(e){}}
+</script></body></html>"""
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if not APP_PASSWORD:
+        return redirect('/')
+    if request.method == 'POST':
+        # hmac.compare_digest ＝ 1文字ずつ比べて途中で止めない（当て推量よけ）
+        if hmac.compare_digest(request.form.get('pw', ''), APP_PASSWORD):
+            session['auth'] = True
+            session['user'] = request.form.get('user', '').strip()[:200]
+            return redirect('/')
+        return Response(LOGIN_HTML.replace(
+            '{ERR}', '<div class=e>パスワードが違います</div>'),
+            mimetype='text/html')
+    return Response(LOGIN_HTML.replace('{ERR}', ''), mimetype='text/html')
+
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect('/login')
 
 
 def _nav(cur=None, q=''):
@@ -48,7 +136,8 @@ def _nav(cur=None, q=''):
         cnt = '%d / %d 工程' % (n, len(koutei.all()))
     else:
         cnt = '%d 工程' % len(koutei.all())
-    return {'tree': tree, 'cnt': cnt, 'cur': cur, 'q': q, 'done': done}
+    return {'tree': tree, 'cnt': cnt, 'cur': cur, 'q': q, 'done': done,
+            'riyousha': session.get('user', '') if APP_PASSWORD else ''}
 
 
 @app.route('/')

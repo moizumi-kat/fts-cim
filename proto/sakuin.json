@@ -1,0 +1,2985 @@
+{
+ "ABANMP": [
+  [
+   "DAIBCD"
+  ]
+ ],
+ "ABKNFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "ABUHMP": [
+  [
+   "PARTCD"
+  ]
+ ],
+ "ACHKFP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "AEJGFP": [
+  [
+   "BKENNO",
+   "MITUNO"
+  ],
+  [
+   "CRTBSY",
+   "BKENNO",
+   "MITUNO"
+  ],
+  [
+   "MITUNO"
+  ]
+ ],
+ "AEJKFP": [
+  [
+   "MITUNO",
+   "MITKOB"
+  ]
+ ],
+ "AGEGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "AGEKFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "AGENMP": [
+  [
+   "GENKEY"
+  ]
+ ],
+ "AGGOMP": [
+  [
+   "RKBN"
+  ]
+ ],
+ "AHANMP": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "AHATMP": [
+  [
+   "HATKBN",
+   "HATUCD"
+  ]
+ ],
+ "AHOSMP": [
+  [
+   "BUNRUI"
+  ]
+ ],
+ "AHRGJP": [
+  [
+   "SEIBAN"
+  ],
+  [
+   "WSID"
+  ]
+ ],
+ "AHRKJP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "AHZGJP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "AHZKJP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "AJBGFP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "AJBKFP": [
+  [
+   "MITUNO",
+   "MITKOB"
+  ],
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "AJBMFP": [
+  [
+   "MITUNO",
+   "MITKOB",
+   "GYOBAN"
+  ]
+ ],
+ "AJKNMP": [
+  [
+   "JKNKBN"
+  ]
+ ],
+ "AJSCFP": [
+  [
+   "NENKBN"
+  ],
+  [
+   "NENKBN",
+   "BSYOCD",
+   "TANCD"
+  ],
+  [
+   "NENKBN",
+   "SEGBCD",
+   "SYUJUN"
+  ],
+  [
+   "NENKBN",
+   "SEGBCD",
+   "SYUJUN",
+   "BSYOCD",
+   "TANCD"
+  ]
+ ],
+ "AJSKFP": [
+  [
+   "NENKBN"
+  ],
+  [
+   "NENKBN",
+   "BSYOCD",
+   "TANCD"
+  ]
+ ],
+ "AJUGFP": [
+  [
+   "BSYOCD",
+   "LASTNK",
+   "SEIBAN"
+  ],
+  [
+   "SEIBAN"
+  ]
+ ],
+ "AJUKFP": [
+  [
+   "BSYOCD",
+   "SEIBAN",
+   "JYUKOU"
+  ],
+  [
+   "KANNOK"
+  ],
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "AJZGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "AJZKFP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "AKAKMP": [
+  [
+   "YOBKEY"
+  ]
+ ],
+ "AKJGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "AKJKFP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "ANAMMP": [
+  [
+   "NAMKBN",
+   "NAMCD"
+  ]
+ ],
+ "APCGFP": [
+  [
+   "HENKNO"
+  ]
+ ],
+ "APCKFP": [
+  [
+   "HENKNO",
+   "MITUNO",
+   "MITKOB"
+  ]
+ ],
+ "APCMFP": [
+  [
+   "HENKNO",
+   "MITUNO",
+   "MITKOB",
+   "GYOBAN"
+  ]
+ ],
+ "APCRFP": [
+  [
+   "HENKNO"
+  ],
+  [
+   "MITUNO",
+   "RENDAY",
+   "RENTIM",
+   "HENKNO"
+  ],
+  [
+   "RENDAY",
+   "RENTIM"
+  ]
+ ],
+ "ARERFP": [
+  [
+   "RCRTDY",
+   "RMITNO",
+   "RHENKO"
+  ]
+ ],
+ "ARIRFP": [
+  [
+   "BSYOCD",
+   "SZKBN",
+   "HIZUKE",
+   "SEIBAN"
+  ],
+  [
+   "HIZUKE",
+   "SEIBAN",
+   "SZKBN"
+  ],
+  [
+   "SEIBAN",
+   "HIZUKE",
+   "SZKBN"
+  ]
+ ],
+ "ARKJJP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "ARMIJP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "ARTOJP": [
+  [
+   "HENTOR"
+  ]
+ ],
+ "ASBHMP": [
+  [
+   "BSYOCD",
+   "TANCD"
+  ]
+ ],
+ "ASETMP": [
+  [
+   "SETCD"
+  ]
+ ],
+ "ASIYMP": [
+  [
+   "SIYOCD"
+  ]
+ ],
+ "ASJKFP": [
+  [
+   "NENKBN",
+   "BSYOCD"
+  ]
+ ],
+ "ASOJMP": [
+  [
+   "BSYOCD"
+  ]
+ ],
+ "ASOSMP": [
+  [
+   "BSYOCD",
+   "TANCD"
+  ]
+ ],
+ "ASUNMP": [
+  [
+   "DAIBCD"
+  ],
+  [
+   "DAIBCD",
+   "ROKMEN"
+  ],
+  [
+   "DAIBCD",
+   "SYOMEN"
+  ]
+ ],
+ "ASYRFP": [
+  [
+   "KANTEI",
+   "SEIBAN"
+  ]
+ ],
+ "ATESAKIF": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "ATORMP": [
+  [
+   "TORICD"
+  ]
+ ],
+ "ATYUMP": [
+  [
+   "TYUBCD"
+  ]
+ ],
+ "AUNKMP": [
+  [
+   "KEIKBN",
+   "BSYOCD"
+  ]
+ ],
+ "AURDFP": [
+  [
+   "GYOHEN",
+   "DENNO"
+  ]
+ ],
+ "AURIFP": [
+  [
+   "BSYOCD",
+   "URIDAY",
+   "SEIBAN",
+   "DENNO",
+   "KUBUN",
+   "KOMOKU"
+  ],
+  [
+   "BSYOCD",
+   "URIDAY",
+   "SEIBAN",
+   "KUBUN",
+   "KOMOKU"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "AURRFP": [
+  [
+   "BUSYOC",
+   "URIDAT",
+   "SEIBAN",
+   "DENNO",
+   "KUBUN",
+   "KOMOKU"
+  ],
+  [
+   "DENNO"
+  ]
+ ],
+ "AWKGFP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "AWKKFP": [
+  [
+   "MITUNO",
+   "MITKOB"
+  ]
+ ],
+ "AWKMFP": [
+  [
+   "MITUNO",
+   "MITKOB",
+   "GYOBAN"
+  ]
+ ],
+ "AWKWFP": [
+  [
+   "MITUNO",
+   "MITKOB"
+  ]
+ ],
+ "AYOSMP": [
+  [
+   "NENKBN"
+  ],
+  [
+   "NENKBN",
+   "BSYOCD",
+   "TANCD"
+  ]
+ ],
+ "BANJOHFP": [
+  [
+   "SEIBAN",
+   "SEIKBN",
+   "KOMOKU"
+  ]
+ ],
+ "BIKOUMFP": [
+  [
+   "BIKCOD"
+  ]
+ ],
+ "BKENTOFP": [
+  [
+   "MITUNO",
+   "SEIBAN"
+  ],
+  [
+   "SEIBAN"
+  ],
+  [
+   "SYUCOD",
+   "BUSYOC",
+   "SEIBAN",
+   "MITUNO"
+  ]
+ ],
+ "BSHIKMFP": [
+  [
+   "TAISYR",
+   "BCODE"
+  ]
+ ],
+ "BUHHOSFP": [
+  [
+   "BUHCOD"
+  ]
+ ],
+ "BUMITUFP": [
+  [
+   "WSID",
+   "MITUNO",
+   "KAISHI",
+   "SYUROU",
+   "SEIKBN",
+   "BUHINC"
+  ]
+ ],
+ "CCALMP": [
+  [
+   "KADOUH"
+  ],
+  [
+   "NEN",
+   "TSUKI",
+   "HIZUKE"
+  ]
+ ],
+ "CFKBJP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "DATKBN"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "SIJINO"
+  ]
+ ],
+ "CFKSJP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "CGTLFP": [
+  [
+   "NEN",
+   "SYOKU",
+   "WORKCD"
+  ]
+ ],
+ "CGYOSMFP": [
+  [
+   "TORICD"
+  ]
+ ],
+ "CHENJNFP": [
+  [
+   "JITUNO"
+  ]
+ ],
+ "CHENJRFP": [
+  [
+   "JITUNO"
+  ]
+ ],
+ "CJISFP": [
+  [
+   "JSKOFC",
+   "KJSKBI",
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ],
+  [
+   "SEIBAN",
+   "KJSKBI",
+   "WORKCD",
+   "KOMOKU"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ],
+  [
+   "WORKCD",
+   "KJSKBI"
+  ]
+ ],
+ "CKANCHFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ]
+ ],
+ "CKANJP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ]
+ ],
+ "CKEIJP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "KAMOKU"
+  ]
+ ],
+ "CKJSJP": [
+  [
+   "JISKNO"
+  ]
+ ],
+ "CKMIFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "CKOTMP": [
+  [
+   "WORKCD",
+   "BSYOCD",
+   "KKRICD",
+   "BUNRUI"
+  ]
+ ],
+ "CKTJMP": [
+  [
+   "SEIKBN",
+   "KOTENO"
+  ]
+ ],
+ "CNTJFP": [
+  [
+   "SEIBAN",
+   "RENBAN",
+   "KOTENO",
+   "KOTECD"
+  ]
+ ],
+ "CNTKFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "KOTECD",
+   "KOTENO"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "KOTENO"
+  ]
+ ],
+ "CPOWMP": [
+  [
+   "SEIKBN",
+   "KOTENO",
+   "POWMAX"
+  ]
+ ],
+ "CSAGMP": [
+  [
+   "WORKCD"
+  ]
+ ],
+ "CSEICP": [
+  [
+   "JSKKBN",
+   "SEIBAN",
+   "WORKNY"
+  ],
+  [
+   "JSKNO",
+   "JSKKBN"
+  ]
+ ],
+ "CSEIFP": [
+  [
+   "NENKBN",
+   "BSYOCD",
+   "TANCD",
+   "SEIKBN"
+  ],
+  [
+   "NENKBN",
+   "SEIKBN"
+  ]
+ ],
+ "CSHKMP": [
+  [
+   "SEIKBN"
+  ]
+ ],
+ "CSJIFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD",
+   "SIJIKB",
+   "WRKKBN"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD",
+   "SIJINO"
+  ],
+  [
+   "SIJINO",
+   "SEIBAN",
+   "KOMOKU"
+  ],
+  [
+   "SIJINO",
+   "SEIBAN",
+   "KOMOKU",
+   "WRKKBN"
+  ]
+ ],
+ "CSJPFP": [
+  [
+   "SJIOFC",
+   "WORKCD"
+  ]
+ ],
+ "CSJSFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "SKJDAT"
+  ]
+ ],
+ "CSKHMP": [
+  [
+   "WORKCD",
+   "SEIKBN"
+  ]
+ ],
+ "CSTLFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "CUNIFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "UNITCD"
+  ]
+ ],
+ "CUNIJP": [
+  [
+   "JSKNO"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKNY"
+  ]
+ ],
+ "CZSJFP": [
+  [
+   "SAKSNO",
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ]
+ ],
+ "CZSJJP": [
+  [
+   "SAKSNO",
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ]
+ ],
+ "DKANRISF": [
+  [
+   "DWSNAM"
+  ]
+ ],
+ "EGNIPSF": [
+  [
+   "EGCODE"
+  ]
+ ],
+ "EIJITUFP": [
+  [
+   "EIGCOD",
+   "NENTUK"
+  ]
+ ],
+ "EIJYUSF": [
+  [
+   "EIGCOD",
+   "NENTUK"
+  ]
+ ],
+ "EIKOT1SF": [
+  [
+   "BUSYOC",
+   "TANTOU",
+   "NENGOU",
+   "SEIBAN",
+   "SAKNOK",
+   "KNNOUK",
+   "JOUKYO",
+   "SEIKBN",
+   "KOMOKU"
+  ]
+ ],
+ "EIKOT2SF": [
+  [
+   "BUSYOC",
+   "TANTOU",
+   "NENGOU",
+   "SEIBAN",
+   "SAKNOK",
+   "KNNOUK",
+   "JOUKYO",
+   "SEIKBN"
+  ]
+ ],
+ "FAJBGFP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "FAJBKFP": [
+  [
+   "MITUNO",
+   "MITKOB"
+  ]
+ ],
+ "FAJBMFP": [
+  [
+   "MITUNO",
+   "MITKOB",
+   "GYOBAN"
+  ]
+ ],
+ "FAXCHKFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "FAXIROFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "FAXRNSFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "FBHNMP": [
+  [
+   "MEKACD",
+   "HINMEI",
+   "KATASK"
+  ],
+  [
+   "MEKACD",
+   "KATASK"
+  ]
+ ],
+ "FBHTMP": [
+  [
+   "BUHNCD"
+  ],
+  [
+   "MEKACD",
+   "KATASK",
+   "TAKRBN"
+  ],
+  [
+   "MEKACD",
+   "KATASK",
+   "TEOYOY"
+  ]
+ ],
+ "FDGWFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "KAMOKU"
+  ]
+ ],
+ "FGEWFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "KAMOKU"
+  ]
+ ],
+ "FHACFP": [
+  [
+   "DEHKBN",
+   "SYOKBN",
+   "SIRECD",
+   "SEIBAN",
+   "KOMOKU"
+  ],
+  [
+   "RTIME",
+   "RTUBAN"
+  ]
+ ],
+ "FHATBNFP": [
+  [
+   "WKSTNN",
+   "DATKBN"
+  ]
+ ],
+ "FHCRFP": [
+  [
+   "DEHKBN",
+   "SYOKBN",
+   "SIRECD",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "FHINMP": [
+  [
+   "HINMEI"
+  ]
+ ],
+ "FHNEMP": [
+  [
+   "SIRECD",
+   "MEKACD",
+   "HINMEI"
+  ]
+ ],
+ "FJKNMP": [
+  [
+   "JKNKBN"
+  ]
+ ],
+ "FKAKFP": [
+  [
+   "RECKBN",
+   "SEIBAN",
+   "SIRECD",
+   "MEKACD",
+   "IRAIBI"
+  ],
+  [
+   "SEIBAN",
+   "SIRECD",
+   "MEKACD",
+   "IRAIBI"
+  ]
+ ],
+ "FKCUFP": [
+  [
+   "SIRECD",
+   "PAGESU",
+   "GYOUNO"
+  ]
+ ],
+ "FKONFP": [
+  [
+   "BHINCD"
+  ]
+ ],
+ "FMESAISF": [
+  [
+   "HASEBI",
+   "SEIBAN"
+  ]
+ ],
+ "FMKSFP": [
+  [
+   "PROF",
+   "GYOBAN"
+  ]
+ ],
+ "FNHNFP": [
+  [
+   "SIRECD",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN"
+  ],
+  [
+   "TANTCD",
+   "SIRECD",
+   "NOHNBI",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN"
+  ]
+ ],
+ "FNHRFP": [
+  [
+   "SIRECD",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN"
+  ]
+ ],
+ "FNITFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "FNKKFP": [
+  [
+   "SIRECD",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN"
+  ],
+  [
+   "TANTCD",
+   "SIRECD",
+   "NOHNBI",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN"
+  ]
+ ],
+ "FNYUJP": [
+  [
+   "NYUKBI"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN",
+   "EDABAN"
+  ],
+  [
+   "SIRECD",
+   "NYUKBI"
+  ],
+  [
+   "SYOKBN",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN",
+   "EDABAN",
+   "CRTDAY",
+   "UPDTIM"
+  ]
+ ],
+ "FOPKMP": [
+  [
+   "HINMEI",
+   "MEKACD"
+  ]
+ ],
+ "FOPMMP": [
+  [
+   "HINMEI"
+  ]
+ ],
+ "FOPTMP": [
+  [
+   "MEKACD",
+   "KATASK"
+  ]
+ ],
+ "FPRFFP": [
+  [
+   "TANMID",
+   "KDTIME",
+   "RENBAN"
+  ]
+ ],
+ "FSAGYOFP": [
+  [
+   "BUMON",
+   "SEIBAN",
+   "SEIHIN"
+  ]
+ ],
+ "FSCKFP": [
+  [
+   "SIRECD",
+   "TAISBI",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN",
+   "EDABAN"
+  ]
+ ],
+ "FSHIJIFP": [
+  [
+   "BUMON",
+   "HASEBI",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "FSHRFP": [
+  [
+   "NEBKBN",
+   "SEIBAN",
+   "SIRECD",
+   "MEKACD",
+   "HINMEI"
+  ],
+  [
+   "SEIBAN",
+   "SIRECD",
+   "MEKACD"
+  ],
+  [
+   "SIRECD"
+  ]
+ ],
+ "FSIHFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN",
+   "EDABAN"
+  ],
+  [
+   "SIRECD",
+   "KENSBI"
+  ]
+ ],
+ "FSIRFP": [
+  [
+   "SEIBAN",
+   "MEKACD",
+   "SEIKBN"
+  ]
+ ],
+ "FSKBMP": [
+  [
+   "SEIBAN",
+   "KATASK"
+  ],
+  [
+   "SEIBAN",
+   "TSUBAN"
+  ]
+ ],
+ "FSKKMP": [
+  [
+   "DSYKBN"
+  ],
+  [
+   "KHAKBN"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "SIRECD",
+   "TSUBAN"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN",
+   "EDABAN"
+  ]
+ ],
+ "FSKSMP": [
+  [
+   "MEKACD"
+  ]
+ ],
+ "FSSIFP": [
+  [
+   "TAIYM",
+   "SIRECD"
+  ],
+  [
+   "TAIYM",
+   "SIRECD",
+   "GYOBAN"
+  ]
+ ],
+ "FSSPMP": [
+  [
+   "SIRECD"
+  ]
+ ],
+ "FSSTFP": [
+  [
+   "TAIYM",
+   "SIRECD",
+   "GYOBAN"
+  ]
+ ],
+ "FSZIMP": [
+  [
+   "JKNKBN"
+  ]
+ ],
+ "FTEKMP": [
+  [
+   "TEIKCD"
+  ]
+ ],
+ "FTKSMP": [
+  [
+   "HINMEI",
+   "MEKACD"
+  ]
+ ],
+ "FTUBFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "FUCHFKFP": [
+  [
+   "DVDNO"
+  ],
+  [
+   "TAINEN",
+   "FUKUBN"
+  ]
+ ],
+ "FUCHURFP": [
+  [
+   "KAKNO"
+  ],
+  [
+   "TAINEN",
+   "MITUNO"
+  ]
+ ],
+ "FZIKMP": [
+  [
+   "RECKBN",
+   "BUHNCD"
+  ],
+  [
+   "RECKBN",
+   "EDBUM2"
+  ],
+  [
+   "RECKBN",
+   "SEIBAN",
+   "KOMOKU",
+   "TSUBAN"
+  ],
+  [
+   "TANANO"
+  ],
+  [
+   "ZAIKBN",
+   "BTEKBN",
+   "EIGYCD",
+   "SEIBAN",
+   "KOMOKU",
+   "MEKACD",
+   "HINMEI",
+   "SEIKAT"
+  ]
+ ],
+ "GAGEKFP": [
+  [
+   "SEIBAN",
+   "SEIKBN"
+  ]
+ ],
+ "GAIANBFP": [
+  [
+   "HASEIB",
+   "SHIIRE",
+   "KAMOKU",
+   "SEIBAN",
+   "RENBAN",
+   "KOMOKU"
+  ]
+ ],
+ "GAIANGFP": [
+  [
+   "HASEIB",
+   "SHIIRE",
+   "KAMOKU",
+   "SEIBAN",
+   "RENBAN"
+  ]
+ ],
+ "GAICHUSF": [
+  [
+   "SEIBAN",
+   "HASEIB",
+   "KAMOKU",
+   "SHIIRE"
+  ],
+  [
+   "SEIBAN",
+   "KAMOKU",
+   "SHIIRE",
+   "HASEIB"
+  ]
+ ],
+ "GAIHIYFP": [
+  [
+   "HASEIB",
+   "SHIIRE",
+   "KAMOKU",
+   "SEIBAN",
+   "RENBAN"
+  ],
+  [
+   "SHIIRE",
+   "HASEIB",
+   "KAMOKU",
+   "SEIBAN",
+   "RENBAN"
+  ]
+ ],
+ "GAIKEIFP": [
+  [
+   "HASEBI",
+   "SHIIRE",
+   "KAMOKU",
+   "SEIBAN",
+   "RENBAN",
+   "KOMOKU"
+  ]
+ ],
+ "GAIRENFP": [
+  [
+   "KEYCOM",
+   "NENTUK"
+  ]
+ ],
+ "GENBUHFP": [
+  [
+   "TANMAT",
+   "SHIJIN",
+   "MITUNO",
+   "KOMOKU",
+   "GYOUBN"
+  ]
+ ],
+ "GENCHUFP": [
+  [
+   "TANMAT",
+   "SHIJIN",
+   "MITUNO",
+   "KOMOKU",
+   "GYOUBN"
+  ]
+ ],
+ "GENHAKFP": [
+  [
+   "TANMAT",
+   "SHIJIN",
+   "MITUNO",
+   "KOMOKU"
+  ]
+ ],
+ "GENIRIFP": [
+  [
+   "TANMAT"
+  ]
+ ],
+ "GENKAMF": [
+  [
+   "GENKEY"
+  ]
+ ],
+ "GENKASF": [
+  [
+   "GENKEY"
+  ]
+ ],
+ "GENPRTFP": [
+  [
+   "TANMAT",
+   "SHIJIN",
+   "MITUNO",
+   "SEIKBN",
+   "VECODE"
+  ]
+ ],
+ "GENTANFP": [
+  [
+   "TANMAT",
+   "SHIJIN",
+   "MITNO",
+   "MITKOB"
+  ]
+ ],
+ "GNSAGKFP": [
+  [
+   "TANMST",
+   "SHIJIN",
+   "MITUNO",
+   "SEIKBN",
+   "VECODE",
+   "VEKBN",
+   "VEBUNC",
+   "GNCODE",
+   "VEHAKT",
+   "GENHAK"
+  ]
+ ],
+ "HAGEGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "HAGEKFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "HAJUGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "HANKANMF": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "HANKANSF": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "HENKAIFP": [
+  [
+   "NENGET",
+   "SEIBAN"
+  ]
+ ],
+ "HENRENFP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ],
+  [
+   "WSID"
+  ]
+ ],
+ "HIKCHKFP": [
+  [
+   "SEIBAN",
+   "SEIKBN"
+  ]
+ ],
+ "HIKHANFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "HIKKOMFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "HIKSEIFP": [
+  [
+   "SEIBAN",
+   "SEIKBN"
+  ]
+ ],
+ "HOJYODFP": [
+  [
+   "WKSTN",
+   "BUSYOC",
+   "BUSYO",
+   "TANTOS",
+   "MITNO"
+  ]
+ ],
+ "HOZAIMSF": [
+  [
+   "CHUBCD"
+  ]
+ ],
+ "HYOKAGFP": [
+  [
+   "NENDO"
+  ]
+ ],
+ "HYOKAKFP": [
+  [
+   "NENDO"
+  ]
+ ],
+ "HYOKARFP": [
+  [
+   "NENDO"
+  ]
+ ],
+ "IJISEKFP": [
+  [
+   "JITNEN",
+   "JITTUK",
+   "BUSYOC",
+   "BUSYOE",
+   "JITKBN",
+   "SEIKBN"
+  ],
+  [
+   "JITNEN",
+   "JITTUK",
+   "JITKBN",
+   "BUSYOC",
+   "BUSYOE",
+   "SEIKBN"
+  ]
+ ],
+ "INSATUFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "JITUYSFP": [
+  [
+   "JITKEY"
+  ]
+ ],
+ "JUCHKRL1": [
+  [
+   "BUSYOC",
+   "MITUNO",
+   "SEIBAN",
+   "HASEIB",
+   "DATAKB"
+  ]
+ ],
+ "JUCHKSF": [
+  [
+   "BUSYOC",
+   "DATAKB",
+   "MITUNO",
+   "SEIBAN"
+  ]
+ ],
+ "JURITUFP": [
+  [
+   "BUMON"
+  ]
+ ],
+ "JUZANFP": [
+  [
+   "NEN",
+   "TUKI",
+   "BUSYOC",
+   "SEIBAN"
+  ]
+ ],
+ "JYUCUGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "JYUKANFP": [
+  [
+   "NENDO",
+   "SEIBAN"
+  ]
+ ],
+ "JYURUISF": [
+  [
+   "SEIBAN"
+  ],
+  [
+   "SESYUC",
+   "BUSYOC",
+   "SEIBAN",
+   "TORICD"
+  ]
+ ],
+ "KANNOUSF": [
+  [
+   "SEIBAN",
+   "RECKBN",
+   "JYUKOU"
+  ]
+ ],
+ "KARIU1SF": [
+  [
+   "BUSYOC",
+   "SEIBAN",
+   "KARURI",
+   "SEISAN",
+   "KOMOKU"
+  ]
+ ],
+ "KARIU2SF": [
+  [
+   "BUSYOC",
+   "SEIBAN",
+   "KARURI",
+   "SEISAN"
+  ]
+ ],
+ "KEIJYOFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "KEIKBN"
+  ]
+ ],
+ "KENTOUSF": [
+  [
+   "MITUNO",
+   "SEIBAN"
+  ],
+  [
+   "SEIBAN"
+  ]
+ ],
+ "KETUTEFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "KETUTERF": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "KETUTESF": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "KFKBJP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "SIJINO"
+  ]
+ ],
+ "KINJYUSF": [
+  [
+   "BUSYOC"
+  ]
+ ],
+ "KJBGFP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "KJUGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "KJUKFP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ],
+  [
+   "SYUYAK",
+   "BSYOCD",
+   "KKRICD",
+   "SEIBAN",
+   "JYUKOU"
+  ],
+  [
+   "SYUYAK",
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "KRIRIKFP": [
+  [
+   "BSYOCD",
+   "SZKBN",
+   "HIZUKE",
+   "SEIBAN"
+  ],
+  [
+   "SEIBAN",
+   "HIZUKE",
+   "SZKBN"
+  ],
+  [
+   "SYUCOD",
+   "SZKBN",
+   "HIZUKE",
+   "SEIBAN"
+  ],
+  [
+   "SYUCOD",
+   "SZKBN",
+   "SEIBAN",
+   "HIZUKE"
+  ]
+ ],
+ "KSAGAKFP": [
+  [
+   "SYUYAK",
+   "BUSYOC",
+   "TANTOU",
+   "SEIBAN"
+  ]
+ ],
+ "KSIWFP": [
+  [
+   "SIRECD",
+   "NEBKBN",
+   "HINMEI",
+   "KENSBI"
+  ],
+  [
+   "SIRECD",
+   "NEBKBN",
+   "KENSBI",
+   "EDBUME"
+  ],
+  [
+   "SIRECD",
+   "NEBKBN",
+   "SEIBAN",
+   "HINMEI",
+   "KENSBI"
+  ]
+ ],
+ "KSYUSHFP": [
+  [
+   "WKSTNB",
+   "GYOBAN",
+   "MITBAN"
+  ]
+ ],
+ "KSYUSKFP": [
+  [
+   "JITKEY"
+  ]
+ ],
+ "KTENSOFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "KUMJITFP": [
+  [
+   "SYOKBA",
+   "SEIHIN",
+   "NENDOK",
+   "SEIBAN",
+   "BANSYU",
+   "KOMOKU"
+  ]
+ ],
+ "KUMJITKF": [
+  [
+   "SYOKBA",
+   "SEIHIN",
+   "NENDOK",
+   "SEIBAN",
+   "BANSYU"
+  ]
+ ],
+ "KYAHENFP": [
+  [
+   "SEIBAN",
+   "KANRN1",
+   "KANRN2",
+   "EDABAN"
+  ]
+ ],
+ "KYAKJTFP": [
+  [
+   "HASEBI",
+   "SEIBAN"
+  ],
+  [
+   "SEIBAN",
+   "HASEBI"
+  ]
+ ],
+ "KYAKUDFP": [
+  [
+   "KEYCOD"
+  ]
+ ],
+ "KYAKUPFP": [
+  [
+   "SEIBAN",
+   "KANRN1",
+   "KANRN2",
+   "EDABAN"
+  ],
+  [
+   "SYUYAK",
+   "SEIBAN",
+   "KANRN1",
+   "KANRN2",
+   "EDABAN"
+  ]
+ ],
+ "KYAKUTFP": [
+  [
+   "BUSYOC",
+   "SEIBAN",
+   "KANRN1",
+   "KANRN2",
+   "EDABAN"
+  ],
+  [
+   "SEIBAN",
+   "KANRN1",
+   "KANRN2",
+   "EDABAN"
+  ]
+ ],
+ "KZOGENFP": [
+  [
+   "SYUCOD",
+   "HASEIB",
+   "SEIBAN"
+  ],
+  [
+   "SYUCOD",
+   "SEIBAN"
+  ]
+ ],
+ "MAKUATFP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "MATUBISF": [
+  [
+   "NENTUK"
+  ]
+ ],
+ "MDELFP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "MEINIPFP": [
+  [
+   "BUSYOC",
+   "SEIBAN"
+  ]
+ ],
+ "MICHUFFP": [
+  [
+   "EGTANT",
+   "SEIBAN",
+   "KOMOKU",
+   "TUUBAN",
+   "EDABAN"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "TUUBAN",
+   "EDABAN"
+  ]
+ ],
+ "MIJPAGFP": [
+  [
+   "TANMAT",
+   "MITUNO"
+  ]
+ ],
+ "MIJUHGFP": [
+  [
+   "TANMAT",
+   "MITUNO"
+  ]
+ ],
+ "MIJUSJL1": [
+  [
+   "TANMAT",
+   "MITUNO"
+  ]
+ ],
+ "MIJUSJL2": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "MIJUSSFP": [
+  [
+   "BUSYOC",
+   "MITUNO"
+  ],
+  [
+   "BUSYOC",
+   "TANMAT",
+   "MITUNO"
+  ],
+  [
+   "TANMAT",
+   "MITUNO"
+  ]
+ ],
+ "MIKEIJFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "KEIKBN"
+  ]
+ ],
+ "MISYUSFP": [
+  [
+   "WKSTNB",
+   "GYOBAN",
+   "MITBAN"
+  ]
+ ],
+ "MISZAIFP": [
+  [
+   "WKSTNB",
+   "GYOBAN",
+   "MITBAN"
+  ]
+ ],
+ "MITKENSF": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "MITUGEPF": [
+  [
+   "EIGYOU",
+   "SESYUD",
+   "SESYUC"
+  ]
+ ],
+ "MJYOGSF": [
+  [
+   "BSYOCD",
+   "IRAICD",
+   "SHINKB",
+   "MITUNO"
+  ],
+  [
+   "MITUNO"
+  ]
+ ],
+ "MJYORSF": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "MTEKISF": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "NIPMEIFP": [
+  [
+   "BUSYOC",
+   "SEIBAN"
+  ]
+ ],
+ "NIPSYOFP": [
+  [
+   "EGCODE"
+  ],
+  [
+   "SYOZOK",
+   "JYUNCD",
+   "EGCODE"
+  ]
+ ],
+ "NIPUZFP": [
+  [
+   "UZKUBN",
+   "BUSYOC",
+   "RECKBN",
+   "SEIBAN"
+  ]
+ ],
+ "NJYUNKFP": [
+  [
+   "BUSYOC",
+   "TRCODE"
+  ],
+  [
+   "BUSYOC",
+   "TRKING",
+   "TRCODE"
+  ]
+ ],
+ "NKANRYFP": [
+  [
+   "NEN",
+   "TUKI",
+   "SYOZOB",
+   "JYUNI",
+   "SYUYAK",
+   "BUSYO",
+   "TANTOU",
+   "SEIBAN"
+  ]
+ ],
+ "NLOGFP": [
+  [
+   "EIGCD",
+   "JOBCD",
+   "PROCD",
+   "STRTIM"
+  ]
+ ],
+ "NOKIB2SF": [
+  [
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "SEIBAN",
+   "JYOTAI"
+  ]
+ ],
+ "NOKIB3SF": [
+  [
+   "SEIBAN",
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "JYOTAI"
+  ]
+ ],
+ "NOKIB4SF": [
+  [
+   "BUSYOC",
+   "SYUTUZ",
+   "OUTJUN",
+   "TANTOU"
+  ],
+  [
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ],
+  [
+   "SEIBAN",
+   "OUTJUN"
+  ]
+ ],
+ "NOKIBKSF": [
+  [
+   "JYOTAI",
+   "SEIBAN",
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "KOMOKU"
+  ]
+ ],
+ "NOKIIDSF": [
+  [
+   "BUSYO",
+   "TANTOU",
+   "HASETK",
+   "HENMAE",
+   "SEIBAN"
+  ]
+ ],
+ "NOKIJTSF": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "NOKIJYUF": [
+  [
+   "BUSYOC",
+   "HASETK"
+  ]
+ ],
+ "NOKIK2SF": [
+  [
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "SEIBAN",
+   "JYOTAI"
+  ]
+ ],
+ "NOKIK3SF": [
+  [
+   "SEIBAN",
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "JYOTAI"
+  ]
+ ],
+ "NOKIK4SF": [
+  [
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ]
+ ],
+ "NOKIKBSF": [
+  [
+   "JYOTAI",
+   "SEIBAN",
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "KOMOKU"
+  ]
+ ],
+ "NOKIKYSF": [
+  [
+   "SEIBAN",
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "JYOTAI",
+   "KOMOKU"
+  ]
+ ],
+ "NOKIM4FP": [
+  [
+   "BUSYOC",
+   "TANTOU",
+   "RECKBN",
+   "OUTJUN"
+  ],
+  [
+   "SYUYAK",
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ],
+  [
+   "SYUYAK",
+   "BUSYOC",
+   "TANTOU",
+   "RECKBN",
+   "OUTJUN"
+  ],
+  [
+   "SYUYAK",
+   "SYUTUZ",
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ]
+ ],
+ "NOKIMPFP": [
+  [
+   "BYUJUN",
+   "SYUYAK",
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ]
+ ],
+ "NOKIN4FP": [
+  [
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ],
+  [
+   "SYUYAK",
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ],
+  [
+   "SYUYAK",
+   "SYUTUZ",
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ]
+ ],
+ "NOKINPFP": [
+  [
+   "SYUTUR",
+   "SYUYAK",
+   "BUSYOC",
+   "TANTOU",
+   "OUTJUN"
+  ]
+ ],
+ "NOKISYSF": [
+  [
+   "SEIBAN",
+   "SAKINK",
+   "KANNOK",
+   "JTSAKN",
+   "JYOTAI",
+   "KOMOKU"
+  ]
+ ],
+ "NSEJGFP": [
+  [
+   "IRAICD",
+   "HAKOHI",
+   "SYUYAK",
+   "MITUNO"
+  ],
+  [
+   "KNMEIK",
+   "HAKOHI",
+   "SYUYAK",
+   "MITUNO"
+  ],
+  [
+   "SESYCD",
+   "HAKOHI",
+   "SYUYAK",
+   "MITUNO"
+  ],
+  [
+   "SYUYAK",
+   "IRAICD",
+   "HAKOHI",
+   "MITUNO"
+  ],
+  [
+   "SYUYAK",
+   "KNMEIK",
+   "HAKOHI",
+   "MITUNO"
+  ],
+  [
+   "SYUYAK",
+   "SESYCD",
+   "HAKOHI",
+   "MITUNO"
+  ]
+ ],
+ "NSIZIKKF": [
+  [
+   "TANMAT",
+   "SEIBAN",
+   "MAKERC",
+   "SHIIRE",
+   "TOKUNE"
+  ]
+ ],
+ "NSIZISKF": [
+  [
+   "TANMAT",
+   "SEIBAN",
+   "MAKERC",
+   "SHIIRE",
+   "TOKUNE"
+  ]
+ ],
+ "NSYUSIFP": [
+  [
+   "WORKCD",
+   "SEIBAN",
+   "SEIKBN",
+   "SAKSNO"
+  ]
+ ],
+ "NYKINFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "NYKLFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "PJYURIFP": [
+  [
+   "BUSYOC",
+   "SESYUC",
+   "SEIBAN",
+   "TORICD"
+  ],
+  [
+   "SESYUC",
+   "BUSYOC",
+   "SEIBAN",
+   "TORICD"
+  ]
+ ],
+ "PNOKIIDF": [
+  [
+   "SYUYAK",
+   "BUSYO",
+   "TANTOU",
+   "HASETK",
+   "HENMAE",
+   "SEIBAN"
+  ]
+ ],
+ "PRIRIKFP": [
+  [
+   "JYUNI1",
+   "JYUNI2",
+   "SYUCOD",
+   "SZKBN",
+   "HIZUKE",
+   "SEIBAN"
+  ]
+ ],
+ "PYAMAMFP": [
+  [
+   "DATAKB",
+   "SYUYAK",
+   "BUSYOC",
+   "HIZUKE",
+   "SEIBAN"
+  ],
+  [
+   "SYUYAK",
+   "BUSYOC",
+   "TANTOU",
+   "DATAKB",
+   "HIZUKE",
+   "SEIBAN"
+  ],
+  [
+   "SYUYAK",
+   "DATAKB",
+   "BUSYOC",
+   "HIZUKE",
+   "SEIBAN"
+  ]
+ ],
+ "RENRK8FP": [
+  [
+   "WSID",
+   "SEQNO"
+  ]
+ ],
+ "RYAMAFP": [
+  [
+   "HIZUKE",
+   "DATAKB",
+   "SEIBAN",
+   "NOKI01",
+   "NOKI02"
+  ]
+ ],
+ "RYAMMEFP": [
+  [
+   "HIZUKE",
+   "DATAKB",
+   "SEIBAN",
+   "NOKI01",
+   "NOKI02"
+  ]
+ ],
+ "RYOSMP": [
+  [
+   "NENKBN"
+  ],
+  [
+   "NENKBN",
+   "BSYOCD",
+   "TANCD"
+  ]
+ ],
+ "SAGAKUSF": [
+  [
+   "BUSYOC",
+   "SEIBAN"
+  ]
+ ],
+ "SAGCHUFP": [
+  [
+   "NENGET",
+   "SYOKUB",
+   "SEIKBN",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SAGCHUGF": [
+  [
+   "NENGET",
+   "SYOKUB",
+   "SEIKBN",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SAKUCKFP": [
+  [
+   "WORKCD",
+   "SEIBAN",
+   "SEIKBN",
+   "SHIJIN",
+   "KANNOK",
+   "KOMOKU"
+  ]
+ ],
+ "SAKUJOFP": [
+  [
+   "WORKCD",
+   "SEIBAN",
+   "SEIKBN",
+   "SHIJIN",
+   "KANNOK"
+  ],
+  [
+   "WORKCD",
+   "SEIKBN",
+   "KANNOK",
+   "SEIBAN",
+   "SHIJIN"
+  ]
+ ],
+ "SAKUZUWF": [
+  [
+   "WORKCD",
+   "SEIBAN",
+   "SEIKBN",
+   "SHIJIN",
+   "KANNOK"
+  ],
+  [
+   "WORKCD",
+   "SEIKBN",
+   "KANNOK",
+   "SEIBAN",
+   "SHIJIN"
+  ]
+ ],
+ "SAKUZUYF": [
+  [
+   "WORKCD",
+   "SEIBAN",
+   "SEIKBN",
+   "SHIJIN",
+   "KANNOK"
+  ]
+ ],
+ "SEICHKFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "SEIINJFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "SEISANSF": [
+  [
+   "NENTUK"
+  ]
+ ],
+ "SEISNSJF": [
+  [
+   "RECKBN"
+  ]
+ ],
+ "SEKJITFP": [
+  [
+   "SYOKUB",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SELBANFP": [
+  [
+   "SAGKBN",
+   "TANMAT"
+  ]
+ ],
+ "SETUKDFP": [
+  [
+   "KEYCOD"
+  ]
+ ],
+ "SHIDELFP": [
+  [
+   "KEYKOM"
+  ]
+ ],
+ "SHOKISF": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "SIKCHUFP": [
+  [
+   "KSHIJI",
+   "SEIBAN",
+   "KOMOKU"
+  ],
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SIKFILFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SIKKANFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SIKKARFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SIKRUFP": [
+  [
+   "KAKTYM",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SOKBIKFP": [
+  [
+   "BUSYO",
+   "TANTOU",
+   "JYUNI"
+  ]
+ ],
+ "SOPAGEFP": [
+  [
+   "TANMAT",
+   "SHIJIN"
+  ]
+ ],
+ "SUNCHNFP": [
+  [
+   "SEIBAN"
+  ],
+  [
+   "SYOZOK",
+   "TOROKB",
+   "SEIBAN"
+  ]
+ ],
+ "SYEJGFP": [
+  [
+   "CRTBSY",
+   "IRAICD",
+   "HAKOHI",
+   "MITUNO"
+  ]
+ ],
+ "SYOGAIFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "SYOMEIFP": [
+  [
+   "BUSYOC",
+   "SEIBAN"
+  ]
+ ],
+ "SYONIPSF": [
+  [
+   "EGCODE"
+  ]
+ ],
+ "SYOUZFP": [
+  [
+   "UZKUBN",
+   "BUSYOC",
+   "RECKBN",
+   "SEIBAN"
+  ]
+ ],
+ "SYUANBFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SYUANGFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "SYUGNWFP": [
+  [
+   "WSID",
+   "GYOBAN",
+   "MITNO",
+   "ZENGOK",
+   "MITKOF"
+  ]
+ ],
+ "SYUHANFP": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "SYUKEIFP": [
+  [
+   "GAITUK",
+   "BUSYOC"
+  ]
+ ],
+ "SYUMITSF": [
+  [
+   "SEIBAN",
+   "MITUNO"
+  ]
+ ],
+ "SYUZAIFP": [
+  [
+   "WKSTNB",
+   "GYOBAN",
+   "MITBAN"
+  ]
+ ],
+ "SYUZCHFP": [
+  [
+   "KANRYD",
+   "SEIKBN",
+   "KANNOK",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "SYYAMAFP": [
+  [
+   "DATAKB",
+   "SEIBAN",
+   "HIZUKE"
+  ]
+ ],
+ "TAJBGFP": [
+  [
+   "MITUNO"
+  ]
+ ],
+ "TAJBKFP": [
+  [
+   "MITUNO",
+   "MITKOB"
+  ]
+ ],
+ "TAJBMFP": [
+  [
+   "MITUNO",
+   "MITKOB",
+   "GYOBAN"
+  ]
+ ],
+ "TAJUKFP": [
+  [
+   "SEIBAN",
+   "JYUKOU"
+  ]
+ ],
+ "TANSIJFP": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "TEGNIPSF": [
+  [
+   "EGCODE"
+  ]
+ ],
+ "TENSCHFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "SAGCOD"
+  ]
+ ],
+ "TGRITUFP": [
+  [
+   "BUMON"
+  ]
+ ],
+ "TJBMFL1": [
+  [
+   "MITUNO",
+   "MITKOB",
+   "GYOBAN"
+  ]
+ ],
+ "TKANRUFP": [
+  [
+   "BUSYO",
+   "TANTOU",
+   "NEN",
+   "TUKI",
+   "SEIBAN"
+  ]
+ ],
+ "TKANRYFP": [
+  [
+   "NEN",
+   "TUKI",
+   "BUSYO",
+   "TANTOU",
+   "SEIBAN"
+  ]
+ ],
+ "TKTMASSF": [
+  [
+   "TANCOD"
+  ]
+ ],
+ "TSEISNFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "UKAKU1FP": [
+  [
+   "EIGYO",
+   "TANTOU",
+   "SEIKBN",
+   "NOUKI",
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "UKAKU2FP": [
+  [
+   "EIGYO",
+   "TANTOU",
+   "SEIKBN",
+   "NOUKI",
+   "SEIBAN"
+  ]
+ ],
+ "UKAKURFP": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "UKEIJOFP": [
+  [
+   "JKHIZK",
+   "SEIBAN",
+   "KOMOKU",
+   "KEIJKB"
+  ]
+ ],
+ "UNBETUFP": [
+  [
+   "HASEBI"
+  ]
+ ],
+ "UNCHNGFP": [
+  [
+   "JITUBI",
+   "SEIBAN",
+   "KOMOKU",
+   "DATKBN"
+  ],
+  [
+   "SEIBAN",
+   "JITUBI",
+   "KOMOKU",
+   "DATKBN"
+  ]
+ ],
+ "UNCHNKFP": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "UNCHNTFP": [
+  [
+   "NENGET",
+   "SEIBAN"
+  ],
+  [
+   "NENGET",
+   "SYOZOK",
+   "TOROKB",
+   "SEIBAN"
+  ]
+ ],
+ "UNCNMEFP": [
+  [
+   "SEIBAN",
+   "JITUBI",
+   "KOMOKU",
+   "DATKBN",
+   "BETKBN"
+  ]
+ ],
+ "UNGAITFP": [
+  [
+   "SEIBAN",
+   "KOMOKU"
+  ]
+ ],
+ "UNMOCHFP": [
+  [
+   "HASEBI",
+   "SEIBAN"
+  ]
+ ],
+ "URIKMSF": [
+  [
+   "URIKCD"
+  ]
+ ],
+ "URIKTRF": [
+  [
+   "BSYOCD",
+   "TRICOD"
+  ],
+  [
+   "BSYOCD",
+   "TRIKEN",
+   "TRICOD"
+  ]
+ ],
+ "URIZSYFP": [
+  [
+   "UZKUBN",
+   "BUSYOC",
+   "RECKBN",
+   "SEIBAN"
+  ]
+ ],
+ "VEANCHFP": [
+  [
+   "MITUNO",
+   "KOMOKU"
+  ]
+ ],
+ "VEBUHNL1": [
+  [
+   "HINCOD",
+   "VECOD1"
+  ]
+ ],
+ "VEHAKOFP": [
+  [
+   "HAKCOD"
+  ]
+ ],
+ "VEMEIMSF": [
+  [
+   "SEIKBN",
+   "RENBAN"
+  ]
+ ],
+ "WCZSJJP": [
+  [
+   "SAKSNO",
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD"
+  ]
+ ],
+ "WFBHNMP": [
+  [
+   "MEKACD",
+   "KATASK"
+  ]
+ ],
+ "WFBHTMP": [
+  [
+   "BUHNCD"
+  ],
+  [
+   "MEKACD",
+   "KATASK",
+   "TAKRBN"
+  ],
+  [
+   "MEKACD",
+   "KATASK",
+   "TEOYOY"
+  ]
+ ],
+ "WFOPTMP": [
+  [
+   "MEKACD",
+   "KATASK"
+  ]
+ ],
+ "WKSIJIFP": [
+  [
+   "SEIBAN",
+   "KOMOKU",
+   "WORKCD",
+   "SIJDAT",
+   "SAKSNO"
+  ]
+ ],
+ "YAMACHFP": [
+  [
+   "RECKEY"
+  ]
+ ],
+ "YAMAHENF": [
+  [
+   "HIZUKE",
+   "DATAKB",
+   "SEIBAN",
+   "EDABAN"
+  ]
+ ],
+ "YAMAHGFP": [
+  [
+   "HIZUKE",
+   "DATKBN"
+  ]
+ ],
+ "YAMAHGSF": [
+  [
+   "HIZUKE",
+   "DATKBN"
+  ]
+ ],
+ "YAMAHHFP": [
+  [
+   "HIZUKE",
+   "DATKBN"
+  ]
+ ],
+ "YAMAHHSF": [
+  [
+   "HIZUKE",
+   "DATKBN"
+  ]
+ ],
+ "YAMAHSF": [
+  [
+   "RECKBN"
+  ]
+ ],
+ "YAMAMSF": [
+  [
+   "DATAKB",
+   "BUSYOC",
+   "HIZUKE",
+   "SEIBAN"
+  ]
+ ],
+ "YAMASF": [
+  [
+   "DATAKB",
+   "HIZUKE",
+   "SEIBAN"
+  ],
+  [
+   "HIZUKE",
+   "DATAKB",
+   "SEIBAN"
+  ]
+ ],
+ "ZENKARIF": [
+  [
+   "SEIBAN"
+  ]
+ ],
+ "ZKEIJOFP": [
+  [
+   "JKHIZK",
+   "SEIBAN",
+   "KOMOKU",
+   "KEIJKB"
+  ]
+ ],
+ "ZNKARISF": [
+  [
+   "SEIBAN",
+   "JYUKOU",
+   "DATKBN"
+  ]
+ ],
+ "ZOGENSF": [
+  [
+   "BUSYOC",
+   "SEIBAN"
+  ]
+ ]
+}

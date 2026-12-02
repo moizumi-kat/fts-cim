@@ -8,6 +8,10 @@
  <nav id="side">
   <h1><a href="/">FTS-CIM（Python版 試作）</a>
     <small>村上様確定 405工程／動く画面は太字</small></h1>
+  {% if riyousha %}
+  <div class="path" style="margin:-6px 0 8px">利用者: {{ riyousha }}
+    　<a href="/logout">ログアウト</a></div>
+  {% endif %}
   <form action="/" method="get"><input id="q" name="q" value="{{ q or '' }}"
     placeholder="工程名・CL名で絞り込み" autocomplete="off"></form>
   <div id="cnt">{{ cnt }}</div>
