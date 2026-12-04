@@ -171,12 +171,12 @@ def table_rows(name):
     con = connect()
     try:
         try:
-            zen = q(con, 'SELECT COUNT(*) AS n FROM "%s"' % name)[0]['n']
+            zen = q(con, 'SELECT COUNT(*) AS n FROM %s' % Q(name))[0]['n']
         except Exception:
             zen = 0
         try:
-            gyo = q(con, 'SELECT * FROM "%s" LIMIT %d OFFSET %d'
-                    % (name, kazu, saki))
+            gyo = q(con, kagiri_sql('SELECT * FROM %s' % Q(name),
+                                    kazu, saki))
         except Exception as e:
             gyo = []
             zen = 0
@@ -479,7 +479,7 @@ def hearing_csv():
 def tables():
     """現行ファイルに合わせたテーブルの一覧（IT部門の確認用）。"""
     from .schema_gen import TABLES
-    from .db import q
+    from .db import q, Q, kagiri_sql
     con = connect()
     tabs = []
     try:

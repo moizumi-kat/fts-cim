@@ -21,7 +21,7 @@ try:
     sys.stdout.reconfigure(errors='replace', line_buffering=True)
 except Exception:
     pass
-from cim.db import connect, Q
+from cim.db import connect, Q, q1, kagiri_sql
 from cim.schema_gen import TABLES
 
 KUMI = [('−', '－'),   # − → －
@@ -42,7 +42,7 @@ def main():
         if not cols:
             continue
         try:
-            if not con.execute('SELECT 1 FROM %s LIMIT 1' % Q(t)).fetchone():
+            if not q1(con, kagiri_sql('SELECT 1 AS a FROM %s' % Q(t), 1)):
                 continue
         except Exception:
             continue

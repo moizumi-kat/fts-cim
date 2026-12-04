@@ -193,7 +193,7 @@ def ichiran(con, no, joken=None, kagiri=200):
         args.append(str(joken).strip() + '%')
     if j['pk']:
         sql += ' ORDER BY ' + ','.join(db.Q(c) for c in j['pk'])
-    sql += ' LIMIT %d' % int(kagiri)
+    sql = db.kagiri_sql(sql, kagiri)   # LIMIT は ＳＱＬｉｔｅ だけの書き方
     gyo = db.q(con, sql, tuple(args))
     zen = db.q1(con, 'SELECT COUNT(*) AS N FROM %s' % db.Q(j['hyo']))['N']
     return {'j': j, 'retsu': retsu, 'gyo': gyo, 'zenken': zen}

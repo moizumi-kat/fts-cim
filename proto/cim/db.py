@@ -98,6 +98,72 @@ def ex(con, sql, args=()):
     cur.execute(sql, args)
     return cur
 
+def exm(con, sql, tama):
+    """同じ文を、値の組をまとめて流す（ＩＮＳＥＲＴ の一括）。
+
+    ■ `con.executemany(...)` は **ＳＱＬｉｔｅ だけ**の近道（2026-12-03）
+      `sqlite3.Connection` には executemany があるが、
+      **`pyodbc.Connection` には無い**。
+          AttributeError: 'pyodbc.Connection' object has no attribute 'executemany'
+      ＳＦＬの取り込みがこれを直接呼んでいたため、ＳＱＬ Ｓｅｒｖｅｒ では
+      **746表すべてが失敗して0件**になっていた（村上様の社内サーバで実測。
+      `実データ（ＳＦＬ）を取り込むの結果.txt` 2026-12-03）。
+      こちらはＳＱＬｉｔｅで試していたので気づけなかった。
+      カーソルの executemany は**両方にある**ので、必ずこちらを通す。
+    """
+    cur = con.cursor()
+    cur.executemany(sql, tama)
+    return cur
+
+
+def kagiri_sql(sql, kazu, tobasu=0, driver=None):
+    """件数を絞る文を足す。`LIMIT` は **ＳＱＬｉｔｅ だけ**の書き方。
+
+       kazu   取る件数
+       tobasu 先頭から飛ばす件数
+
+    ■ Ｔ-ＳＱＬ に LIMIT は無い（2026-12-03）
+      `OFFSET … ROWS FETCH NEXT … ROWS ONLY` を使う。ただしこれは
+      **ＯＲＤＥＲ ＢＹ が必須**なので、無ければ `(SELECT NULL)` を入れる
+      （並び順を指定しない、という意味の決まった書き方）。
+      これが無いと、マスタ管理25工程の一覧・表の中身を見る画面が
+      ＳＱＬ Ｓｅｒｖｅｒ で開けない。
+    """
+    d = driver or config.DRIVER
+    kazu, tobasu = int(kazu), int(tobasu)
+    if d != 'mssql':
+        s = sql + ' LIMIT %d' % kazu
+        return s + (' OFFSET %d' % tobasu if tobasu else '')
+    if not re.search(r'\bORDER\s+BY\b', sql, re.I):
+        sql += ' ORDER BY (SELECT NULL)'
+    return sql + (' OFFSET %d ROWS FETCH NEXT %d ROWS ONLY' % (tobasu, kazu))
+
+
+def tr_hajime(con, driver=None):
+    """トランザクションを始める。
+
+    ■ ＳＱＬ Ｓｅｒｖｅｒ では**何もしない**のが正しい（2026-12-03）
+      ＳＱＬｉｔｅ は `BEGIN` を明に出さないと1文ごとに確定してしまい、
+      あとの ＲＯＬＬＢＡＣＫ が効かない。
+      pyodbc は既定で autocommit=False ＝ **最初から取引の中**なので
+      `BEGIN` は要らない。しかも Ｔ-ＳＱＬ の `BEGIN` は文の塊の始まりで
+      取引の開始ではない（取引なら `BEGIN TRANSACTION`）ため、
+      そのまま送ると構文エラーになる。
+    """
+    if (driver or config.DRIVER) == 'mssql':
+        return
+    con.execute('BEGIN')
+
+
+def retsu_mei(con, hyo, driver=None):
+    """表の列名を取る。`PRAGMA table_info` は **ＳＱＬｉｔｅ だけ**。"""
+    if (driver or config.DRIVER) == 'mssql':
+        return [r['name'] for r in q(con,
+                'SELECT c.name FROM sys.columns c '
+                'WHERE c.object_id = OBJECT_ID(?)', (hyo,))]
+    return [r['name'] for r in q(con, 'PRAGMA table_info(%s)' % hyo)]
+
+
 def Q(name):
     """日本語を含む名前を囲む。SQLite も SQL Server も [ ] を受ける。"""
     return '[%s]' % name

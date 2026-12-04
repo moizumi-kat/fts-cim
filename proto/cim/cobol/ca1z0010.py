@@ -62,7 +62,9 @@ def run(wsname, con=None, a10010po=None, hyoji=None, kaisu=None):
 
     # CRTTWF SIZE-4000 ／ STRTRNS
     if con is not None:
-        con.execute('BEGIN')                       # トランザクション開始
+        # トランザクション開始。ＳＱＬ Ｓｖ では不要なので db に任せる。
+        from ..db import tr_hajime
+        tr_hajime(con)
     pgmec = 0
     try:
         a10010po.run(wsname, VLD1, VLD2, kaisu=kaisu)

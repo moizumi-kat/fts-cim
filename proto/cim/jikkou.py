@@ -193,8 +193,9 @@ def ugokasu(na, ire=None, byou=20, kakikomu=False):
     def _honbun():
         con = cimdb.connect()
         try:
+            # 取引の開始。ＳＱＬ Ｓｖ では不要なので db に任せる。
             try:
-                con.execute('BEGIN')
+                cimdb.tr_hajime(con)
             except Exception:
                 pass
             p = cls(con=con, db=cimdb, sousa=Sousa(ire), kyou=None)

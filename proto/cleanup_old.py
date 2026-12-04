@@ -19,7 +19,7 @@
 import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cim import config
-from cim.db import connect, q
+from cim.db import connect, q, retsu_mei
 from cim.schema_gen import TABLES
 
 # Windows のコマンドプロンプトは cp932 です。万一そこに無い文字を出そうとしても
@@ -51,7 +51,7 @@ def columns(con, t):
     if MSSQL():
         return [r['name'] for r in q(con,
                 "SELECT c.name FROM sys.columns c WHERE c.object_id=OBJECT_ID(?)", (t,))]
-    return [r['name'] for r in q(con, 'PRAGMA table_info(%s)' % t)]
+    return retsu_mei(con, t)   # PRAGMA は ＳＱＬｉｔｅ だけの書き方
 
 def count(con, t):
     try:    return q(con, 'SELECT COUNT(*) AS n FROM %s' % t)[0]['n']

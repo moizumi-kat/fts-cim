@@ -19,7 +19,7 @@ try:
 except Exception:
     pass
 import sfl
-from cim.db import connect, Q
+from cim.db import connect, Q, ex, exm
 from cim.schema_gen import TABLES
 
 
@@ -60,7 +60,7 @@ def main():
     try:
         for t in sorted(meibo):
             atama = [c[0] for c in TABLES[t]['cols']]
-            con.execute('DELETE FROM %s' % t)
+            ex(con, 'DELETE FROM %s' % t)
             n = 0
             dame = None
             # **1件ずつ流しながら入れる**（AJBMFP1 は 1.9GB あり、
@@ -81,11 +81,13 @@ def main():
                     for d in sfl.nagare(str(p), TABLES[t]['cols']):
                         tama.append(tuple(d.get(k) for k in atama))
                         if len(tama) >= 5000:
-                            con.executemany(bun, tama)
+                            # pyodbc の Connection に executemany は無い。
+                            # カーソル経由（db.exm）を必ず通す。
+                            exm(con, bun, tama)
                             n += len(tama)
                             tama = []
                     if tama:
-                        con.executemany(bun, tama)
+                        exm(con, bun, tama)
                         n += len(tama)
                 except Exception as e:
                     dame = '%s: %s' % (type(e).__name__, str(e)[:60])

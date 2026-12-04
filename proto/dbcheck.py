@@ -8,7 +8,7 @@
 import os, sys, re, platform
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cim import config
-from cim.db import connect, init, q, ddl
+from cim.db import connect, init, q, ddl, retsu_mei
 
 # Windows のコマンドプロンプトは cp932 です。万一そこに無い文字を出そうとしても
 # 途中で止まらないようにします（止まると作業がそこで終わってしまうため）。
@@ -223,10 +223,8 @@ for t in ('Z_HEARING', 'Z_ASOF'):
 
 # 列が定義どおりか（前の版の表が残っていると、名前が同じでも中身が違う）
 def _cols(t):
-    if config.DRIVER == 'mssql':
-        return [r['name'] for r in q(con,
-                'SELECT c.name FROM sys.columns c WHERE c.object_id=OBJECT_ID(?)', (t,))]
-    return [r['name'] for r in q(con, 'PRAGMA table_info(%s)' % t)]
+    # 書き分けは db.retsu_mei に寄せた（同じものが2か所にあるとずれる）
+    return retsu_mei(con, t)
 
 chigau = []
 for t in sorted(TABLES):
