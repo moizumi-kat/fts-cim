@@ -162,7 +162,7 @@ def table_rows(name):
        読むだけ。並び順は表のとおり（rowid 順）。
     """
     from .schema_gen import TABLES
-    from .db import q
+    from .db import q, Q, kagiri_sql
     t = TABLES.get(name)
     if not t:
         abort(404)
@@ -178,8 +178,15 @@ def table_rows(name):
             gyo = q(con, kagiri_sql('SELECT * FROM %s' % Q(name),
                                     kazu, saki))
         except Exception as e:
+            # ■ ここで黙って空にしていたので不具合が隠れた（2026-12-06）
+            #   `kagiri_sql` の import をこの関数に入れ忘れていたとき、
+            #   NameError がここで飲み込まれ、**中身が空のまま200**を
+            #   返していた。画面を開いただけでは気づけない。
+            #   何があったかを残す。
+            app.logger.warning('表の中身が読めません %s: %s', name, e)
             gyo = []
             zen = 0
+            yomenai = '%s: %s' % (type(e).__name__, e)
     finally:
         con.close()
     cols = [{'nm': c[0], 'ja': c[2], 'pic': c[3]} for c in t['cols']]
