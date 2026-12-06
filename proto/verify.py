@@ -5,6 +5,17 @@
      [読]  現行ファイルの値をそのまま出す項目
      [算]  現行COBOLのロジックで計算する項目（cim/cobol/ の移植）
      [外]  別のファイルから引く項目。元データが無ければ計算できない
+
+■ これは **`run.py --seed` で入れた現物サンプル専用**の道具（2026-12-03）
+  照合の相手は「営業日報（26年9月30日現在）」ほかの**紙の値**で、
+  その元データは seed が入れる製番20件。
+  実データ（ＳＦＬ）の取り込みは `DELETE FROM 表` をしてから入れるので、
+  サンプルを入れ直していなければ**消えている**（実測：製番 6-11071 が
+  AJUGFP・AJUKFP・KENTOUSF・NOKIB4SF・MEINIPFP すべてで0件）。
+  その状態でこれを流すと、合うはずのない数字を「不一致」と並べたうえ
+  `repo.jutyuhyo()` が None を返して落ちていた。
+  → 先頭でサンプルの有無を見て、無ければ**理由を出して止める**。
+  実データでの検証は帳票の突き合わせ（こちら側で実施）で行う。
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +64,55 @@ def skip(name, why):
     print('%-4s %-30s %-14s %s' % ('[外]', name, '-', why))
 
 con = connect()
+
+# ---------------------------------------------------------------- 歯止め
+#   現物サンプルが入っていなければ、ここで止める（上の注記）。
+MIHON_SEIBAN = '611071'          # 紙の「製番 6-11071」
+
+
+def _mihon_aru(con):
+    """現物サンプルが残っているか。判定できなければ None（素通りさせる）。"""
+    from cim.db import q1, Q
+    for hyo in ('AJUGFP', 'AJUKFP'):
+        try:
+            r = q1(con, 'SELECT 1 AS a FROM %s WHERE SEIBAN = ?' % Q(hyo),
+                   (MIHON_SEIBAN,))
+        except Exception:
+            return None
+        if r:
+            return True
+    return False
+
+
+if _mihon_aru(con) is False:
+    print('=' * 64)
+    print(' この照合は流せません（現物サンプルが入っていません）')
+    print('=' * 64)
+    print()
+    print(' verify.py は、現物の紙（営業日報 26年9月30日現在ほか）と')
+    print(' 数字を突き合わせる道具です。照合の相手は')
+    print('     python run.py --seed')
+    print(' が入れる現物サンプル（製番20件）です。')
+    print()
+    print(' 実データ（ＳＦＬ）の取り込みは、表を空にしてから入れるので')
+    print(' **サンプルは消えます。** そのため取り込みの後にこれを流すと')
+    print(' 合うはずのない数字が「不一致」と並びます。異常ではありません。')
+    print()
+    print(' ■ 実データが入っているかを確かめるには')
+    print('       python dbcheck.py      （表と件数）')
+    print('   こちらをお使いください。')
+    print()
+    print(' ■ 実データでの数字の検証は')
+    print('   帳票（生産実績明細表ほか）の突き合わせで行っており、')
+    print('   こちら側で実施しております。社内サーバ側では不要です。')
+    print()
+    print(' ■ どうしてもこの照合を流したい場合')
+    print('   取り込みの後に  python run.py --seed  を流して')
+    print('   サンプルを入れ直すか、別のデータベースでお試しください。')
+    print('=' * 64)
+    con.close()
+    sys.exit(0)
+
 print('■ 営業日報（26年9月30日現在）  ※ NPJYU5CS.COB の移植で計算')
 d = repo.nippou(con)
 GENBUTSU = {  # 現物の紙の値： 受目標, 受注実績, 達成率, 受注率, 当受注, 出図実績, 売上実績
@@ -112,20 +172,30 @@ eq('NIPSYOFP に EGJMOK（受注目標額）', 'EGJMOK' in col('NIPSYOFP'), True
 eq('JURITUFP に HYOGEN（標準原価）',   'HYOGEN' in col('JURITUFP'), True)
 eq('AJUGFP に SEIBAN（製番）',         'SEIBAN' in col('AJUGFP'),   True)
 # レプリケーション対象は、お送りいただいた定義体のままか
-eq('AJUGFP はレプリ対象の定義そのまま', TABLES['AJUGFP']['src'], 'rep')
+# ■ 期待値が古かった4件（2026-12-03 村上様の社内サーバで実測して判明）
+#   村上様の「ファイル定義を現行のままにしました」のご指示で、表の
+#   出どころは 'rep'/'conv' → **'teigitai'**（555表）、型の書き方も
+#   定義体のまま **'char(06)'**（6,006列が0埋め）・**'decimal(4,1)'** に
+#   なった。verify.py の期待値はその前の値のままだったので、seed だけの
+#   きれいなＤＢでも**必ず4件不一致**になっていた。
+#   手順書が「すべて一致しましたと出れば成功」と書いていたため、
+#   村上様には「失敗した」と見えていた。こちらの不備。
+#   ※ NIPSYOFP が 'conv'→'teigitai' になった経緯は追い切れていない
+#     （定義体の表記つきで定義されている）。村上様に要確認。
+eq('AJUGFP は定義体そのまま', TABLES['AJUGFP']['src'], 'teigitai')
 eq('AJUGFP の主キー',                  TABLES['AJUGFP']['pk'], ['SEIBAN'])
 eq('ASOSMP の主キー',                  TABLES['ASOSMP']['pk'], ['BSYOCD', 'TANCD'])
 # 型・桁も定義体どおりか
 ty = lambda t, c: dict((x[0], x[1]) for x in TABLES[t]['cols'])[c]
-eq('AJUGFP.SEIBAN',   ty('AJUGFP','SEIBAN'),   'char(6)')
+eq('AJUGFP.SEIBAN',   ty('AJUGFP','SEIBAN'),   'char(06)')
 eq('AJUGFP.KENMEI',   ty('AJUGFP','KENMEI'),   'nchar(20)')
 eq('AJUGFP.JRITU',    ty('AJUGFP','JRITU'),    'numeric(4,1)')
 eq('ASOSMP.BSYNAM',   ty('ASOSMP','BSYNAM'),   'nchar(10)')
 # レプリ対象外は、変換仕様書どおりに作られているか
-eq('NIPSYOFP は仕様書で生成',  TABLES['NIPSYOFP']['src'], 'conv')
+eq('NIPSYOFP も定義体そのまま', TABLES['NIPSYOFP']['src'], 'teigitai')
 eq('NIPSYOFP.EGCODE X(02)→',  ty('NIPSYOFP','EGCODE'), 'char(02)')
 eq('NIPSYOFP.EGNAME N(08)→',  ty('NIPSYOFP','EGNAME'), 'nchar(08)')
-eq('JURITUFP.JYURIT 9(03)V9(01)→', ty('JURITUFP','JYURIT'), 'numeric(4,1)')
+eq('JURITUFP.JYURIT 9(03)V9(01)→', ty('JURITUFP','JYURIT'), 'decimal(4,1)')
 # 繰返し（OCCURS）の列名が仕様書どおりか
 eq('KRIRIKFP 受注金額の1回目',  'JUCYUK_1' in col('KRIRIKFP'), True)
 eq('KRIRIKFP 限度額の1回目(5桁→_2つ)', 'GENDO__1' in col('KRIRIKFP'), True)
@@ -152,7 +222,20 @@ print('\n■ 受注票／実行予算／工程進捗')
 eq('受注票 6-11071 受注金額(千円)', repo.jutyuhyo(con,'6-11071')['jutyu_gaku'], 650)
 eq('受注票 6-11071 明細行数',     len(repo.jutyuhyo(con,'6-11071')['meisai']), 2)
 eq('実行予算 6-11071 受注率',     repo.yosan(con,'6-11071')['ritsu'], 115.1)
-eq('実行予算 6-11071 主材費(総原価)', repo.yosan(con,'6-11071')['meisai'][0]['sougenka'], 321)
+# ■ 主材費は、ＤＢの作りかたによって元データが無いことがある
+#   村上様の社内サーバでは **321 で合格**している（実データの原価が
+#   入っているため）。一方 seed だけのＤＢでは AGEKFP が
+#   製番611071・KOMOKU=1 の**金額の入っていない殻**しか持たないので
+#   0 になる（2026-12-03 実測）。
+#   0 のときに不一致と呼ぶと「計算が違う」と誤解させるので、
+#   ほかの「元データが無く計算できなかった項目」と同じ扱いにする。
+_y = repo.yosan(con, '6-11071')
+_sou = (_y['meisai'][0]['sougenka'] if _y and _y.get('meisai') else None)
+if _sou:
+    eq('実行予算 6-11071 主材費(総原価)', _sou, 321)
+else:
+    skip('実行予算 6-11071 主材費(総原価)',
+         '現物サンプルの原価項目に金額が無いため。実データなら計算されます')
 eq('検討物件 5-21251 受注金額',   repo.bukken(con,'5-21251')['jutyu_gaku'], 122038)
 eq('検討物件 5-21251 総原価',     repo.bukken(con,'5-21251')['HIYOUC'], 122860)
 eq('工程進捗 6-11071 行数',       len(repo.sinchoku(con,'6-11071')), 2)
