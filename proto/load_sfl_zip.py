@@ -19,7 +19,7 @@ try:
 except Exception:
     pass
 import sfl
-from cim.db import connect, Q, ex, exm
+from cim.db import connect, Q, ex, exm, keta_soroe, keta_naosu
 from cim.schema_gen import TABLES
 
 
@@ -77,9 +77,14 @@ def main():
                     bun = 'INSERT INTO %s(%s) VALUES(%s)' % (
                         t, ','.join(Q(k) for k in atama),
                         ','.join('?' * len(atama)))
+                    # ■ 小数の桁を**列の定義どおりにそろえる**（2026-12-07）
+                    #   行ごとに桁が変わると ＳＱＬ Ｓｅｒｖｅｒ が弾く。
+                    #   詳しくは db.keta_soroe の注記。
+                    keta = keta_soroe(TABLES[t]['cols'])
                     tama = []
                     for d in sfl.nagare(str(p), TABLES[t]['cols']):
-                        tama.append(tuple(d.get(k) for k in atama))
+                        tama.append(tuple(keta_naosu(d.get(k), keta.get(k))
+                                          for k in atama))
                         if len(tama) >= 5000:
                             # pyodbc の Connection に executemany は無い。
                             # カーソル経由（db.exm）を必ず通す。

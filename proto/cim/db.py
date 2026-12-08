@@ -116,6 +116,53 @@ def exm(con, sql, tama):
     return cur
 
 
+def keta_soroe(cols):
+    """列ごとに「小数点以下を何桁にそろえるか」の目安を作る。
+
+       cols は schema_gen の ('列名','decimal(5,1)','重量','S9(04)V9(01)') の並び。
+       返すのは {列名: Decimal('0.1')} の形（数でない列は入れない）。
+
+    ■ 行ごとに桁が変わると ＳＱＬ Ｓｅｒｖｅｒ が弾く（2026-12-07 実測）
+      pyodbc は **最初の行で parameter の精度・位取りを決めて使い回す**。
+      そのため、同じ列で
+          1行目 Decimal('0.1')  （位取り1）
+          途中  Decimal('2')    （位取り0）
+      のように混ざると、途中で
+          ProgrammingError: ('42000', '[42000] [Microsoft][ODBC Driver 18 ...')
+      になる。村上様の社内サーバで ＡＢＵＨＭＰ がこれで落ちた
+      （JYURYO・KUKOSU・SEKOSU の3列が、小数1桁と整数で混在。
+        ＡＳＥＴＭＰ は全列で桁が一定だったので通った）。
+      ＳＱＬｉｔｅ は型をゆるく見るので、こちらでは出なかった。
+
+      → **列の定義どおりの桁にそろえて**渡す。定義が decimal(5,1) なら
+        どの行も位取り1にする。値そのものは変わらない（0.1 は 0.1、
+        2 は 2.0）。現行ファイルの桁がそのまま入る形なので、
+        定義に合わせるのが正しい。
+    """
+    from decimal import Decimal
+    out = {}
+    for c in cols:
+        m = re.match(r'(?:decimal|numeric)\(\s*\d+\s*,\s*(\d+)\s*\)',
+                     str(c[1]), re.I)
+        if m:
+            s2 = int(m.group(1))
+            out[c[0]] = Decimal(1).scaleb(-s2)   # 0 → 1, 1 → 0.1, 2 → 0.01
+    return out
+
+
+def keta_naosu(v, q):
+    """値 v を、桁 q（keta_soroe の返り値の1つ）にそろえる。"""
+    from decimal import Decimal, InvalidOperation
+    if q is None or not isinstance(v, Decimal):
+        return v
+    try:
+        return v.quantize(q)
+    except (InvalidOperation, ValueError):
+        # そろえられない値（桁あふれ等）は、そのまま渡して
+        # ＳＱＬ側の判断に任せる（黙って丸めない）
+        return v
+
+
 def kagiri_sql(sql, kazu, tobasu=0, driver=None):
     """件数を絞る文を足す。`LIMIT` は **ＳＱＬｉｔｅ だけ**の書き方。
 

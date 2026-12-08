@@ -34,6 +34,10 @@ except Exception:
 
 
 # ---------------------------------------------------------------- 1. 呼び方
+class ProgrammingError(Exception):
+    """pyodbc.ProgrammingError のかわり。"""
+
+
 class ManeCursor:
     """pyodbc のカーソルが持っているものだけを見せる。"""
     def __init__(self, cur):
@@ -45,7 +49,35 @@ class ManeCursor:
         return self
 
     def executemany(self, sql, tama):
-        self._c.executemany(sql, [tuple(x) for x in tama])
+        # ■ pyodbc は**最初の行で小数の桁を決めて使い回す**（2026-12-07）
+        #   そのため、同じ列で位取りが混ざると途中で
+        #     ProgrammingError: ('42000', '[42000] [Microsoft][ODBC Driver 18 …')
+        #   になる。村上様の社内サーバで ＡＢＵＨＭＰ がこれで落ちた
+        #   （JYURYO・KUKOSU・SEKOSU が 小数1桁と整数の混在。
+        #     ＡＳＥＴＭＰ は全列一定だったので通った）。
+        #   ＳＱＬｉｔｅ はこれを通してしまうので、ここで**同じ縛り**を
+        #   かけて、こちらで気づけるようにする。
+        from decimal import Decimal
+        tama = [tuple(x) for x in tama]
+        if tama:
+            kijun = [v.as_tuple().exponent if isinstance(v, Decimal) else None
+                     for v in tama[0]]
+            for gi, gyo in enumerate(tama[1:], 2):
+                for i, v in enumerate(gyo):
+                    if not isinstance(v, Decimal):
+                        continue
+                    if kijun[i] is None:
+                        kijun[i] = v.as_tuple().exponent
+                        continue
+                    if v.as_tuple().exponent != kijun[i]:
+                        raise ProgrammingError(
+                            "('42000', '[42000] [Microsoft][ODBC Driver 18 for "
+                            "SQL Server] 小数の桁が行ごとに変わっています："
+                            "%d列目 1行目=10^%d ／ %d行目=%s (10^%d)。"
+                            "db.keta_soroe／keta_naosu で列の定義どおりに"
+                            "そろえてください')"
+                            % (i + 1, kijun[i], gi, v, v.as_tuple().exponent))
+        self._c.executemany(sql, tama)
         return self
 
     def fetchone(self):       return self._c.fetchone()
@@ -68,6 +100,10 @@ class ManeConnection:
                      create_function()  …ほか ＳＱＬｉｔｅ 固有のもの
     """
     def __init__(self, path):
+        # ＳＱＬｉｔｅ は Decimal をそのままでは書けない。db.connect() が
+        # やっているのと同じ用意をここでもする（検め道具側の都合）。
+        from decimal import Decimal
+        sqlite3.register_adapter(Decimal, str)
         self._con = sqlite3.connect(path)
         self._con.row_factory = sqlite3.Row
         self.autocommit = False
@@ -144,6 +180,27 @@ def yobikata():
         from cim import master
         master.ichiran(c, 346, kagiri=5)
     tameshi('マスタ一覧（工程346）', _master)
+
+    def _keta(c):
+        """小数の桁が混ざった一括ＩＮＳＥＲＴは弾かれる。
+           db.keta_soroe／keta_naosu を通せば通る。"""
+        from decimal import Decimal
+        from cim.db import exm, keta_soroe, keta_naosu
+        cols = (('key_nm', 'char(10)', 'キー', 'X(10)'),
+                ('val', 'decimal(5,1)', '値', 'S9(04)V9(01)'))
+        bun = 'INSERT INTO Z_ASOF(key_nm,val) VALUES(?,?)'
+        nama = [('a', Decimal('0.1')), ('b', Decimal('2'))]   # 桁が混ざっている
+        try:
+            exm(c, bun, nama)
+            c.rollback()
+            raise AssertionError('桁の混在が弾かれなかった（検めが効いていない）')
+        except ProgrammingError:
+            c.rollback()
+        keta = keta_soroe(cols)
+        naoshi = [(k, keta_naosu(v, keta['val'])) for k, v in nama]
+        exm(c, bun, naoshi)
+        c.rollback()
+    tameshi('小数の桁そろえ（db.keta_soroe）', _keta)
 
     def _seed(c):
         from cim import seed
