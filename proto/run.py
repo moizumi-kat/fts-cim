@@ -28,12 +28,30 @@ if '--seed' in sys.argv:
         print('\n  この表示をそのままお送りください。修正版をお出しします。')
         print('!' * 64)
         sys.exit(1)
-    print('データベースを作りました：%s（製番 %d件）' % (__import__('cim.config', fromlist=['x']).SQLITE_PATH, n))
+    # ■ 接続先を**正しく**出す（2026-12-09）
+    #   ここは接続先に関わらず SQLITE_PATH を出していた。
+    #   ＳＱＬ Ｓｅｒｖｅｒ につないでいても「ftscim.db を作りました」と
+    #   出るので、**ＳＱＬｉｔｅ に入ってしまったように見える**。
+    #   こちらで実際に誤解した（村上様も同じ誤解をされていたはず）。
+    from cim import config as _c
+    _saki = ('ＳＱＬ Ｓｅｒｖｅｒ' if _c.DRIVER == 'mssql'
+             else 'ＳＱＬｉｔｅ（%s）' % _c.SQLITE_PATH)
+    print('現物サンプルを入れました：%s（製番 %d件）' % (_saki, n))
     if '--run' not in sys.argv:
         sys.exit(0)
 
-from cim.config import SQLITE_PATH
-if not os.path.exists(SQLITE_PATH):
+# ■ ★ＳＱＬ Ｓｅｒｖｅｒ のとき、**勝手にサンプルを入れ直さない**
+#   （2026-12-09 実データ4,994件が0件になるのを実測して判明）
+#   ここは接続先に関わらず「ＳＱＬｉｔｅのファイルが無ければ seed」
+#   という作りだった。ＳＱＬ Ｓｅｒｖｅｒ につないでいると
+#   ＳＱＬｉｔｅのファイルは当然無いので、**起動のたびに seed.run()**
+#   が走る。seed.run() は 567表すべてを `DELETE FROM` するので、
+#   **数時間かけて取り込んだ実データが全部消える。**
+#   村上様が 起動.bat を押した瞬間に消えていた。
+#   → ＳＱＬ Ｓｅｒｖｅｒ では何もしない。表が無ければ init() が作る。
+#     サンプルが要るときは `run.py --seed` を明に叩いていただく。
+from cim.config import SQLITE_PATH, DRIVER
+if DRIVER != 'mssql' and not os.path.exists(SQLITE_PATH):
     from cim import seed
     seed.run()
     print('データベースが無かったので作りました：%s' % SQLITE_PATH)
