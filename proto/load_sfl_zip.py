@@ -32,6 +32,9 @@ def hyo_na(stem):
     return k if k in TABLES else None
 
 
+HAN = '2026-12-09'      # この版の目印。ログに出して**どの版が動いたか**が分かるようにする
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -39,6 +42,11 @@ def main():
     zipmichi = sys.argv[1]
     hoshii = {t.upper() for t in sys.argv[2:]}
     z = zipfile.ZipFile(zipmichi)
+    # ■ **どの版が動いたか**をログの先頭に出す（2026-12-09）
+    #   修正版を当てていただいたのか、前の版のままなのかが
+    #   ログから判別できず、原因の切り分けに手間取った。
+    print('ＦＴＳ－ＣＩＭ 取り込み  版 %s' % HAN)
+    print()
     meibo = collections.defaultdict(list)       # 表名 → [zip の中の名前]
     hoka = []
     for n in z.namelist():
@@ -63,6 +71,7 @@ def main():
             ex(con, 'DELETE FROM %s' % t)
             n = 0
             dame = None
+            kuwashiku = None
             # **1件ずつ流しながら入れる**（AJBMFP1 は 1.9GB あり、
             # 全件リストに持つとメモリが足りない＝実際に殺された 2026-11-24）。
             for nm in sorted(meibo[t]):
@@ -95,7 +104,21 @@ def main():
                         exm(con, bun, tama)
                         n += len(tama)
                 except Exception as e:
-                    dame = '%s: %s' % (type(e).__name__, str(e)[:60])
+                    # ■ **メッセージを切ってはいけない**（2026-12-09）
+                    #   ここを `str(e)[:60]` にしていたため、
+                    #       ProgrammingError: ('42000', "[42000] [Microsoft][ODBC
+                    #       Driver 18 for SQL Server
+                    #   でちょうど切れて、**原因が書いてある先が出なかった**。
+                    #   村上様に2度メッセージをお願いしたが、何度流しても
+                    #   出ないものを頼んでいた。切るのをやめる。
+                    #   どこまで入ったか（何件目か）も出す。原因を絞るのに要る。
+                    dame = '%s: %s' % (type(e).__name__, e)
+                    kuwashiku = (
+                        '  %s の %d件目あたりで止まりました\n'
+                        '  表 %s ／ 列 %d／ 1回に流す件数 %d\n'
+                        '  %s: %s'
+                        % (t, n + len(tama) + 1, t, len(atama), 5000,
+                           type(e).__name__, e))
                     break
                 finally:
                     if p.exists():
@@ -103,6 +126,8 @@ def main():
             if dame:
                 con.rollback()
                 print('  %-10s %s' % (t, dame))
+                if kuwashiku:
+                    print(kuwashiku)
                 warui.append((t, dame))
                 ng += 1
                 continue

@@ -210,7 +210,9 @@ def ugokasu(na, ire=None, byou=20, kakikomu=False):
         except (Tometa, GamenDeta):
             hako['dekita'] = '画面が出たところまで動かしました'
         except BaseException as e:            # noqa: BLE001
-            hako['tomatta'] = '%s: %s' % (type(e).__name__, str(e)[:200])
+            # メッセージは切らない（原因は後ろに書いてあることが多い。
+            #   2026-12-09 に取り込み側で実害が出た）
+            hako['tomatta'] = '%s: %s' % (type(e).__name__, e)
             hako['ato'] = traceback.format_exc()[-1500:]
         finally:
             try:
