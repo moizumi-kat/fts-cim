@@ -26,6 +26,20 @@ NA = 'FTSCIM_試作_%s' % HI
 NOZOKU_BUN = ('__pycache__', '/.git', '/tenso/')
 NOZOKU_SUE = ('.pyc', '.pyo', '.db', '.db-journal', '.db-wal', '.log')
 
+# ■ 過去の版の記録。**消さずに 99_これまでの記録 へ寄せる**（2026-12-10）
+#   `01_ソフト/proto` に10月の文書が4本混じっていて、村上様が
+#   「どれが今の話か」で迷う状態だった。中身は記録として要るので
+#   捨てずに、現物とは別の場所へ置く。
+MUKASHI = (
+    '★ファイル定義を現行のままにしました.txt',
+    '★第5版 COBOLロジックの移植.txt',
+    '★第6版 月度と全項目つき合わせ.txt',
+    '★第10版 数の型（Decimal）の不具合の修正.txt',
+    '止まったところ_ご確認用.txt',
+)
+# 走らせた結果そのもの。配るものではない
+SEISEIBUTSU = ('止まったところ.txt', '確認結果.txt')
+
 
 def iranai(rel: str) -> bool:
     r = '/' + rel.replace(os.sep, '/')
@@ -217,6 +231,13 @@ def main():
                     continue
                 rel = str(p.relative_to(NE))
                 if iranai(rel):
+                    continue
+                na2 = p.name
+                if na2 in SEISEIBUTSU:
+                    continue                      # 走らせた結果は配らない
+                if na2 in MUKASHI:
+                    z.write(p, '%s/99_これまでの記録/%s' % (NA, na2))
+                    n += 1
                     continue
                 z.write(p, '%s/01_ソフト/%s' % (NA, rel.replace(os.sep, '/')))
                 n += 1
