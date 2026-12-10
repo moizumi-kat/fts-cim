@@ -246,6 +246,56 @@ if chigau:
 else:
     print('\n[OK] どの表も、列が定義どおりでした。')
 
+# ■ 文字の列が **古い char のまま**残っていないか（2026-12-10）
+#   ＳＱＬ Ｓｅｒｖｅｒ の char(n) は照合順序で意味が変わり、
+#     ・日本語の照合順序 … n**バイト**。日本語は1文字2バイトなので
+#       32文字ぶんの値が入らず、取り込みが
+#         ProgrammingError: ('42000', ... String or binary data would be
+#         truncated in table 'ABUHMP', column 'PARTNA'
+#       で落ちる（＝村上様の社内サーバで ＡＢＵＨＭＰ が落ちた原因）。
+#     ・Latin-1 の照合順序 … 入るが **日本語が全部 `?` に化ける**
+#       （'普通角' → '???'。エラーが出ないので気づかず壊れる）。
+#   そこで今の版は nvarchar(n)（＝n**文字**・Ｕｎｉｃｏｄｅ）で作る。
+#   ただし `CREATE TABLE IF NOT EXISTS` は**既にある表は作り直さない**ので、
+#   前の版で作った表が残っていると直らない。ここで気づけるようにする。
+if config.DRIVER == 'mssql':
+    try:
+        r = q(con, "SELECT DATABASEPROPERTYEX(DB_NAME(),'Collation') AS c")
+        print('照合順序 : %s' % r[0]['c'])
+    except Exception:
+        pass
+    furui_moji = []
+    try:
+        for row in q(con, '''SELECT t.name AS t, c.name AS c, ty.name AS ty
+                             FROM sys.columns c
+                             JOIN sys.tables t ON t.object_id = c.object_id
+                             JOIN sys.types ty ON ty.user_type_id = c.user_type_id
+                             WHERE ty.name IN ('char','varchar')'''):
+            if row['t'] in TABLES:
+                furui_moji.append((row['t'], row['c'], row['ty']))
+    except Exception:
+        pass
+    if furui_moji:
+        hyo = sorted({x[0] for x in furui_moji})
+        ng('文字の列が古い形（char）のままです',
+           '  %d表・%d列が char/varchar のままです（例 %s）\n'
+           '  このままでは **日本語が入らない／`?` に化けます**。\n'
+           '  表を作り直してください（データはこのあと取り込み直します）：\n'
+           '      DROP DATABASE FTSCIM_PROTO;\n'
+           '      CREATE DATABASE FTSCIM_PROTO;\n'
+           '  （照合順序はどれでも構いません。nvarchar は左右されません）\n'
+           '  そのあと「接続確認.bat」→「データ取り込み.bat」の順でお願いします。'
+           % (len(hyo), len(furui_moji),
+              ' '.join('%s.%s' % (a, b) for a, b, _ in furui_moji[:3])))
+        print('\n' + '!' * 64)
+        print('[ご注意] 文字の列が古い形（char）のままです（%d表 %d列）。' % (len(hyo), len(furui_moji)))
+        print('  このままでは日本語が入らない／`?` に化けます。')
+        print('  DROP DATABASE FTSCIM_PROTO; CREATE DATABASE FTSCIM_PROTO;')
+        print('  で作り直してから、もう一度このバットを動かしてください。')
+        print('!' * 64)
+    else:
+        print('[OK] 文字の列は nvarchar（日本語がそのまま入る形）です。')
+
 # 2026-10-14 より前の版が作った古い名前のテーブルが残っていないか
 OLD = ['busyo','nip_mokuhyo','nip_jisseki','nip_juritsu','nip_seisan','jutyu','syutsuzu',
        'uriage','jutyuhyo','jutyuhyo_meisai','yosan','yosan_meisai','mensu','bukken',

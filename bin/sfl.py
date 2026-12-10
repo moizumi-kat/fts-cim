@@ -32,7 +32,7 @@
     P … パック10進。16進にして最後の1桁が符号（D か B なら負）。
     小数は桁で表す（COBOL は小数点を持たない）ので、定義の小数桁で割る。
 """
-import re, pathlib
+import re, functools, pathlib
 from decimal import Decimal
 
 try:
@@ -110,6 +110,7 @@ def kaiseki(michi_ka_byte):
 
 
 # ── 型とバイト数 ───────────────────────────────
+@functools.lru_cache(maxsize=None)
 def naga(ty):
     """列の型 → バイト数。定義体の型と1対1（可変長は無い）。
 
@@ -132,9 +133,14 @@ def naga(ty):
     return (a + 2) // 2
 
 
+@functools.lru_cache(maxsize=None)
+def _rec_naga(cols):
+    return sum(naga(c[1]) for c in cols)
+
+
 def rec_naga(cols):
     """列の並び → レコード長（印の1バイトは含めない）。"""
-    return sum(naga(c[1]) for c in cols)
+    return _rec_naga(tuple(cols))
 
 
 # ── 値の取り出し ───────────────────────────────
@@ -278,29 +284,58 @@ def _kahen_atai(bb):
     return honbun + b'\x40\x40'
 
 
-def hitotsu(rec, cols, kahen=()):
-    """1レコードのバイト列 → {列名: 値}。筋が通らなければ None。"""
-    d = {}
+@functools.lru_cache(maxsize=None)
+def dan(cols):
+    """列の並び → 1レコードを解く手順。**表ごとに1回だけ**作る。
+
+    ■ ここが取り込みの速さを決めていた（2026-12-10 実測）
+      以前は hitotsu() が **1行ごと・1列ごとに** naga()／str()／
+      re.match() を呼び直していた。ＡＪＢＫＦＰ は列が333本あるので、
+      1,201件を読むだけで naga() 40万回・re.match 77万回（実測）。
+      型は表ごとに決まっていて行ごとに変わらないので、1回ぶん解いて
+      使い回す。**取り出す値は一切変わらない**（同じ結果になることを
+      全表で突き合わせて確認済み）。
+    """
+    out = []
     i = 0
     for na_, ty, _ja, _pic in cols:
         n = naga(ty)
-        bb = rec[i:i + n]
-        if len(bb) < n:
-            return None
         k = str(ty)
         if k.startswith(('nchar', 'nvarchar')):
-            d[na_] = _jef(bb)
+            shu, shou = 'J', 0
         elif k.startswith(('char', 'varchar')):
-            d[na_] = _moji(_kahen_atai(bb) if na_ in kahen else bb)
+            shu, shou = 'A', 0
         else:
             m = re.match(r'(numeric|decimal)\((\d+),(\d+)\)', k)
+            shu = 'Z' if m.group(1) == 'numeric' else 'P'
             shou = int(m.group(3))
-            v = _zone(bb, shou) if m.group(1) == 'numeric' else _pack(bb, shou)
+        out.append((na_, shu, i, i + n, n, shou))
+        i += n
+    return tuple(out)
+
+
+def _hitotsu_dan(rec, dd, kahen=()):
+    """dan() で作った手順で1レコードを解く（中身は旧 hitotsu と同じ）。"""
+    d = {}
+    for na_, shu, a, b, n, shou in dd:
+        bb = rec[a:b]
+        if len(bb) < n:
+            return None
+        if shu == 'J':
+            d[na_] = _jef(bb)
+        elif shu == 'A':
+            d[na_] = _moji(_kahen_atai(bb) if na_ in kahen else bb)
+        else:
+            v = _zone(bb, shou) if shu == 'Z' else _pack(bb, shou)
             if v is None:
                 return None                  # HIGH-VALUE 等。呼び手が空で埋める
             d[na_] = v
-        i += n
     return d
+
+
+def hitotsu(rec, cols, kahen=()):
+    """1レコードのバイト列 → {列名: 値}。筋が通らなければ None。"""
+    return _hitotsu_dan(rec, dan(tuple(cols)), kahen)
 
 
 def yomu(michi, cols):
@@ -312,8 +347,9 @@ def yomu(michi, cols):
         raise ValueError('レコード長が合いません（ファイル %d / 定義 %d）'
                          % (j['naga'], rec_naga(cols)))
     out, dame = [], 0
+    dd = dan(tuple(cols))
     for p in j['ichi']:
-        r = hitotsu(b[p:p + j['naga']], cols, kahen)
+        r = _hitotsu_dan(b[p:p + j['naga']], dd, kahen)
         if r is None:
             dame += 1
             continue
@@ -476,6 +512,8 @@ def nagare(michi, cols):
     """
     j = atama(michi)
     naga_ = j['naga']
+    # 手順は**この1本のあいだ不変**なので、ここで1回だけ作る（2026-12-10）
+    dd = dan(tuple(cols))
     if naga_ != rec_naga(cols):
         raise ValueError('レコード長が合いません（ファイル %d / 定義 %d）'
                          % (naga_, rec_naga(cols)))
@@ -496,7 +534,7 @@ def nagare(michi, cols):
                         return
                     if b[p] != SEI:
                         continue
-                    r = hitotsu(b[p + 1:p + waku], cols)
+                    r = _hitotsu_dan(b[p + 1:p + waku], dd)
                     if r is not None:
                         yield r
                 nokori = b[n * waku:]
@@ -514,6 +552,6 @@ def nagare(michi, cols):
                     raise ValueError('ブロックの件数が不正（%d 件）' % kazu)
                 for k in range(kazu):
                     p = 4 + k * naga_
-                    r = hitotsu(b[p:p + naga_], cols)
+                    r = _hitotsu_dan(b[p:p + naga_], dd)
                     if r is not None:
                         yield r

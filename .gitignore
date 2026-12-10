@@ -4,3 +4,8 @@ work_sfl.json
 
 # ＦＩＭＰＯＲＴ が書き出す実データのテキスト（社内データなので正本に入れない）
 proto/tenso/
+
+# ＳＱＬｉｔｅ のデータベース（実データ 6GB。正本には入れない）
+proto/ftscim.db
+proto/ftscim.db-journal
+proto/ftscim.db-wal

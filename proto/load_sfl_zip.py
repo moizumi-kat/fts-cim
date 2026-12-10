@@ -32,6 +32,13 @@ def hyo_na(stem):
     return k if k in TABLES else None
 
 
+# ■ まとめ送り（fast_executemany）を使うか。
+#   既定は使う。何かあれば FTSCIM_FAST_INSERT=0 で従来の1行ずつに戻せる。
+from cim import config as _cfg
+_HAYAI = (os.environ.get('FTSCIM_FAST_INSERT', '1') != '0'
+          and _cfg.DRIVER == 'mssql')
+HAYAI_KOUHO = (True, False) if _HAYAI else (False,)
+
 HAN = '2026-12-10'      # この版の目印。ログに出して**どの版が動いたか**が分かるようにする
 
 
@@ -64,65 +71,81 @@ def main():
     ok = ng = 0
     kensu = 0
     warui = []
+    modoshi_hyo = []
     kari = pathlib.Path(tempfile.mkdtemp(prefix='sfl_'))
     try:
         for t in sorted(meibo):
             atama = [c[0] for c in TABLES[t]['cols']]
-            ex(con, 'DELETE FROM %s' % t)
-            n = 0
-            dame = None
-            kuwashiku = None
-            # **1件ずつ流しながら入れる**（AJBMFP1 は 1.9GB あり、
-            # 全件リストに持つとメモリが足りない＝実際に殺された 2026-11-24）。
-            for nm in sorted(meibo[t]):
-                p = kari / pathlib.Path(nm).name
-                try:
-                    with z.open(nm) as fi, open(p, 'wb') as fo:
-                        while True:
-                            buf = fi.read(1 << 22)
-                            if not buf:
-                                break
-                            fo.write(buf)
-                    bun = 'INSERT INTO %s(%s) VALUES(%s)' % (
-                        t, ','.join(Q(k) for k in atama),
-                        ','.join('?' * len(atama)))
-                    # ■ 小数の桁を**列の定義どおりにそろえる**（2026-12-07）
-                    #   行ごとに桁が変わると ＳＱＬ Ｓｅｒｖｅｒ が弾く。
-                    #   詳しくは db.keta_soroe の注記。
-                    keta = keta_soroe(TABLES[t]['cols'])
-                    tama = []
-                    for d in sfl.nagare(str(p), TABLES[t]['cols']):
-                        tama.append(tuple(keta_naosu(d.get(k), keta.get(k))
-                                          for k in atama))
-                        if len(tama) >= 5000:
-                            # pyodbc の Connection に executemany は無い。
-                            # カーソル経由（db.exm）を必ず通す。
-                            exm(con, bun, tama)
+            # ■ まとめ送り→だめなら1行ずつ（2026-12-10）
+            #   ＳＱＬ Ｓｅｒｖｅｒ では列の多い表の取り込みが遅すぎた
+            #   （ＡＪＢＫＦＰ 333列＝84件/秒・1.6GB 1本で10時間超）。
+            #   まとめ送りで入れて、万一弾かれたら **その表をまるごと
+            #   巻き戻して** 従来どおり1行ずつで入れ直す。
+            #   中途半端に入れたままにはしない。
+            modoshita = False
+            for hayai in HAYAI_KOUHO:
+                ex(con, 'DELETE FROM %s' % t)
+                n = 0
+                dame = None
+                kuwashiku = None
+                # **1件ずつ流しながら入れる**（AJBMFP1 は 1.9GB あり、
+                # 全件リストに持つとメモリが足りない＝実際に殺された 2026-11-24）。
+                for nm in sorted(meibo[t]):
+                    p = kari / pathlib.Path(nm).name
+                    try:
+                        with z.open(nm) as fi, open(p, 'wb') as fo:
+                            while True:
+                                buf = fi.read(1 << 22)
+                                if not buf:
+                                    break
+                                fo.write(buf)
+                        bun = 'INSERT INTO %s(%s) VALUES(%s)' % (
+                            t, ','.join(Q(k) for k in atama),
+                            ','.join('?' * len(atama)))
+                        # ■ 小数の桁を**列の定義どおりにそろえる**（2026-12-07）
+                        #   行ごとに桁が変わると ＳＱＬ Ｓｅｒｖｅｒ が弾く。
+                        #   詳しくは db.keta_soroe の注記。
+                        keta = keta_soroe(TABLES[t]['cols'])
+                        tama = []
+                        for d in sfl.nagare(str(p), TABLES[t]['cols']):
+                            tama.append(tuple(keta_naosu(d.get(k), keta.get(k))
+                                              for k in atama))
+                            if len(tama) >= 5000:
+                                # pyodbc の Connection に executemany は無い。
+                                # カーソル経由（db.exm）を必ず通す。
+                                exm(con, bun, tama, hayai)
+                                n += len(tama)
+                                tama = []
+                        if tama:
+                            exm(con, bun, tama, hayai)
                             n += len(tama)
-                            tama = []
-                    if tama:
-                        exm(con, bun, tama)
-                        n += len(tama)
-                except Exception as e:
-                    # ■ **メッセージを切ってはいけない**（2026-12-09）
-                    #   ここを `str(e)[:60]` にしていたため、
-                    #       ProgrammingError: ('42000', "[42000] [Microsoft][ODBC
-                    #       Driver 18 for SQL Server
-                    #   でちょうど切れて、**原因が書いてある先が出なかった**。
-                    #   村上様に2度メッセージをお願いしたが、何度流しても
-                    #   出ないものを頼んでいた。切るのをやめる。
-                    #   どこまで入ったか（何件目か）も出す。原因を絞るのに要る。
-                    dame = '%s: %s' % (type(e).__name__, e)
-                    kuwashiku = (
-                        '  %s の %d件目あたりで止まりました\n'
-                        '  表 %s ／ 列 %d／ 1回に流す件数 %d\n'
-                        '  %s: %s'
-                        % (t, n + len(tama) + 1, t, len(atama), 5000,
-                           type(e).__name__, e))
+                    except Exception as e:
+                        # ■ **メッセージを切ってはいけない**（2026-12-09）
+                        #   ここを `str(e)[:60]` にしていたため、
+                        #       ProgrammingError: ('42000', "[42000] [Microsoft][ODBC
+                        #       Driver 18 for SQL Server
+                        #   でちょうど切れて、**原因が書いてある先が出なかった**。
+                        #   村上様に2度メッセージをお願いしたが、何度流しても
+                        #   出ないものを頼んでいた。切るのをやめる。
+                        #   どこまで入ったか（何件目か）も出す。原因を絞るのに要る。
+                        dame = '%s: %s' % (type(e).__name__, e)
+                        kuwashiku = (
+                            '  %s の %d件目あたりで止まりました\n'
+                            '  表 %s ／ 列 %d／ 1回に流す件数 %d\n'
+                            '  %s: %s'
+                            % (t, n + len(tama) + 1, t, len(atama), 5000,
+                               type(e).__name__, e))
+                        break
+                    finally:
+                        if p.exists():
+                            p.unlink()
+                if not dame:
                     break
-                finally:
-                    if p.exists():
-                        p.unlink()
+                con.rollback()
+                if hayai:
+                    modoshita = True      # まとめ送りが通らなかった表
+                    continue
+                break
             if dame:
                 con.rollback()
                 print('  %-10s %s' % (t, dame))
@@ -135,6 +158,9 @@ def main():
             print('  %-10s %10s件  (%s)'
                   % (t, format(n, ','), ' '.join(sorted(
                       pathlib.Path(x).name for x in meibo[t]))))
+            if modoshita:
+                print('             ↑ まとめ送りが通らず、1行ずつで入れ直しました')
+                modoshi_hyo.append(t)
             ok += 1
             kensu += n
     finally:
@@ -146,6 +172,9 @@ def main():
     print()
     print('%d表 %s件を取り込みました（取り込めなかった表 %d）'
           % (ok, format(kensu, ','), ng))
+    if modoshi_hyo:
+        print('まとめ送りが通らず1行ずつで入れ直した表 %d: %s'
+              % (len(modoshi_hyo), ' '.join(modoshi_hyo)))
     if hoka:
         print('表定義に無いファイル %d本: %s'
               % (len(hoka), ' '.join(pathlib.Path(x).name for x in hoka)))

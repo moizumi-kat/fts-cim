@@ -98,7 +98,7 @@ def ex(con, sql, args=()):
     cur.execute(sql, args)
     return cur
 
-def exm(con, sql, tama):
+def exm(con, sql, tama, hayai=False, driver=None):
     """同じ文を、値の組をまとめて流す（ＩＮＳＥＲＴ の一括）。
 
     ■ `con.executemany(...)` は **ＳＱＬｉｔｅ だけ**の近道（2026-12-03）
@@ -112,6 +112,24 @@ def exm(con, sql, tama):
       カーソルの executemany は**両方にある**ので、必ずこちらを通す。
     """
     cur = con.cursor()
+    if hayai and (driver or config.DRIVER) == 'mssql':
+        # ■ **まとめ送り**（2026-12-10 実測）
+        #   pyodbc は既定で「1行ずつサーバへ往復」する。列が多い表では
+        #   これが取り込みの速さを決めてしまう。ＡＪＢＫＦＰ は333列あり、
+        #   実測 **84件/秒**（1.6GB のファイル1本で10時間を超える）。
+        #   `fast_executemany` で配列ごと送ると、同じ環境で桁違いに速い
+        #   （4列の試験で 4,752件/秒 → 58,040件/秒）。
+        #
+        #   ★ただし、まとめ送りは **1行目で型・桁を決めて使い回す**ので、
+        #     同じ列で小数の桁が混ざると弾かれる（db.keta_soroe の注記）。
+        #     取り込みは keta_naosu で桁をそろえてから渡しているので
+        #     そろっているが、万一落ちたときは呼び手（load_sfl_zip）が
+        #     **その表をまるごと巻き戻して1行ずつで入れ直す**。
+        #     黙って諦めたり、中途半端に入れたままにはしない。
+        try:
+            cur.fast_executemany = True
+        except Exception:
+            pass
     cur.executemany(sql, tama)
     return cur
 
@@ -274,13 +292,45 @@ def _default(expr, driver):
         e = e[:-1].rstrip() + '0)'
     return e
 
+_MOJI = re.compile(r'^\s*(?:char|varchar)\((\d+)\)\s*$', re.I)
+
+
+def _moji_kata(ty, driver):
+    """文字の列の型を、つなぎ先に合わせて決める。
+
+    ■ ＳＱＬ Ｓｅｒｖｅｒ では char/varchar を **nvarchar** にする（2026-12-10）
+      定義体の X(32) は「32**バイト**」。ＳＦＬ を読むときの桁数計算は
+      これで正しい（sfl.naga）。ところが ＳＱＬ Ｓｅｒｖｅｒ の
+      char(32) は **照合順序によって意味が変わる**。
+
+        ・日本語の照合順序 … 32**バイト**。日本語は1文字2バイトなので
+          32文字ぶんの値が入らず、取り込みが
+              ProgrammingError: ('42000', ... String or binary data would be
+              truncated in table 'ABUHMP', column 'PARTNA'
+          で落ちる。**村上様の社内サーバで ＡＢＵＨＭＰ が落ちたのはこれ**
+          （2026-12-10 に実機で同じエラーを再現）。
+        ・Latin-1 の照合順序 … 32文字ぶん入るが、**日本語が全部 `?` に
+          化ける**（'普通角' → '???'。実測）。エラーは出ないので
+          気づかないまま壊れる方が怖い。
+
+      nvarchar(32) は **32文字**で、文字はＵｎｉｃｏｄｅのまま入る。
+      ＳＦＬ の32バイトを解くと必ず32文字以下なので、取りこぼさない。
+      サーバの照合順序に左右されないので、**村上様がデータベースを
+      作り直す必要も無い**。ＳＱＬｉｔｅ側は従来どおり（回帰ゼロ）。
+    """
+    if driver != 'mssql':
+        return ty
+    m = _MOJI.match(str(ty))
+    return 'nvarchar(%s)' % m.group(1) if m else ty
+
+
 def _ddl_table(name, t, driver):
     # 列は (列名, SQLの型, 現行の日本語項目名, 現行のPIC)
     nn   = set(t.get('notnull') or [])
     dflt = t.get('default') or {}
     cols = []
     for c, ty, ja, pic in t['cols']:
-        s = '  %-14s %s' % (Q(c), ty)
+        s = '  %-14s %s' % (Q(c), _moji_kata(ty, driver))
         if c in nn:   s += ' NOT NULL'
         if c in dflt: s += ' DEFAULT %s' % _default(dflt[c], driver)
         cols.append(s)
