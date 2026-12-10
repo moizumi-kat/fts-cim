@@ -183,14 +183,57 @@ def _zone(b, shou=0):
     return v / (10 ** shou) if shou else v
 
 
-def _pack(b, shou=0):
-    """パック10進。16進にして最後の1桁が符号（D か B なら負）。"""
+KETA_KIRI = {}          # 宣言の桁より長くて切った数（列名 → 件数）。調べ物用
+
+
+def _pack(b, shou=0, dare=None, keta=None):
+    """パック10進。16進にして最後の1桁が符号（D か B なら負）。
+
+    ■ **空白のままの欄は 0 にする**（2026-12-10 実測）
+      ＥＢＣＤＩＣ の空白は 0x40。日付欄などが未設定のまま空白で
+      埋まっていることがあり、それをパック10進として読むと
+
+          0x40 x5 → hex '4040404040' → 符号 '0'・数 '404040404'
+
+      となって、**9桁の数に見えてしまう**。
+      ＣＮＴＫＦＰ の 着手予定日／完了予定日 が各8件これで、
+      定義は decimal(8,0)（8桁）なので ＳＱＬ Ｓｅｒｖｅｒ が
+
+          DataError: ('22003', ... Arithmetic overflow error converting
+             numeric to data type numeric
+
+      で弾いた。ＳＱＬｉｔｅ は桁を見ないので**黙って 404040404 が入る**。
+      桁の広い列（decimal(15,0) 等）では ＳＱＬ Ｓｅｒｖｅｒ でも
+      定義内に収まるので、**エラーも出ずに入ってしまう**。それが怖い。
+
+      ゾーン10進の側は、もともと 0x40 を 0 と読む（0x40 & 0x0F = 0）。
+      ＝**空白の数値欄は 0**、という扱いが既にある。パック側もそれに
+      合わせる。レコードごと落とす（None を返す）のは**データが消える**
+      ので採らない。
+    """
     if not b:
         return None
     s = b.hex().upper()
     fugo, kazu = s[-1], s[:-1]
     if not kazu.isdigit():
         return None
+    # ■ **宣言された桁数より多い先頭は、ＣＯＢＯＬ では使われない**（2026-12-10）
+    #   PIC 9(08) COMP-3 は (8+2)//2 = 5 バイト＝桁が9つ入る器で、
+    #   **先頭の1桁は使われない**（ＣＯＢＯＬ は下位8桁だけ見る）。
+    #   ここを9桁ぜんぶ読んでいたため、未設定で空白（0x40）のまま
+    #   だった ＣＮＴＫＦＰ の 着手予定日／完了予定日（40 40 40 40 4F）が
+    #       404040404（9桁）
+    #   になり、decimal(8,0) に入らず ＳＱＬ Ｓｅｒｖｅｒ が
+    #       DataError: ('22003', ... Arithmetic overflow error converting
+    #          numeric to data type numeric
+    #   で弾いた（ＳＱＬｉｔｅ は桁を見ないので黙って入っていた）。
+    #   下位8桁を取れば 4040404 で、ＣＯＢＯＬ が見る値と同じになる。
+    #   まともな値（例 20261201）は先頭桁が 0 なので**何も変わらない**。
+    if keta and len(kazu) > keta:
+        if dare and kazu[:-keta].strip('0'):
+            # 落ちる先頭が 0 でない＝**値が実際に変わる**ところだけ数える
+            KETA_KIRI[dare] = KETA_KIRI.get(dare, 0) + 1
+        kazu = kazu[-keta:]
     v = Decimal(kazu)
     if fugo in ('D', 'B'):
         v = -v
@@ -328,14 +371,15 @@ def dan(cols):
         n = naga(ty)
         k = str(ty)
         if k.startswith(('nchar', 'nvarchar')):
-            shu, shou = 'J', 0
+            shu, shou, keta = 'J', 0, 0
         elif k.startswith(('char', 'varchar')):
-            shu, shou = 'A', 0
+            shu, shou, keta = 'A', 0, 0
         else:
             m = re.match(r'(numeric|decimal)\((\d+),(\d+)\)', k)
             shu = 'Z' if m.group(1) == 'numeric' else 'P'
             shou = int(m.group(3))
-        out.append((na_, shu, i, i + n, n, shou))
+            keta = int(m.group(2))          # 宣言された総桁数
+        out.append((na_, shu, i, i + n, n, shou, keta if shu == 'P' else 0))
         i += n
     return tuple(out)
 
@@ -343,7 +387,7 @@ def dan(cols):
 def _hitotsu_dan(rec, dd, kahen=()):
     """dan() で作った手順で1レコードを解く（中身は旧 hitotsu と同じ）。"""
     d = {}
-    for na_, shu, a, b, n, shou in dd:
+    for na_, shu, a, b, n, shou, keta in dd:
         bb = rec[a:b]
         if len(bb) < n:
             return None
@@ -352,7 +396,7 @@ def _hitotsu_dan(rec, dd, kahen=()):
         elif shu == 'A':
             d[na_] = _moji(_kahen_atai(bb) if na_ in kahen else bb)
         else:
-            v = _zone(bb, shou) if shu == 'Z' else _pack(bb, shou)
+            v = _zone(bb, shou) if shu == 'Z' else _pack(bb, shou, na_, keta)
             if v is None:
                 return None                  # HIGH-VALUE 等。呼び手が空で埋める
             d[na_] = v
