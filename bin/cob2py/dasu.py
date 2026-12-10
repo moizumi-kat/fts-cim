@@ -914,6 +914,26 @@ class Dasu:
         return i
 
     def _open(self, go, i, owari, T, de, shu):
+        """ＯＰＥＮ／ＣＬＯＳＥ。
+
+        ■ **1文の中でモードが変わる**（2026-12-10 実測）
+          ＣＯＢＯＬ は1つの ＯＰＥＮ 文で複数のモードを書ける。
+
+              OPEN  INPUT   納期ファイル２
+                    I-O     納期ファイル３
+                    OUTPUT  納期ファイル４.
+
+          以前はファイル名を全部1つの並びに溜めてから、**最後に出た
+          モード**で全部を開いていた。上の例では3本とも OUTPUT に
+          なっていた（ＩＮＰＵＴ のファイルまで）。
+          **863本のうち227本**がこの形（実測）。
+          そのファイルのモードと組で持つように直した。
+
+          ※ いまの `hiraku()` はモードを見ずに状態だけ書くので、
+            **データが消えるなどの影響は無かった**（実測で確認）。
+            ただし誤りは誤りなので直す。モードを見るようにしたとき、
+            ＩＮＰＵＴ の表を ＯＵＴＰＵＴ で開いて消すことになる。
+        """
         i += 1; mode = 'I-O'
         fairu = []
         while i < owari and go[i].shu == 'na' and not _tome(go[i]):
@@ -921,11 +941,11 @@ class Dasu:
             if u in ('INPUT', 'OUTPUT', 'I-O', 'EXTEND'):
                 mode = u
             else:
-                fairu.append(go[i].v)
+                fairu.append((go[i].v, mode))       # その時点のモードと組で持つ
             i += 1
-        for f in fairu:
+        for f, m in fairu:
             de.append('%sself.%s(%r%s)' % (T, 'hiraku' if shu == 'OPEN' else 'tojiru',
-                                           f, (', %r' % mode) if shu == 'OPEN' else ''))
+                                           f, (', %r' % m) if shu == 'OPEN' else ''))
         return i
 
     def _file(self, go, i, owari, ji, de, shu):
