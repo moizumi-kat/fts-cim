@@ -9,3 +9,6 @@ proto/tenso/
 proto/ftscim.db
 proto/ftscim.db-journal
 proto/ftscim.db-wal
+
+# 現行ソース（repo の外の実体へのリンク。正本には入れない）
+/cim

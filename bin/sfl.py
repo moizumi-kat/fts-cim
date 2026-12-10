@@ -88,6 +88,8 @@ def kaiseki(michi_ka_byte):
                 'owari_made': p + naga < len(b)}
 
     if b[0x300:0x304] != _FLB:
+        if _assyuku(b):
+            raise ValueError(_ASSYUKU_BUN)
         raise ValueError('CNTL も FLB も見つかりません（未対応の形式）')
 
     naga = _u16(b, 0x328)
@@ -110,6 +112,30 @@ def kaiseki(michi_ka_byte):
 
 
 # ── 型とバイト数 ───────────────────────────────
+def _assyuku(b):
+    """先頭が「ＣＯＭＰＲＥＳＳ」なら、退避ジョブが圧縮した控え。
+
+    ■ ＪＵＺＡＮＦＰ.ＳＦＬ だけこれだった（2026-12-10 実測）
+      先頭8バイトが ＪＥＦ の 'COMPRESS'（続けて 'Ver001'）。
+      そのあとは普通の ＳＦＬ に見えるが、中の記録は圧縮されていて
+      空白埋め（0x40）が 0.4% しか無い（非圧縮なら数十%）。
+      この表を使う現行プログラムは ＳＡＶＪＵＺＡＮ.ＣＬ ＝
+      「銀行提出用総手持ファイル退避（ＭＯへの退避）」だけで、
+      **読むプログラムは無い＝退避された控えそのもの**。
+      推測で解くと誤ったデータが入るので、解かずに
+      「圧縮なしで出し直してください」と伝える。
+    """
+    return bytes(b[:8]) == b'\xc3\xd6\xd4\xd7\xd9\xc5\xe2\xe2'    # ＪＥＦ の 'COMPRESS'
+
+
+_ASSYUKU_BUN = (
+    '圧縮された形式です（先頭が ＣＯＭＰＲＥＳＳ Ver001）。'
+    ' これは退避ジョブ（例 ＳＡＶＪＵＺＡＮ.ＣＬ＝銀行提出用総手持ファイル退避）が'
+    ' 圧縮して書き出した控えで、普通の ＳＦＬ ではありません。'
+    ' 中身を推測で解くと誤ったデータが入るので、取り込みません。'
+    ' → この1本だけ、圧縮なしで出し直していただければ取り込めます。')
+
+
 @functools.lru_cache(maxsize=None)
 def naga(ty):
     """列の型 → バイト数。定義体の型と1対1（可変長は無い）。
@@ -499,6 +525,9 @@ def atama(michi):
         f.seek(0x300)
         h = f.read(0x30)
         if h[:4] != _FLB:
+            f.seek(0)
+            if _assyuku(f.read(8)):
+                raise ValueError(_ASSYUKU_BUN)
             raise ValueError('CNTL も FLB も見つかりません（未対応の形式）')
         return {'kata': 'SF', 'naga': _u16(h, 0x28), 'hako': h[0x2A],
                 'hako_naga': h[0x2B] * 512, 'hajime': 0x500,
