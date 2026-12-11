@@ -150,7 +150,17 @@ def hitotsu(na, byou):
             if setsu:
                 break
             continue
-        setsu, me = sna, na_py(sna)
+        # ■ **初期/ＩＮＩＴ が無いときは「最初の節」から**（2026-12-11）
+        #   以前は節を全部なめて setsu を上書きし、初期/ＩＮＩＴ が
+        #   見つかったときだけ break していた。そのため初期/ＩＮＩＴ の
+        #   節を持たないプログラムは **最後の節** から始まっていた。
+        #   最後の節はたいてい `異常終了処理` なので、動かした途端に
+        #   ＡＢＥＮＤ を表示して ＳＴＯＰ ＲＵＮ。それでも『通った』と
+        #   数えていた。**84本**がこれだった（849本中・実測）。
+        #   ＣＯＢＯＬ は ＰＲＯＣＥＤＵＲＥ ＤＩＶＩＳＩＯＮ の先頭から
+        #   始まるので、最初の節が正しい入口。
+        if setsu is None or '初期' in sna or 'INIT' in sna.upper():
+            setsu, me = sna, na_py(sna)
         if '初期' in sna or 'INIT' in sna.upper():
             break
 
@@ -175,7 +185,16 @@ def hitotsu(na, byou):
     except SystemExit:
         pass
     except Exception as e:
-        kekka = '%s: %s' % (type(e).__name__, str(e)[:50])
+        ku = type(e).__name__
+        if ku in ('StopRun', 'ExitProgram'):
+            # ■ **ＳＴＯＰ ＲＵＮ は ＣＯＢＯＬ の正常な終わり方**（2026-12-11）
+            #   ここで失敗に分類していたため、**出力表を突き合わせずに
+            #   捨てていた**（ＫＯＧＹＯ２ＣＦ・ＮＮＯＫＩ７４Ｓ・
+            #   ＮＯＫＩＫ５３Ｓ の3本）。zenbu_ugokasu は前から
+            #   『通った』と数えているので、そちらに合わせる。
+            pass
+        else:
+            kekka = '%s: %s' % (ku, str(e)[:50])
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
 

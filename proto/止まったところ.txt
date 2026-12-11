@@ -1,5 +1,22 @@
 # 863本を動かしてみて止まったところ（全件）
 # 区分	プログラム	止まった場所と理由
+時間切れ	B16100PB	START-PROCESS が 10秒で終わらない
+時間切れ	B16300PB	START-PROCESS が 10秒で終わらない
+時間切れ	BUTSY1CF	主処理 が 10秒で終わらない
+時間切れ	F10920PB	INIT-SEC が 10秒で終わらない
+時間切れ	JYUCH2CD	主処理 が 10秒で終わらない
+時間切れ	JYUCH2CF	主処理 が 10秒で終わらない
+時間切れ	KARIU01S	主処理 が 10秒で終わらない
+時間切れ	KARIU11S	主処理 が 10秒で終わらない
+時間切れ	KOUJOU1S	主処理 が 10秒で終わらない
+時間切れ	KUMIKF4S	メイン が 10秒で終わらない
+時間切れ	KUMKAN1S	主処理 が 10秒で終わらない
+時間切れ	MITSY1CF	主処理 が 10秒で終わらない
+時間切れ	NNOKI71S	主処理 が 10秒で終わらない
+時間切れ	NOKIK51S	主処理 が 10秒で終わらない
+時間切れ	SIZSY1CS	主処理 が 10秒で終わらない
+時間切れ	SYAMA1CF	主処理 が 10秒で終わらない
+時間切れ	TENSO1CF	主処理 が 10秒で終わらない
 変換できない	A10CPYPO	ValueError: PROCEDURE DIVISION がありません
 変換できない	A1VLD001	ValueError: PROCEDURE DIVISION がありません
 変換できない	A1VLD002	ValueError: PROCEDURE DIVISION がありません
@@ -14,7 +31,15 @@
 変換できない	SZUGAMEN	ValueError: PROCEDURE DIVISION がありません
 変換できない	URIGAMEN	ValueError: PROCEDURE DIVISION がありません
 変換できない	YAMAMED1	ValueError: PROCEDURE DIVISION がありません
-時間切れ	B16100PB	START-PROCESS が 10秒で終わらない
-時間切れ	B16300PB	START-PROCESS が 10秒で終わらない
-時間切れ	F10920PB	INIT-SEC が 10秒で終わらない
+OperationalError	BUHINM2S	MAIN … no such column: 10
+OperationalError	GAITYU3S	MAIN … no such column: 1
+OperationalError	SIYOUP1S	MAIN … no such column: 2
+OperationalError	TORIHM1S	MAIN … no such column: 1
+OperationalError	TORIHM2S	MAIN … no such column: 1
+IndexError	ETANK02S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 2056・長さ 4・領域 2056）
+IndexError	KARIU02S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 2056・長さ 4・領域 2056）
+IndexError	KUMKAN3S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 2040・長さ 4・領域 2041）
+IndexError	NNOKI73S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 8056・長さ 4・領域 8056）
+IndexError	NOKIK52S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 8056・長さ 4・領域 8056）
+Mikansei	F10010PX	CTRL-SEC … 知らない項目 TKSKBN（原文 0行）
 Mikansei	RUNCHK1	INIT-RTN … CALL XSBSSI（原文 0行）

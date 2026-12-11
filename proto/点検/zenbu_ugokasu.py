@@ -114,8 +114,18 @@ def main():
                 if setsu:
                     break
                 continue
-            setsu = sna
-            me = na_py(sna)
+            # ■ **初期/ＩＮＩＴ が無いときは「最初の節」から**（2026-12-11）
+            #   以前は節を全部なめて setsu を上書きし、初期/ＩＮＩＴ が
+            #   見つかったときだけ break していた。そのため初期/ＩＮＩＴ の
+            #   節を持たないプログラムは **最後の節** から始まっていた。
+            #   最後の節はたいてい `異常終了処理` なので、動かした途端に
+            #   ＡＢＥＮＤ を表示して ＳＴＯＰ ＲＵＮ。それでも『通った』と
+            #   数えていた。**84本**がこれだった（849本中・実測）。
+            #   ＣＯＢＯＬ は ＰＲＯＣＥＤＵＲＥ ＤＩＶＩＳＩＯＮ の先頭から
+            #   始まるので、最初の節が正しい入口。
+            if setsu is None or '初期' in sna or 'INIT' in sna.upper():
+                setsu = sna
+                me = na_py(sna)
             if '初期' in sna or 'INIT' in sna.upper():
                 break
         if setsu is None:

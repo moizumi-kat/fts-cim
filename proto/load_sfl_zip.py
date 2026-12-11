@@ -39,7 +39,7 @@ _HAYAI = (os.environ.get('FTSCIM_FAST_INSERT', '1') != '0'
           and _cfg.DRIVER == 'mssql')
 HAYAI_KOUHO = (True, False) if _HAYAI else (False,)
 
-HAN = '2026-12-10'      # この版の目印。ログに出して**どの版が動いたか**が分かるようにする
+HAN = '2026-12-11'      # この版の目印。ログに出して**どの版が動いたか**が分かるようにする
 
 
 def main():
@@ -129,12 +129,12 @@ def main():
                         #   出ないものを頼んでいた。切るのをやめる。
                         #   どこまで入ったか（何件目か）も出す。原因を絞るのに要る。
                         dame = '%s: %s' % (type(e).__name__, e)
+                        #   理由（dame）は呼び手が1回だけ出すので、
+                        #   ここでは繰り返さない（2026-12-11）。
                         kuwashiku = (
-                            '  %s の %d件目あたりで止まりました\n'
-                            '  表 %s ／ 列 %d／ 1回に流す件数 %d\n'
-                            '  %s: %s'
-                            % (t, n + len(tama) + 1, t, len(atama), 5000,
-                               type(e).__name__, e))
+                            '  %s の %d件目あたりで止まりました'
+                            '／列 %d／1回に流す件数 %d'
+                            % (t, n + len(tama) + 1, len(atama), 5000))
                         break
                     finally:
                         if p.exists():
@@ -148,10 +148,18 @@ def main():
                 break
             if dame:
                 con.rollback()
-                print('  %-10s %s' % (t, dame))
-                if kuwashiku:
-                    print(kuwashiku)
-                warui.append((t, dame))
+                # ■ **同じ理由を3回出さない**（2026-12-11）
+                #   以前は ここ・詳細・最後のまとめ で同じ長文を3回出して
+                #   いた。村上様が「数本の表でエラー」と読まれたが、
+                #   実際は ＪＵＺＡＮＦＰ **1本**だった（2026-12-11 のログ）。
+                #   表ごとの行は1行に収め、理由は最後に1回だけ出す。
+                mijikaku = dame.split('。')[0]
+                if len(mijikaku) > 70:
+                    mijikaku = mijikaku[:70] + '…'
+                print('  %-10s ★取り込めませんでした（理由は最後にまとめて出します）'
+                      % t)
+                print('             %s' % mijikaku)
+                warui.append((t, dame, kuwashiku))
                 ng += 1
                 continue
             con.commit()
@@ -170,18 +178,26 @@ def main():
         kari.rmdir()
 
     print()
-    print('%d表 %s件を取り込みました（取り込めなかった表 %d）'
-          % (ok, format(kensu, ','), ng))
+    print('%d表 %s件を取り込みました'
+          % (ok, format(kensu, ',')))
+    if ng == 0:
+        print('取り込めなかった表はありません。')
+    else:
+        print('★ 取り込めなかった表は %d本 です（下に理由を書きます）' % ng)
+    if warui:
+        print()
+        for t, dame, kuwashiku in warui:
+            print('―― %s ――' % t)
+            print('  %s' % dame)
+            if kuwashiku:
+                print(kuwashiku)
+        print()
     if modoshi_hyo:
         print('まとめ送りが通らず1行ずつで入れ直した表 %d: %s'
               % (len(modoshi_hyo), ' '.join(modoshi_hyo)))
     if hoka:
         print('表定義に無いファイル %d本: %s'
               % (len(hoka), ' '.join(pathlib.Path(x).name for x in hoka)))
-    if warui:
-        print('取り込めなかった表:')
-        for t, e in warui:
-            print('   %-10s %s' % (t, e))
 
     # ■ 索引（インデックス）を張る。**取り込みと続けてやる**（2026-12-02）
     #   現行は索引ファイルなので COBOL の READ はキーで1件を引く。
