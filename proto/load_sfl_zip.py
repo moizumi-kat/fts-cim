@@ -39,6 +39,19 @@ _HAYAI = (os.environ.get('FTSCIM_FAST_INSERT', '1') != '0'
           and _cfg.DRIVER == 'mssql')
 HAYAI_KOUHO = (True, False) if _HAYAI else (False,)
 
+# ■ **対象外と決めたファイル**（2026-12-11・調べて確定）
+#   ＳＦＬ に入っているが表定義が無いもの。どれも
+#   **退避（ＳＡＶＦＩＬＥ）か変換出力（ＣＮＶＦＩＬＥ）の控え**で、
+#   **読む ＣＯＢＯＬ は1本も無い**（863本を検索して0本）。
+#   見落としと区別できるよう、理由つきで出す。
+TAISHOGAI = {
+    'AJKTFS':   '退避・変換出力の控え（ＳＡＶＦＩＬＥ／ＣＮＶＦＩＬＥ。読むＣＯＢＯＬ無し）',
+    'D20520BK': '変換出力の控え（ＣＬ３Ｄ００００ の ＣＮＶＦＩＬＥ。読むＣＯＢＯＬ無し）',
+    'D20530BK': '変換出力の控え（ＣＬ３Ｄ００００ の ＣＮＶＦＩＬＥ。読むＣＯＢＯＬ無し）',
+    'JUZANFP':  '退避の控え・圧縮形式（ＳＡＶＪＵＺＡＮ.ＣＬ＝銀行提出用総手持'
+                'ファイル退避。読むＣＯＢＯＬ無し）',
+}
+
 HAN = '2026-12-11'      # この版の目印。ログに出して**どの版が動いたか**が分かるようにする
 
 
@@ -146,6 +159,11 @@ def main():
                     modoshita = True      # まとめ送りが通らなかった表
                     continue
                 break
+            if dame and t in TAISHOGAI:
+                # 対象外と決めたもの。落ちた表には数えない（2026-12-11）
+                con.rollback()
+                print('  %-10s 対象外（%s）' % (t, TAISHOGAI[t]))
+                continue
             if dame:
                 con.rollback()
                 # ■ **同じ理由を3回出さない**（2026-12-11）
@@ -196,8 +214,20 @@ def main():
         print('まとめ送りが通らず1行ずつで入れ直した表 %d: %s'
               % (len(modoshi_hyo), ' '.join(modoshi_hyo)))
     if hoka:
-        print('表定義に無いファイル %d本: %s'
-              % (len(hoka), ' '.join(pathlib.Path(x).name for x in hoka)))
+        na_ra = [pathlib.Path(x).stem.upper() for x in hoka]
+        wakaru = [x for x in na_ra if x in TAISHOGAI]
+        nazo = [x for x in na_ra if x not in TAISHOGAI]
+        if wakaru:
+            print()
+            print('対象外と決めたファイル %d本（調べて確定済み・問題ではありません）'
+                  % len(wakaru))
+            for x in wakaru:
+                print('   %-10s %s' % (x, TAISHOGAI[x]))
+        if nazo:
+            print()
+            print('★ 表定義が無く、理由も分かっていないファイル %d本: %s'
+                  % (len(nazo), ' '.join(nazo)))
+            print('   お知らせください。調べます。')
 
     # ■ 索引（インデックス）を張る。**取り込みと続けてやる**（2026-12-02）
     #   現行は索引ファイルなので COBOL の READ はキーで1件を引く。
