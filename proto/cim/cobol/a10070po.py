@@ -239,9 +239,11 @@ class A10070PO:
         # 歩掛率（4196行）＝製品区分 02／03 かつ 価格区分 "2" のときだけ
         kakkbn = str((self.W010 or {}).get('KAKKBN') or '').strip()
         if seikbn in ('02', '03') and kakkbn == '2':
+            # 現行は WK-TYUBCD1（先頭1桁）を "4"／"5" に差し替える（4206行）
             tyu = str(w020.get('TYUBCD_1') or '')
-            tyu = ('4' if seikbn == '02' else '5') + tyu[1:]
-            m = self._hiku1('SELECT * FROM %s WHERE %s = ?'
+            tyu = (('4' if seikbn == '02' else '5') + tyu[1:]).strip()
+            # 桁合わせの空白をそろえる（_namae の註と同じ）
+            m = self._hiku1('SELECT * FROM %s WHERE RTRIM(%s) = ?'
                             % (Q('ATYUMP'), Q('TYUBCD')), (tyu,))
             if m:
                 ho = _su(m.get('HGORIT_1'))
@@ -313,7 +315,12 @@ class A10070PO:
         if not cd:
             return ''
         Q = self.db.Q
-        r = self._hiku1('SELECT * FROM %s WHERE %s = ? AND %s = ?'
+        # ■ 桁合わせの空白に注意（2026-12-13）
+        #   ＡＮＡＭＭＰ の名称コードは X(06)。現行は MOVE で左詰め＋空白
+        #   埋めになる。ＳＱＬ Ｓｅｒｖｅｒ の char は桁まで空白で埋めて
+        #   比べるので '1' でも当たるが、**ＳＱＬｉｔｅ は埋めない**ので
+        #   当たらない（単位名称が空白になっていた）。RTRIM で両方そろえる。
+        r = self._hiku1('SELECT * FROM %s WHERE %s = ? AND RTRIM(%s) = ?'
                         % (Q('ANAMMP'), Q('NAMKBN'), Q('NAMCD')), (kbn, cd))
         if not r:
             return ''

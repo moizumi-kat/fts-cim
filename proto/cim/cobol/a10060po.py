@@ -178,7 +178,9 @@ class A10060PO:
         if not cd:
             return ''
         Q = self.db.Q
-        r = self._hiku1('SELECT * FROM %s WHERE %s = ? AND %s = ?'
+        # 名称コードは X(06)。ＳＱＬｉｔｅ は char を空白で埋めないので
+        # RTRIM でそろえる（詳しくは a10070po._namae の註）。
+        r = self._hiku1('SELECT * FROM %s WHERE %s = ? AND RTRIM(%s) = ?'
                         % (Q('ANAMMP'), Q('NAMKBN'), Q('NAMCD')), ('01', cd))
         if not r:
             return ''
