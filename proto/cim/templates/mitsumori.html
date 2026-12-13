@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}見積登録（鑑）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>見積登録（鑑）</h2>
+  <div class="path">工程11-1 ＞ 鑑処理　／　現行 A10040PO.COB（5,159行）を写したもの
+    ／　画面 A10040D1（55項目）</div>
+
+  <div class="sec" style="margin-top:10px">新しく始める</div>
+  <div style="font-size:13px;line-height:2">
+    <a class="hb main" href="/mitsumori/kagami">鑑画面をひらく（処理区の選択から）</a>
+  </div>
+
+  <div class="sec" style="margin-top:14px">実データの見積から開く（全 {{ '{:,}'.format(zen) }} 件）</div>
+  <form method="get" action="/mitsumori" style="margin:6px 0">
+    <input type="text" name="q" value="{{ sagasu }}" placeholder="見積ナンバー・件名で探す"
+           style="width:260px">
+    <button type="submit">探す</button>
+  </form>
+
+  <table>
+    <tr><th>見積ナンバー</th><th>件名</th><th>部所</th><th>担当</th><th>変更回数</th><th>開く</th></tr>
+    {% for x in gyo %}
+    <tr>
+      <td style="font-family:monospace">{{ x.MITUNO }}</td>
+      <td>{{ (x.KENME1 or '').rstrip() }}{{ (x.KENME2 or '').rstrip() }}</td>
+      <td>{{ x.CRTBSY }}</td><td>{{ x.CRTKKR }}</td><td>{{ x.UPDCNT }}</td>
+      <td>
+        <a class="hb" href="/mitsumori/kagami?mituno={{ x.MITUNO }}&ku=2&tan={{ x.CRTBSY }}{{ x.CRTKKR }}">修正</a>
+        <a class="hb" href="/mitsumori/kagami?mituno={{ x.MITUNO }}&ku=3&tan={{ x.CRTBSY }}{{ x.CRTKKR }}">変更</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="path">「修正」＝処理区2、「変更」＝処理区3 を打った状態で鑑をひらきます。
+    書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</p>
+</div>
+{% endblock %}

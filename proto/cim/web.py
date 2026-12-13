@@ -13,7 +13,7 @@
 import csv, io, datetime, hmac, secrets
 from flask import (Flask, render_template, request, redirect, url_for, abort,
                    Response, make_response, session)
-from . import repo, koutei, hearing, jikkou, master, config
+from . import repo, koutei, hearing, jikkou, master, config, mitsumori
 from .db import connect
 
 app = Flask(__name__)
@@ -213,6 +213,61 @@ def ugokasu_page(no, pgm=None):
             abort(404)              # 一覧にあるプログラムだけ動かす
         r = jikkou.ugokasu(pgm)
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, **_nav(no))
+
+
+# ------------------------------------------------------------ 見積登録（鑑）
+#   工程11-1 の子 A10040PO（鑑画面）を、実データで動かして見せる。
+#   現行は「画面を書く→人が打つ→読む」の繰り返し。Web は要求ごとに
+#   切れるので、**打った手だけをセッションに憶えて毎回はじめから再生**する
+#   （詳しくは cim/mitsumori.py の註）。書き込みは必ず ROLLBACK。
+@app.route('/mitsumori')
+def mitsumori_ichiran():
+    q = (request.args.get('q') or '').strip()
+    gyo, zen = mitsumori.ichiran(q)
+    # ＿ｎａｖ が `q`（工程の絞り込み）を渡すので、こちらは別の名前にする
+    return render_template('mitsumori.html', gyo=gyo, zen=zen, sagasu=q,
+                           **_nav(None))
+
+
+@app.route('/mitsumori/kagami', methods=['GET', 'POST'])
+def mitsumori_kagami():
+    """鑑画面。GET＝最初から。POST＝打った手を1つ足して進める。"""
+    te_ra = session.get('mitsumori_te') or []
+    if request.method == 'GET':
+        if request.args.get('tsuzuki') != '1':
+            te_ra = []              # はじめから
+            # 一覧から「この見積を開く」で来たときは、処理区と番号を先に打つ
+            no = (request.args.get('mituno') or '').strip()
+            ku = (request.args.get('ku') or '').strip()
+            tan = (request.args.get('tan') or '').strip()
+            if no and ku:
+                te_ra = [{'atai': {'処理区': ku}, 'func': 'E000'},
+                         {'atai': {'見積なんば': no, '担当者ＣＤ': tan},
+                          'func': 'E000'}]
+    else:
+        atai = {}
+        for na, v in request.form.items():
+            if na.startswith('k_') and v != '':
+                atai[na[2:]] = v
+        func = request.form.get('func') or 'E000'
+        if request.form.get('modoru') == '1':
+            te_ra = te_ra[:-1]      # 1手戻す
+        else:
+            te_ra = list(te_ra) + [{'atai': atai, 'func': func}]
+    session['mitsumori_te'] = te_ra
+    r = mitsumori.kagami(te_ra)
+    iri = mitsumori.iri_koumoku(r.get('group'))
+    g = mitsumori.kara_gamen()
+    if r.get('rec'):
+        g.rec_ireru(r['rec'])
+    ima = {}
+    for k in iri:
+        try:
+            ima[k['na']] = g.hyouji(k['na']).rstrip()
+        except Exception:
+            ima[k['na']] = ''
+    return render_template('mitsumori_kagami.html', r=r, iri=iri, ima=ima,
+                           te=len(te_ra), **_nav(None))
 
 
 # ------------------------------------------------------------------ 営業日報

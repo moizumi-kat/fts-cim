@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}見積登録（鑑）A10040D1{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>見積登録（鑑）</h2>
+  <div class="path">
+    A10040PO を実データで動かしています　／　いまの項目群
+    <b>{{ r.group or '―' }}</b>　／　打った手 {{ te }}　／　画面を書いた回数 {{ r.kaita }}
+  </div>
+
+  {% if r.mijissou %}
+    <p style="color:#a60;font-size:13px;margin:8px 0">
+      <b>まだ写していない段落です：</b>{{ r.mijissou }}</p>
+    <p class="path">黙って素通りさせず、ここで止めています。
+      現行のこの段落は、これから写します。</p>
+  {% elif r.tomatta %}
+    <p style="color:#a00;font-size:13px;margin:8px 0">
+      <b>止まりました：</b>{{ r.tomatta }}</p>
+    {% if r.ato %}<pre style="font-size:11px;overflow:auto;max-height:220px">{{ r.ato }}</pre>{% endif %}
+  {% elif r.owatta %}
+    <p style="color:#070;font-size:13px;margin:8px 0">鑑が最後まで動きました。</p>
+  {% endif %}
+
+  <div style="font-size:13px;line-height:2;margin-top:6px">
+    <a class="hb" href="/mitsumori">見積の一覧へ</a>
+    <a class="hb" href="/mitsumori/kagami">はじめから</a>
+  </div>
+</div>
+
+{% if r.gyo %}
+<div class="card">
+  <div class="sec">画面 {{ r.na }}（定義体どおりの位置・実データの値）</div>
+  <div class="gamen">
+  {% for ln in r.gyo %}
+    <div class="gline"><span class="gno">{{ '%02d'|format(ln.gyo) }}</span>
+    {% for w in ln.waku %}
+      {% if w.ko %}
+        <span class="gko{% if w.suitei %} sui{% endif %}"
+          title="{{ w.ko }}（{{ w.naga }}桁）{% if w.suitei %}／名前は上の行からの推定です{% endif %}"
+          >{{ w.ko }}{% if w.suitei %}<b>?</b>{% endif %}<i>{{ w.moji }}</i></span>
+      {% else %}
+        <span class="gmi">{{ w.moji }}</span>
+      {% endif %}
+    {% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if iri and not r.owatta %}
+<div class="card">
+  <div class="sec">打つ（{{ r.group }} の入力項目 {{ iri|length }}）</div>
+  <form method="post" action="/mitsumori/kagami">
+    <table>
+      <tr><th>項目</th><th>いまの値</th><th>打つ</th><th>行/桁</th></tr>
+      {% for k in iri %}
+      <tr>
+        <td>{{ k.na }}</td>
+        <td style="font-family:monospace;color:#468">{{ ima.get(k.na, '') }}</td>
+        <td><input type="text" name="k_{{ k.na }}" maxlength="{{ k.naga }}"
+                   size="{{ [k.naga, 24]|min }}"></td>
+        <td class="path">{{ k.gyo }}行 {{ k.keta }}桁 {{ k.naga }}桁{{ k.kata }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:8px">
+      ファンクションキー
+      <select name="func">
+        <option value="E000">実行（E000）</option>
+        <option value="F010">戻る（F010）</option>
+      </select>
+      <button type="submit">進める</button>
+      <button type="submit" name="modoru" value="1">1手戻す</button>
+    </div>
+    <p class="path">打たなかった項目は、画面に出ている値がそのまま残ります（現行と同じ）。
+      書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</p>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
