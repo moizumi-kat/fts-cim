@@ -12,6 +12,7 @@
 時間切れ	KUMIKF4S	メイン が 10秒で終わらない
 時間切れ	KUMKAN1S	主処理 が 10秒で終わらない
 時間切れ	MITSY1CF	主処理 が 10秒で終わらない
+時間切れ	NIPHN1CF	主処理 が 10秒で終わらない
 時間切れ	NNOKI71S	主処理 が 10秒で終わらない
 時間切れ	NOKIK51S	主処理 が 10秒で終わらない
 時間切れ	SIZSY1CS	主処理 が 10秒で終わらない
@@ -36,10 +37,5 @@ OperationalError	GAITYU3S	MAIN … no such column: 1
 OperationalError	SIYOUP1S	MAIN … no such column: 2
 OperationalError	TORIHM1S	MAIN … no such column: 1
 OperationalError	TORIHM2S	MAIN … no such column: 1
-IndexError	ETANK02S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 2056・長さ 4・領域 2056）
-IndexError	KARIU02S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 2056・長さ 4・領域 2056）
-IndexError	KUMKAN3S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 2040・長さ 4・領域 2041）
-IndexError	NNOKI73S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 8056・長さ 4・領域 8056）
-IndexError	NOKIK52S	主処理 … 添字が領域の外です（項目 WK-NOKI・位置 8056・長さ 4・領域 8056）
 Mikansei	F10010PX	CTRL-SEC … 知らない項目 TKSKBN（原文 0行）
 Mikansei	RUNCHK1	INIT-RTN … CALL XSBSSI（原文 0行）

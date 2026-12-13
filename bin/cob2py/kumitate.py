@@ -716,8 +716,32 @@ def _filler_seigyo(ko):
 
 
 def kioku_hyo(ne):
-    """01 の並び → 記憶域の作り（出力に埋め込む表）。"""
+    """01 の並び → 記憶域の作り（出力に埋め込む表）。
+
+    ■ **01 どうしの REDEFINES を重ねる**（2026-12-13）
+      `data._ichi()` は**グループの中**の REDEFINES は重ねるが、
+      01 は1本ずつ別の根なので重ならず、別々の領域になっていた。
+
+          01  KEY-A                   PIC  X(38).
+          01  KEY-AR  REDEFINES  KEY-A.
+              03  KEYA-BUSYOC         PIC  X(02).
+              …
+          MOVE 納期１－部所コード TO KEYA-BUSYOC.    ← 副項目へ書く
+          IF   KEY-A NOT = KEY-B  …                  ← 群で比べる
+
+      副項目へ書いても KEY-A は空のままで、**群の切れ目が検出できない**。
+      実測（ＥＴＡＮＫ０２Ｓ）：KEYA-SEIBAN に '614013' を入れても
+      KEY-A は空白38文字のまま。添字が戻らず OCCURS 500 をあふれた。
+
+      **537本／863本**が 01 の REDEFINES を持ち、うち**266本が重ねた元を
+      IF／EVALUATE で比べている**。ほとんどは**エラーも出さずに間違う**
+      （全件が1グループになる等）ので、見つかりにくい。
+
+      ここで、重ねる先の 01 と**同じ領域（Ryoiki）に項目を足す**。
+      並びは「重ねられる側 → 重ねる側」。長さは長い方に合わせる。
+    """
     out = []
+    michi = {}                  # 01 の名前 → out の添字（重ねた先）
     for k in ne:
         ko = []
         for c in k.mina():
@@ -737,8 +761,16 @@ def kioku_hyo(ne):
             ko.insert(0, (k.na, 0, k.naga, k.kata, k.keta, k.shou,
                           k.fugo, k.comp, k.occurs, tuple(k.dan)))
         ko += _filler_seigyo(ko)
-        out.append((k.na, k.naga, ko,
-                    [(c.na, c.value) for c in k.mina() if c.value is not None]))
+        shoki = [(c.na, c.value) for c in k.mina() if c.value is not None]
+        saki = getattr(k, 'redefines', None)
+        if saki and saki in michi:
+            i = michi[saki]
+            na0, naga0, ko0, shoki0 = out[i]
+            out[i] = (na0, max(naga0, k.naga), ko0 + ko, shoki0 + shoki)
+            michi[k.na] = i          # この 01 の名前も同じ領域を指す
+            continue
+        michi[k.na] = len(out)
+        out.append((k.na, k.naga, ko, shoki))
     return out
 
 
