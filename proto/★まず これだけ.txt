@@ -122,8 +122,11 @@
    bin/gen_gamen_kurikaesi.py（新規）
         繰返し行のある一覧画面の定義を .ＳＭＤ から起こす
 
-   proto/cim/cobol/a10060po.py / a10070po.py（新規）
-        見積登録の 項目画面・項目明細画面
+   bin/gen_gamen_k6.py（新規）
+        繰返しの無い画面の定義を .ＳＭＤ の位置の順で起こす
+
+   proto/cim/cobol/a10060po.py / a10070po.py / a10090po.py（新規）
+        見積登録の 項目画面・項目明細画面・科目調整画面
 
    proto/cim/mitsumori.py ／ 画面（templates）
         見積登録の画面一式
