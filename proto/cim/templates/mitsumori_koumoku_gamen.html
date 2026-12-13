@@ -14,6 +14,7 @@
 
   <div style="font-size:13px;line-height:2;margin-top:6px">
     <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}">項目の一覧（表から）</a>
+    {% if koban %}<a class="hb main" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ koban }}/gamen">この項番の明細画面（A10070D1）</a>{% endif %}
     <a class="hb" href="/mitsumori/kagami?mituno={{ atama.MITUNO }}&ku=2&tan={{ atama.CRTBSY }}{{ atama.CRTKKR }}">この見積の鑑</a>
     {% if koban %}<a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}/gamen">先頭へ</a>{% endif %}
   </div>

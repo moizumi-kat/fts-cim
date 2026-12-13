@@ -8,16 +8,17 @@
   <div style="font-size:13px;line-height:2;margin-top:6px">
     <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}">項目一覧へ</a>
     <a class="hb" href="/mitsumori/kagami?mituno={{ atama.MITUNO }}&ku=2&tan={{ atama.CRTBSY }}{{ atama.CRTKKR }}">この見積の鑑</a>
-    {% if kouban %}<a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}">項番でしぼらず見る</a>{% endif %}
+    {% if kouban %}<a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ kouban }}/gamen">現行の明細画面（A10070D1）</a>
+    <a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}">項番でしぼらず見る</a>{% endif %}
   </div>
   <p class="path" style="margin-top:8px">★ここは<b>実データを表から直に出しています（見るだけ）</b>。
-    項目明細登録 A10070PO の画面は、鑑と同じ手書きの手当てができてからです。</p>
+    現行どおりの画面（A10070PO）で見るときは、上の「現行の明細画面」からどうぞ。</p>
 </div>
 
 <div class="card">
   <div class="sec">明細 {{ gyo|length }} 件を表示（AJBMFP・多いときは先頭200件）</div>
   <table>
-    <tr><th>項番</th><th>行番</th><th>明細区分</th><th>セットコード</th><th>部品コード</th>
+    <tr><th>項番</th><th>行番</th><th>明細区分</th><th>セットコード</th><th>部品コード</th><th>部品名</th><th style="text-align:right">数量</th>
         <th style="text-align:right">面積</th><th style="text-align:right">重量</th>
         <th style="text-align:right">工数</th><th style="text-align:right">施工数</th></tr>
     {% for x in gyo %}
@@ -27,6 +28,8 @@
       <td>{{ x.MESKBN_1 }}</td>
       <td style="font-family:monospace">{{ (x.SETCD__1 or '').rstrip() }}</td>
       <td style="font-family:monospace">{{ (x.PARTCD_1 or '').rstrip() }}</td>
+      <td>{{ (x.NAME___1 or '').rstrip() }}</td>
+      <td style="text-align:right;font-variant-numeric:tabular-nums">{{ x.SURYO__1 }}</td>
       <td style="text-align:right;font-variant-numeric:tabular-nums">{{ x.MENSEK }}</td>
       <td style="text-align:right;font-variant-numeric:tabular-nums">{{ x.JYURYO }}</td>
       <td style="text-align:right;font-variant-numeric:tabular-nums">{{ x.KUKOSU }}</td>

@@ -85,6 +85,7 @@ def meisai(mituno, kouban=None, kagiri=200):
     con = cimdb.connect()
     try:
         retsu = ('MITKOB', 'GYOBAN', 'MESKBN_1', 'SETCD__1', 'PARTCD_1',
+                 'NAME___1', 'SURYO__1',
                  'MENSEK', 'JYURYO', 'KUKOSU', 'SEKOSU')
         hon = ('SELECT %s FROM AJBMFP WHERE %s = ?'
                % (', '.join(cimdb.Q(x) for x in retsu), cimdb.Q('MITUNO')))
@@ -176,6 +177,59 @@ def koumoku_gamen(mituno, ichi_koban=0):
             g = jikkou.teigitai()
             if 'A10060D1' in g:
                 kekka['gyo'] = jikkou.gamen_hyo(g['A10060D1'], kekka['rec'])
+        except Exception as e:
+            kekka['tomatta'] = kekka['tomatta'] or (
+                '画面定義体が読めません: %s: %s' % (type(e).__name__, e))
+        return kekka
+    finally:
+        try:
+            con.rollback()
+        except Exception:
+            pass
+        con.close()
+
+
+def meisai_gamen(mituno, kouban, page=0):
+    """明細画面（Ａ１００７０ＰＯ）を実データで動かし、画面を返す。
+
+       読込み（作業ファイルへの写し）→ 表示 まで。入力はこれから。
+       書き込みは必ず ROLLBACK する。
+
+       ここが**積算の実体**で、明細（部品）を1件ずつ読んで
+       積算単価・工数・重量を積み上げる（Ａ１００７０ＰＯ の註を参照）。
+    """
+    from .cobol.a10070po import A10070PO, 未実装
+    from .cobol.a10010po import Linkage
+
+    kekka = {'na': 'A10070D1', 'gyo': [], 'rec': None, 'tomatta': None,
+             'mijissou': None, 'utsushi': None}
+    con = cimdb.connect()
+    try:
+        try:
+            cimdb.tr_hajime(con)
+        except Exception:
+            pass
+        kekka['utsushi'] = yomikomi(con, mituno)
+        so = _Sousa([])
+        p = A10070PO(con=con, sousa=so, db=cimdb, kyou=None)
+        link = Linkage()
+        link.詰める('見積ナンバー', mituno)
+        link.詰める('行き画面', 'GRPC25')
+        link.詰める('項番', int(kouban))
+        link.詰める('頁番号', int(page))
+        try:
+            p.実行(link)
+        except 未実装 as e:
+            kekka['mijissou'] = str(e)
+        except GamenDeta:
+            pass
+        except BaseException as e:               # noqa: BLE001
+            kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
+        kekka['rec'] = p.画面.rec()
+        try:
+            g = jikkou.teigitai()
+            if 'A10070D1' in g:
+                kekka['gyo'] = jikkou.gamen_hyo(g['A10070D1'], kekka['rec'])
         except Exception as e:
             kekka['tomatta'] = kekka['tomatta'] or (
                 '画面定義体が読めません: %s: %s' % (type(e).__name__, e))

@@ -318,6 +318,30 @@ def mitsumori_meisai(mituno, kouban=None):
                            zen=zen, kouban=kouban, **_nav(None))
 
 
+@app.route('/mitsumori/meisai/<mituno>/<kouban>/gamen')
+def mitsumori_meisai_gamen(mituno, kouban):
+    """明細画面（Ａ１００７０ＰＯ）を実データで動かす。**表示まで**。
+
+       ここが**積算の実体**で、明細（部品）を1件ずつ読んで
+       積算単価・工数・重量を積み上げる。
+       作業ファイルへ写してから動かし、書き込みは必ず ROLLBACK。
+    """
+    atama = mitsumori.kagami_atama(mituno)
+    if not atama:
+        abort(404)
+    try:
+        kb = int(kouban)
+    except ValueError:
+        abort(404)
+    try:
+        page = int(request.args.get('page') or 0)
+    except ValueError:
+        page = 0
+    r = mitsumori.meisai_gamen(mituno, kb, page)
+    return render_template('mitsumori_meisai_gamen.html', atama=atama, r=r,
+                           kouban=kb, page=page, **_nav(None))
+
+
 # ------------------------------------------------------------------ 営業日報
 # ------------------------------- マスタ管理（ＣＡＳＥＴ仕様書から起こした分・2026-11-28）
 #   村上様ご回答「上記は全て以前に提供したCASET仕様書をもとに作成してください。」

@@ -587,6 +587,12 @@ def nagare(michi, cols):
     naga_ = j['naga']
     # 手順は**この1本のあいだ不変**なので、ここで1回だけ作る（2026-12-10）
     dd = dan(tuple(cols))
+    # ★可変長文字項目（先頭2バイト＝有効バイト数）を外す（2026-12-13）
+    #   ここが**抜けていた**。`yomu()` には渡していたが、実際の取り込み
+    #   （`proto/load_sfl_zip.py`）が使うのはこちら。そのため
+    #   ＡＢＵＨＭＰ の部品名称・ＡＪＢＭＦＰ の名称などが、先頭2バイトの
+    #   バイナリを付けたまま入っていた（画面に出して見つけた）。
+    kahen = kahen_hiku(michi)
     if naga_ != rec_naga(cols):
         raise ValueError('レコード長が合いません（ファイル %d / 定義 %d）'
                          % (naga_, rec_naga(cols)))
@@ -607,7 +613,7 @@ def nagare(michi, cols):
                         return
                     if b[p] != SEI:
                         continue
-                    r = _hitotsu_dan(b[p + 1:p + waku], dd)
+                    r = _hitotsu_dan(b[p + 1:p + waku], dd, kahen)
                     if r is not None:
                         yield r
                 nokori = b[n * waku:]
@@ -625,6 +631,6 @@ def nagare(michi, cols):
                     raise ValueError('ブロックの件数が不正（%d 件）' % kazu)
                 for k in range(kazu):
                     p = 4 + k * naga_
-                    r = _hitotsu_dan(b[p:p + naga_], dd)
+                    r = _hitotsu_dan(b[p:p + naga_], dd, kahen)
                     if r is not None:
                         yield r

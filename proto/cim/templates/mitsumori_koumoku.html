@@ -20,7 +20,7 @@
   <div class="sec">項目 {{ gyo|length }} 件（AJBKFP）</div>
   <table>
     <tr><th>項番</th><th>区分</th><th>製品</th><th>見積書品名</th><th>製品名</th>
-        <th style="text-align:right">数量</th><th style="text-align:right">項目見積金額</th><th>明細</th></tr>
+        <th style="text-align:right">数量</th><th style="text-align:right">項目見積金額</th><th>明細（表）</th><th>明細（現行画面）</th></tr>
     {% for x in gyo %}
     <tr>
       <td style="font-family:monospace">{{ x.MITKOB }}</td>
@@ -32,6 +32,7 @@
       <td style="text-align:right;font-variant-numeric:tabular-nums">
         {% if x.kingaku %}{{ '{:,}'.format(x.kingaku) }}{% endif %}</td>
       <td><a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ x.MITKOB }}">見る</a></td>
+      <td><a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ x.MITKOB }}/gamen">A10070D1</a></td>
     </tr>
     {% endfor %}
   </table>
