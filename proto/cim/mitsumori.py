@@ -242,6 +242,64 @@ def meisai_gamen(mituno, kouban, page=0):
         con.close()
 
 
+def kamoku_gamen(mituno, kouban):
+    """科目調整画面（Ａ１００９０ＰＯ）を実データで動かし、画面を返す。
+
+       読込み（作業ファイルへの写し）→ 原価の科目ばらし → 表示 まで。
+       入力（科目の確定・ファイル更新）はこれから。
+       書き込みは必ず ROLLBACK する。
+    """
+    from .cobol.a10090po import A10090PO, 未実装, 現物なし
+    from .cobol.a10010po import Linkage
+
+    kekka = {'na': 'A10090D1', 'gyo': [], 'rec': None, 'tomatta': None,
+             'mijissou': None, 'utsushi': None, 'wake': None}
+    con = cimdb.connect()
+    try:
+        try:
+            cimdb.tr_hajime(con)
+        except Exception:
+            pass
+        kekka['utsushi'] = yomikomi(con, mituno)
+        so = _Sousa([])
+        p = A10090PO(con=con, sousa=so, db=cimdb)
+        link = Linkage()
+        link.詰める('見積ナンバー', mituno)
+        link.詰める('項番', int(kouban))
+        try:
+            p.実行(link)
+        except 未実装 as e:
+            kekka['mijissou'] = str(e)
+        except 現物なし as e:
+            kekka['wake'] = str(e)
+        except GamenDeta:
+            pass
+        except BaseException as e:               # noqa: BLE001
+            kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
+        kekka['rec'] = p.画面.rec()
+        kekka['wk'] = {
+            '主材費': p.WK_SYUZAI, '補材費': p.WK_HOZAI, '鈑金塗装費': p.WK_BANTO,
+            '組立費': p.WK_KUMI, '検査費': p.WK_KENSA, '設計費': p.WK_SEKEI,
+            '工場経費': p.WK_KOJO, '運賃': p.WK_UNTIN, '販管費': p.WK_HANKAN,
+            '製造費': p.WK_SEIZO, '製造間接費': p.WK_KANSETSU,
+            '組立工数': p.WK_KUMIKO, '設計工数': p.WK_SEKEKO,
+            '製品掛率': p.WK_SEIHIN}
+        try:
+            g = jikkou.teigitai()
+            if 'A10090D1' in g:
+                kekka['gyo'] = jikkou.gamen_hyo(g['A10090D1'], kekka['rec'])
+        except Exception as e:
+            kekka['tomatta'] = kekka['tomatta'] or (
+                '画面定義体が読めません: %s: %s' % (type(e).__name__, e))
+        return kekka
+    finally:
+        try:
+            con.rollback()
+        except Exception:
+            pass
+        con.close()
+
+
 def kagami_atama(mituno):
     """見積の鑑の見出し（件名など）。項目・明細の画面に添える。"""
     con = cimdb.connect()

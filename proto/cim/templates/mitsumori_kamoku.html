@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}科目調整 A10090D1{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>見積登録（科目調整）　{{ atama.MITUNO }}　項番 {{ kouban }}</h2>
+  <div class="path">A10090PO を実データで動かしています
+    ／ 作業ファイルへ写した件数 鑑 {{ r.utsushi.AWKGFP }}・項目 {{ r.utsushi.AWKKFP }}・明細 {{ r.utsushi.AWKMFP }}</div>
+
+  {% if r.wake %}
+    <p style="color:#a60;font-size:13px;margin:8px 0"><b>現行なら異常終了します：</b>{{ r.wake }}</p>
+  {% elif r.mijissou %}
+    <p style="color:#a60;font-size:13px;margin:8px 0"><b>まだ写していない段落です：</b>{{ r.mijissou }}</p>
+  {% elif r.tomatta %}
+    <p style="color:#a00;font-size:13px;margin:8px 0"><b>止まりました：</b>{{ r.tomatta }}</p>
+  {% endif %}
+
+  <div style="font-size:13px;line-height:2;margin-top:6px">
+    <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}/gamen?koban={{ kouban }}">項目画面へ</a>
+    <a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ kouban }}/gamen">明細画面へ</a>
+    <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}">項目の一覧</a>
+  </div>
+
+  <p class="path" style="margin-top:8px">★この画面は<b>原価を9つの科目にばらします</b>。
+    主材費＝部品の金額６×製品掛率×項目掛率（10円単位）／補材費＝部品マスタの補材費×各掛率×数量（10円単位）／
+    鈑金塗装費＝（鈑金＋塗装＋亜鉛）の平米単価×面積×平米掛率（100円単位）／
+    組立費・設計費＝工数×工数掛率×単価／検査費・工場経費＝製造間接費×部門係数／
+    運賃・販管費＝製造費×係数。</p>
+  <p class="path">★<b>表示までです。</b>入力（科目の確定・ファイル更新）はこれから写します。
+    書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</p>
+</div>
+
+{% if r.wk %}
+<div class="card">
+  <div class="sec">計算した科目（ＷＫ計算エリア）</div>
+  <table>
+    <tr><th>科目</th><th style="text-align:right">金額・工数</th></tr>
+    {% for na, v in r.wk.items() %}
+    <tr><td>{{ na }}</td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums">{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if r.gyo %}
+<div class="card">
+  <div class="sec">画面 {{ r.na }}（定義体どおりの位置・実データの値）</div>
+  <div class="gamen">
+  {% for ln in r.gyo %}
+    <div class="gline"><span class="gno">{{ '%02d'|format(ln.gyo) }}</span>
+    {% for w in ln.waku %}
+      {% if w.ko %}
+        <span class="gko{% if w.suitei %} sui{% endif %}" title="{{ w.ko }}（{{ w.naga }}桁）"
+          >{{ w.ko }}{% if w.suitei %}<b>?</b>{% endif %}<i>{{ w.moji }}</i></span>
+      {% else %}<span class="gmi">{{ w.moji }}</span>{% endif %}
+    {% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

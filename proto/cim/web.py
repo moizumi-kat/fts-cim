@@ -342,6 +342,26 @@ def mitsumori_meisai_gamen(mituno, kouban):
                            kouban=kb, page=page, **_nav(None))
 
 
+@app.route('/mitsumori/kamoku/<mituno>/<kouban>')
+def mitsumori_kamoku(mituno, kouban):
+    """科目調整画面（Ａ１００９０ＰＯ）を実データで動かす。**表示まで**。
+
+       原価を9つの科目（主材費・補材費・鈑金塗装費・組立費・検査費・
+       設計費・工場経費・運賃・販管費）にばらす。
+       作業ファイルへ写してから動かし、書き込みは必ず ROLLBACK。
+    """
+    atama = mitsumori.kagami_atama(mituno)
+    if not atama:
+        abort(404)
+    try:
+        kb = int(kouban)
+    except ValueError:
+        abort(404)
+    r = mitsumori.kamoku_gamen(mituno, kb)
+    return render_template('mitsumori_kamoku.html', atama=atama, r=r,
+                           kouban=kb, **_nav(None))
+
+
 # ------------------------------------------------------------------ 営業日報
 # ------------------------------- マスタ管理（ＣＡＳＥＴ仕様書から起こした分・2026-11-28）
 #   村上様ご回答「上記は全て以前に提供したCASET仕様書をもとに作成してください。」
