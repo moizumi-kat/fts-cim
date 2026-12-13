@@ -24,6 +24,9 @@
   <div style="font-size:13px;line-height:2;margin-top:6px">
     <a class="hb" href="/mitsumori">見積の一覧へ</a>
     <a class="hb" href="/mitsumori/kagami">はじめから</a>
+    {% if ima.get('見積なんば') %}
+      <a class="hb" href="/mitsumori/koumoku/{{ ima.get('見積なんば') }}">この見積の項目・明細</a>
+    {% endif %}
   </div>
 </div>
 

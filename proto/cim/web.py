@@ -270,6 +270,35 @@ def mitsumori_kagami():
                            te=len(te_ra), **_nav(None))
 
 
+@app.route('/mitsumori/koumoku/<mituno>')
+def mitsumori_koumoku(mituno):
+    """見積の項目一覧（ＡＪＢＫＦＰ）。**見るだけ**。
+
+       項目登録 Ａ１００６０ＰＯ は画面レコードの組み立てがまだ合わない
+       （ＸＭＤＬＩＢ のコピー原文が未入手）。鑑と同じ手書きの手当てが
+       出来るまでは、実データを表から直に見せる。
+    """
+    atama = mitsumori.kagami_atama(mituno)
+    if not atama:
+        abort(404)
+    gyo = mitsumori.koumoku(mituno)
+    _m, zen = mitsumori.meisai(mituno, kagiri=1)
+    return render_template('mitsumori_koumoku.html', atama=atama, gyo=gyo,
+                           meisai_zen=zen, **_nav(None))
+
+
+@app.route('/mitsumori/meisai/<mituno>')
+@app.route('/mitsumori/meisai/<mituno>/<kouban>')
+def mitsumori_meisai(mituno, kouban=None):
+    """見積の明細（ＡＪＢＭＦＰ）。**見るだけ**。"""
+    atama = mitsumori.kagami_atama(mituno)
+    if not atama:
+        abort(404)
+    gyo, zen = mitsumori.meisai(mituno, kouban)
+    return render_template('mitsumori_meisai.html', atama=atama, gyo=gyo,
+                           zen=zen, kouban=kouban, **_nav(None))
+
+
 # ------------------------------------------------------------------ 営業日報
 # ------------------------------- マスタ管理（ＣＡＳＥＴ仕様書から起こした分・2026-11-28）
 #   村上様ご回答「上記は全て以前に提供したCASET仕様書をもとに作成してください。」

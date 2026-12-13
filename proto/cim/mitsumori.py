@@ -48,6 +48,73 @@ def ichiran(q='', kagiri=50):
         con.close()
 
 
+# ── 見積の項目（ＡＪＢＫＦＰ）と明細（ＡＪＢＭＦＰ）──────────
+#   ■ なぜ表を直に読んでいるか（2026-12-13）
+#     項目登録 Ａ１００６０ＰＯ・項目明細 Ａ１００７０ＰＯ は、変換版は
+#     動くものの**画面レコードの組み立てが合っていない**（ＸＭＤＬＩＢ の
+#     コピー原文が未入手で、画面の記録域を起こせていない）。鑑と同じ
+#     手書きの手当てが要る。それが出来るまでのあいだ、**実データを
+#     見られる**ようにここで表から直に出す。
+#     ＊入力（登録）はできない。見るだけ。そのことを画面にも書く。
+#
+#   ■ 繰返し
+#     ＡＪＢＫＦＰ は1行に項目が5つぶん（_1〜_5）、ＡＪＢＭＦＰ は2つぶん
+#     （_1〜_2）入っている。中身を見ると _1 が生きている値なので _1 を出す。
+def koumoku(mituno):
+    """見積の項目一覧（ＡＪＢＫＦＰ）。"""
+    con = cimdb.connect()
+    try:
+        retsu = ('MITKOB', 'KOMKBN_1', 'SEIKBN_1', 'MITSEM_1', 'SEIMEI_1',
+                 'SURYO__1', 'KMKIN1_1', 'KMKIN2_1', 'KMKIN3_1',
+                 'KMKIN4_1', 'KMKIN5_1', 'KMKIN6_1')
+        hon = ('SELECT %s FROM AJBKFP WHERE %s = ? ORDER BY %s'
+               % (', '.join(cimdb.Q(x) for x in retsu),
+                  cimdb.Q('MITUNO'), cimdb.Q('MITKOB')))
+        gyo = []
+        for r in cimdb.q(con, hon, (mituno,)):
+            d = dict(r)
+            d['kingaku'] = sum(int(d.get('KMKIN%d_1' % i) or 0) for i in range(1, 7))
+            gyo.append(d)
+        return gyo
+    finally:
+        con.close()
+
+
+def meisai(mituno, kouban=None, kagiri=200):
+    """見積の明細（ＡＪＢＭＦＰ）。項番を渡すとその項目のぶんだけ。"""
+    con = cimdb.connect()
+    try:
+        retsu = ('MITKOB', 'GYOBAN', 'MESKBN_1', 'SETCD__1', 'PARTCD_1',
+                 'MENSEK', 'JYURYO', 'KUKOSU', 'SEKOSU')
+        hon = ('SELECT %s FROM AJBMFP WHERE %s = ?'
+               % (', '.join(cimdb.Q(x) for x in retsu), cimdb.Q('MITUNO')))
+        hiki = [mituno]
+        if kouban not in (None, ''):
+            hon += ' AND %s = ?' % cimdb.Q('MITKOB')
+            hiki.append(kouban)
+        hon += ' ORDER BY %s, %s' % (cimdb.Q('MITKOB'), cimdb.Q('GYOBAN'))
+        hon = cimdb.kagiri_sql(hon, kagiri)
+        gyo = [dict(r) for r in cimdb.q(con, hon, tuple(hiki))]
+        zen = cimdb.q1(con, 'SELECT COUNT(*) AS n FROM AJBMFP WHERE %s = ?'
+                       % cimdb.Q('MITUNO'), (mituno,))['n']
+        return gyo, zen
+    finally:
+        con.close()
+
+
+def kagami_atama(mituno):
+    """見積の鑑の見出し（件名など）。項目・明細の画面に添える。"""
+    con = cimdb.connect()
+    try:
+        retsu = ('MITUNO', 'KENME1', 'KENME2', 'CRTBSY', 'CRTKKR', 'UPDCNT')
+        r = cimdb.q(con, 'SELECT %s FROM AJBGFP WHERE %s = ?'
+                    % (', '.join(cimdb.Q(x) for x in retsu), cimdb.Q('MITUNO')),
+                    (mituno,))
+        return dict(r[0]) if r else None
+    finally:
+        con.close()
+
+
 # ── 画面の操作役（入力を再生する）────────────────────────
 class _Sousa:
     """積んだ入力を順に返し、尽きたら画面待ちで止める操作役。

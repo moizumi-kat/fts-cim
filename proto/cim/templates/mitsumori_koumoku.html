@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}見積の項目 {{ atama.MITUNO }}{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>見積の項目　{{ atama.MITUNO }}</h2>
+  <div class="path">{{ (atama.KENME1 or '').rstrip() }}{{ (atama.KENME2 or '').rstrip() }}
+    ／ 部所 {{ atama.CRTBSY }} 担当 {{ atama.CRTKKR }} ／ 変更回数 {{ atama.UPDCNT }}</div>
+  <div style="font-size:13px;line-height:2;margin-top:6px">
+    <a class="hb" href="/mitsumori">見積の一覧へ</a>
+    <a class="hb" href="/mitsumori/kagami?mituno={{ atama.MITUNO }}&ku=2&tan={{ atama.CRTBSY }}{{ atama.CRTKKR }}">この見積の鑑</a>
+    <a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}">明細をぜんぶ見る（{{ '{:,}'.format(meisai_zen) }}件）</a>
+  </div>
+  <p class="path" style="margin-top:8px">★ここは<b>実データを表から直に出しています（見るだけ）</b>。
+    項目登録 A10060PO は、画面の記録域を起こすもと（XMDLIB のコピー原文）が未入手のため、
+    鑑と同じ手書きの手当てができるまで入力はできません。数字と中身はこのとおり入っています。</p>
+</div>
+
+<div class="card">
+  <div class="sec">項目 {{ gyo|length }} 件（AJBKFP）</div>
+  <table>
+    <tr><th>項番</th><th>区分</th><th>製品</th><th>見積書品名</th><th>製品名</th>
+        <th style="text-align:right">数量</th><th style="text-align:right">項目見積金額</th><th>明細</th></tr>
+    {% for x in gyo %}
+    <tr>
+      <td style="font-family:monospace">{{ x.MITKOB }}</td>
+      <td>{{ x.KOMKBN_1 }}</td>
+      <td>{{ x.SEIKBN_1 }}</td>
+      <td>{{ (x.MITSEM_1 or '').rstrip() }}</td>
+      <td>{{ (x.SEIMEI_1 or '').rstrip() }}</td>
+      <td style="text-align:right;font-variant-numeric:tabular-nums">{{ x.SURYO__1 }}</td>
+      <td style="text-align:right;font-variant-numeric:tabular-nums">
+        {% if x.kingaku %}{{ '{:,}'.format(x.kingaku) }}{% endif %}</td>
+      <td><a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ x.MITKOB }}">見る</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
