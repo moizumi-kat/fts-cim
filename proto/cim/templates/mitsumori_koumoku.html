@@ -9,10 +9,11 @@
     <a class="hb" href="/mitsumori">見積の一覧へ</a>
     <a class="hb" href="/mitsumori/kagami?mituno={{ atama.MITUNO }}&ku=2&tan={{ atama.CRTBSY }}{{ atama.CRTKKR }}">この見積の鑑</a>
     <a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}">明細をぜんぶ見る（{{ '{:,}'.format(meisai_zen) }}件）</a>
+    <a class="hb main" href="/mitsumori/koumoku/{{ atama.MITUNO }}/gamen">項目画面（A10060PO）を動かす</a>
   </div>
-  <p class="path" style="margin-top:8px">★ここは<b>実データを表から直に出しています（見るだけ）</b>。
-    項目登録 A10060PO は、画面の記録域を起こすもと（XMDLIB のコピー原文）が未入手のため、
-    鑑と同じ手書きの手当てができるまで入力はできません。数字と中身はこのとおり入っています。</p>
+  <p class="path" style="margin-top:8px">★ここは<b>実データを表から直に出しています</b>（本ファイル AJBKFP）。
+    金額は6つの区分を足したものです。<b>現行の画面（A10060PO）は価格区分に応じた金額を出します</b>ので、
+    上の「項目画面（A10060PO）を動かす」とは数字が変わります。そちらが現行どおりです。</p>
 </div>
 
 <div class="card">

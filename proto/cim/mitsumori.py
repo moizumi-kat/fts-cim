@@ -102,6 +102,92 @@ def meisai(mituno, kouban=None, kagiri=200):
         con.close()
 
 
+def yomikomi(con, mituno):
+    """本ファイル → 作業ファイルへ写す（背景ジョブ Ａ１００３０ＰＢ にあたる分）。
+
+    ■ なぜ要るか（2026-12-13 に分かったこと）
+      項目画面 Ａ１００６０ＰＯ・明細画面 Ａ１００７０ＰＯ は、本ファイル
+      （ＡＪＢＧＦＰ／ＡＪＢＫＦＰ／ＡＪＢＭＦＰ）ではなく**作業ファイル**
+      （ＡＷＫＧＦＰ／ＡＷＫＫＦＰ／ＡＷＫＭＦＰ）を読む。
+      現行では、鑑がチェックＦへ要求を書き、背景のジョブ
+      （ＣＡ１Ｚ００３０.ＣＬ → Ａ１００３０ＰＢ）が写して作る。
+      実データでは作業ファイルは0件なので、**写さないと画面は空**になる。
+
+    ■ 推測していないこと
+      作業ファイルと本ファイルは**列が完全に同じ**（204／333／59 本、
+      名前もすべて一致することを確かめた）。だから列名での写しでよく、
+      並べ替えや当てはめの推測は要らない。
+
+      ＊書き込みは呼び手が ROLLBACK する前提。現データは変えない。
+    """
+    from .schema_gen import TABLES
+    out = {}
+    for w, h in (('AWKGFP', 'AJBGFP'), ('AWKKFP', 'AJBKFP'), ('AWKMFP', 'AJBMFP')):
+        na = [c[0] for c in TABLES[w]['cols']]
+        hoka = [x for x in na if x not in {c[0] for c in TABLES[h]['cols']}]
+        if hoka:
+            raise RuntimeError('%s と %s で列が違います: %s' % (w, h, hoka[:5]))
+        cimdb.ex(con, 'DELETE FROM %s WHERE %s = ?' % (cimdb.Q(w), cimdb.Q('MITUNO')),
+                 (mituno,))
+        cimdb.ex(con,
+                 'INSERT INTO %s(%s) SELECT %s FROM %s WHERE %s = ?'
+                 % (cimdb.Q(w), ','.join(cimdb.Q(x) for x in na),
+                    ','.join(cimdb.Q(x) for x in na), cimdb.Q(h), cimdb.Q('MITUNO')),
+                 (mituno,))
+        out[w] = cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s WHERE %s = ?'
+                          % (cimdb.Q(w), cimdb.Q('MITUNO')), (mituno,))['n']
+    return out
+
+
+def koumoku_gamen(mituno, ichi_koban=0):
+    """項目画面（Ａ１００６０ＰＯ）を実データで動かし、画面を返す。
+
+       読込み（作業ファイルへの写し）→ 表示 まで。入力はこれから。
+       書き込みは必ず ROLLBACK する。
+    """
+    from .cobol.a10060po import A10060PO, 未実装
+    from .cobol.a10010po import Linkage
+
+    kekka = {'na': 'A10060D1', 'gyo': [], 'rec': None, 'tomatta': None,
+             'mijissou': None, 'utsushi': None}
+    con = cimdb.connect()
+    try:
+        try:
+            cimdb.tr_hajime(con)
+        except Exception:
+            pass
+        kekka['utsushi'] = yomikomi(con, mituno)
+        so = _Sousa([])
+        p = A10060PO(con=con, sousa=so, db=cimdb, kyou=None)
+        link = Linkage()
+        link.詰める('見積ナンバー', mituno)
+        link.詰める('行き画面', 'GRPB01')
+        link.詰める('位置項番', ichi_koban)
+        try:
+            p.実行(link)
+        except 未実装 as e:
+            kekka['mijissou'] = str(e)
+        except GamenDeta:
+            pass
+        except BaseException as e:               # noqa: BLE001
+            kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
+        kekka['rec'] = p.画面.rec()
+        try:
+            g = jikkou.teigitai()
+            if 'A10060D1' in g:
+                kekka['gyo'] = jikkou.gamen_hyo(g['A10060D1'], kekka['rec'])
+        except Exception as e:
+            kekka['tomatta'] = kekka['tomatta'] or (
+                '画面定義体が読めません: %s: %s' % (type(e).__name__, e))
+        return kekka
+    finally:
+        try:
+            con.rollback()
+        except Exception:
+            pass
+        con.close()
+
+
 def kagami_atama(mituno):
     """見積の鑑の見出し（件名など）。項目・明細の画面に添える。"""
     con = cimdb.connect()

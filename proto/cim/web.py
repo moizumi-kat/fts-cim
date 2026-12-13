@@ -287,6 +287,25 @@ def mitsumori_koumoku(mituno):
                            meisai_zen=zen, **_nav(None))
 
 
+@app.route('/mitsumori/koumoku/<mituno>/gamen')
+def mitsumori_koumoku_gamen(mituno):
+    """項目画面（Ａ１００６０ＰＯ）を実データで動かす。**表示まで**。
+
+       作業ファイルへ写して（背景ジョブ Ａ１００３０ＰＢ にあたる分）から
+       動かす。書き込みは必ず ROLLBACK。
+    """
+    atama = mitsumori.kagami_atama(mituno)
+    if not atama:
+        abort(404)
+    try:
+        ichi = int(request.args.get('koban') or 0)
+    except ValueError:
+        ichi = 0
+    r = mitsumori.koumoku_gamen(mituno, ichi)
+    return render_template('mitsumori_koumoku_gamen.html', atama=atama, r=r,
+                           koban=ichi, **_nav(None))
+
+
 @app.route('/mitsumori/meisai/<mituno>')
 @app.route('/mitsumori/meisai/<mituno>/<kouban>')
 def mitsumori_meisai(mituno, kouban=None):
