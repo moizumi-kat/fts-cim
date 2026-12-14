@@ -24,8 +24,34 @@ from .cobol import vld
 from .cobol.hashiru import GamenDeta
 
 _KOKO = pathlib.Path(__file__).resolve().parent
-_MOTO = pathlib.Path(os.environ.get(
-    'FTSCIM_SRC', str(_KOKO.parent.parent / 'cim' / 'utf8')))
+
+# ■ ＢＩＮ（cob2py）の置き場を通す（2026-12-14）
+#   変換器 `cob2py` は `bin/` にある。`sakuin.py` は通していたが、
+#   **画面（web）からの「実データで動かす」は通していなかった**ため、
+#   村上様の環境で
+#       ModuleNotFoundError: No module named 'cob2py'
+#   で止まっていた。こちらでは作業場の都合でたまたま通っていて気づけなかった。
+import sys as _sys
+for _b in (_KOKO.parent.parent / 'bin',                 # 01_ソフト/bin（お渡しの形）
+           _KOKO.parent.parent.parent / 'bin',          # 念のため1つ上も
+           _KOKO.parent.parent / 'fts-cim-repo' / 'bin'):
+    if _b.exists() and str(_b) not in _sys.path:
+        _sys.path.insert(0, str(_b))
+
+# ■ ＣＯＢＯＬ原文の置き場。環境変数 FTSCIM_SRC で変えられる。
+#   お渡しの形では `01_ソフト/cim/utf8`。見つからなければ候補を順に見る。
+def _moto_sagasu():
+    e = os.environ.get('FTSCIM_SRC')
+    if e:
+        return pathlib.Path(e)
+    for c in (_KOKO.parent.parent / 'cim' / 'utf8',     # 01_ソフト/cim/utf8
+              _KOKO.parent.parent.parent / 'cim' / 'utf8'):
+        if c.exists():
+            return c
+    return _KOKO.parent.parent / 'cim' / 'utf8'
+
+
+_MOTO = _moto_sagasu()
 _TEIGI = None
 _IRE = {}            # 写したものの覚え（同じプログラムを何度も写さない）
 
@@ -75,7 +101,11 @@ def _cls(na):
     from cob2py import kumitate
     f = _MOTO / ('%s.COB' % na)
     if not f.exists():
-        raise FileNotFoundError('原文がありません: %s' % f.name)
+        raise FileNotFoundError(
+            'ＣＯＢＯＬ の原文（%s）がありません。探した場所は %s です。'
+            'この画面は原文をその場で写して動かすので、原文が要ります。'
+            '原文のフォルダを別の場所に置いた場合は、環境変数 FTSCIM_SRC に'
+            'そのフォルダを指定してください。' % (f.name, f.parent))
     honbun, _d = kumitate.kumu(str(f))
     m = types.ModuleType(na)
     exec(compile(honbun, na, 'exec'), m.__dict__)

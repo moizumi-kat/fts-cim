@@ -243,6 +243,25 @@ def main():
                     continue
                 z.write(p, '%s/01_ソフト/%s' % (NA, rel.replace(os.sep, '/')))
                 n += 1
+        # ■ ＣＯＢＯＬ・ＣＬ の原文（2026-12-14）
+        #   画面の「変換したプログラムを実データで動かす」は、原文をその場で
+        #   写して動かす。原文を入れていなかったため、村上様の環境では
+        #   動かしようがなかった（ModuleNotFoundError のあとに、原文が無い
+        #   というところで必ず止まる）。古川電気工業様ご自身の資産なので、
+        #   そのままお返しする形で同梱する。
+        moto = NE / 'cim' / 'utf8'
+        n_moto = 0
+        if moto.is_dir():
+            for p2 in sorted(moto.iterdir()):
+                if not p2.is_file():
+                    continue
+                z.write(p2, '%s/01_ソフト/cim/utf8/%s' % (NA, p2.name))
+                n_moto += 1
+                n += 1
+            print('   ＣＯＢＯＬ・ＣＬ の原文 %d本を入れました。' % n_moto)
+        else:
+            print('   ★原文のフォルダ（%s）がありません。' % moto)
+
         if (NE / 'README.md').is_file():
             z.write(NE / 'README.md', '%s/01_ソフト/README.md' % NA)
             n += 1
@@ -294,6 +313,13 @@ def main():
             else:
                 print('   検め: 索引のキー %d表・%d通りが入っています。'
                       % (len(k), kumi))
+        # 原文が入っているか（入っていないと「実データで動かす」が使えない）
+        kob = [x for x in namae if '/cim/utf8/' in x and x.upper().endswith('.COB')]
+        if len(kob) < 800:
+            warui.append('ＣＯＢＯＬ の原文が %d本しか入っていない（863本のはず）'
+                         % len(kob))
+        else:
+            print('   検め: ＣＯＢＯＬ の原文 %d本が入っています。' % len(kob))
         if not any(x.endswith('索引を張る.bat') for x in namae):
             warui.append('索引を張る.bat が入っていない')
         for x in namae:

@@ -369,6 +369,27 @@ def dan(cols):
       使い回す。**取り出す値は一切変わらない**（同じ結果になることを
       全表で突き合わせて確認済み）。
     """
+    # ■「全角Ｓ…全角Ｅ」で囲まれた列は、定義が X（1バイト）でも
+    #   **中身は2バイト**（2026-12-14 実測）。
+    #   帳票用のワークファイル ＡＵＲＰＦＳ だけが、シフト符号（0x28／0x29）を
+    #   **別の列として持っている**（列名 X28010／X29010、見出し「全角Ｓ０１０」
+    #   「全角Ｅ０１０」）。囲まれた列を1バイトで読むと
+    #       '·4ﾜ^¥1ﾜK  ﾐWﾐﾍﾐFﾐCﾐﾙ'  ← 読めない
+    #   になる。2バイトで読むと
+    #       '株式会社　ユアテック'
+    #   と出る。実データ186件すべてで X28*＝0x28・X29*＝0x29 を確認済み。
+    nibyte_retsu = set()
+    _naka = False
+    for na_, _ty, _ja, _pic in cols:
+        if '全角Ｓ' in _ja:
+            _naka = True
+            continue
+        if '全角Ｅ' in _ja:
+            _naka = False
+            continue
+        if _naka:
+            nibyte_retsu.add(na_)
+
     out = []
     i = 0
     for na_, ty, _ja, _pic in cols:
@@ -377,7 +398,7 @@ def dan(cols):
         if k.startswith(('nchar', 'nvarchar')):
             shu, shou, keta = 'J', 0, 0
         elif k.startswith(('char', 'varchar')):
-            shu, shou, keta = 'A', 0, 0
+            shu, shou, keta = ('J' if na_ in nibyte_retsu else 'A'), 0, 0
         else:
             m = re.match(r'(numeric|decimal)\((\d+),(\d+)\)', k)
             shu = 'Z' if m.group(1) == 'numeric' else 'P'
