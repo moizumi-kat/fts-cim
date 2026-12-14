@@ -115,6 +115,31 @@ def logout():
     return redirect('/login')
 
 
+def _tsunagi():
+    """いま**どちらのデータベースにつないでいるか**を一言で返す。
+
+    ■ なぜ画面に出すか（2026-12-14）
+      「ＳＱＬｉｔｅ で動いているのか、ＳＱＬ Ｓｅｒｖｅｒ で動いているのか」
+      が画面から分からず、動かないときの切り分けに手間取った。
+      既定は ＳＱＬｉｔｅ で、`FTSCIM_DRIVER=mssql` と `FTSCIM_DSN` を
+      設定したときだけ ＳＱＬ Ｓｅｒｖｅｒ につなぐ。設定し忘れると
+      **黙って ＳＱＬｉｔｅ のまま**動くので、ここに必ず出す。
+
+      ＊接続文字列のパスワードは**絶対に出さない**。出すのはサーバ名と
+        データベース名だけ（方針1-4）。
+    """
+    import re as _re
+    if config.DRIVER == 'mssql':
+        dsn = config.MSSQL_DSN or ''
+        sv = (_re.search(r'SERVER=([^;]*)', dsn, _re.I) or [None, '?'])[1]
+        db = (_re.search(r'DATABASE=([^;]*)', dsn, _re.I) or [None, '?'])[1]
+        return 'ＳＱＬ Ｓｅｒｖｅｒ（%s / %s）' % (sv.strip(), db.strip())
+    import os as _os
+    michi = config.SQLITE_PATH
+    aru = '' if _os.path.exists(michi) else '　★ファイルがありません'
+    return 'ＳＱＬｉｔｅ（%s）%s' % (_os.path.basename(michi), aru)
+
+
 def _nav(cur=None, q=''):
     con = connect()
     try:
@@ -137,6 +162,7 @@ def _nav(cur=None, q=''):
     else:
         cnt = '%d 工程' % len(koutei.all())
     return {'tree': tree, 'cnt': cnt, 'cur': cur, 'q': q, 'done': done,
+            'tsunagi': _tsunagi(),
             'riyousha': session.get('user', '') if APP_PASSWORD else ''}
 
 

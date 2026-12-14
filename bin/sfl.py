@@ -262,7 +262,11 @@ def _moji(b):
          取り違えることはない。
     """
     if SO in b and SI in b and b.index(SO) < b.rindex(SI):
-        return teigitai_moji._mazari(b)
+        # ★データ用の混在読み（2026-12-14）。以前は見出し用の `_mazari()` を
+        #   呼んでいたため、半角カナの表が当たらず（'ｱﾗ-ﾑ'→'aÝ-w'）、
+        #   外字が3文字に開いて桁が変わっていた。詳しくは
+        #   teigitai_moji.mazari_data の註。
+        return teigitai_moji.mazari_data(b)
     return teigitai_moji.ebcdic_data(b)
 
 

@@ -53,6 +53,39 @@ def ebcdic_data(raw):
                    for b in raw)
 
 
+def mazari_data(raw):
+    """データの**混在項目**（1バイトと2バイトが混ざる）を読む。
+
+    ■ なぜ別に要るのか（2026-12-14・茂泉様ご指摘で判明）
+      混在項目は 0x28〜0x29（シフトアウト／シフトイン）で囲んだ中だけが
+      2バイト。これまでは**見出し用の `_mazari()`** を使っていたため、
+      データとしては3つ間違っていた。
+
+        ① 半角カナの表（JEF1）が当たらない
+           'B)MCB(漏電ｱﾗ-ﾑ)3P100AF.' が
+           'B)MCB(漏電aÝ-w)3P100AF.' になっていた（部品マスタで実測）
+        ② 外字を 'No.'（3文字）に開くので**桁が変わる**
+           データでは № （1文字）でなければ、後ろの全角文字が半分に切れる
+        ③ 1バイトの土台が cp500（見出し用）。データは cp037 が実測で正しい
+
+      見出し（画面・帳票の文字）は読みやすさを採って 'No.' と開くので、
+      `_mazari()` はそのまま残す。**データはこちらを使う。**
+    """
+    out = []
+    i, n, nibyte = 0, len(raw), False
+    while i < n:
+        c = raw[i]
+        if not nibyte and c == SO:
+            nibyte = True; i += 1; continue
+        if nibyte and c == SI:
+            nibyte = False; i += 1; continue
+        if nibyte and i + 1 < n:
+            out.append(nibyte_data(raw[i:i + 2])); i += 2
+        else:
+            out.append(ebcdic_data(raw[i:i + 1])); i += 1
+    return ''.join(out)
+
+
 def nibyte_data(raw):
     """データの JEF 2バイト文字を読む。**桁が変わらない**ようにする。"""
     out = []
