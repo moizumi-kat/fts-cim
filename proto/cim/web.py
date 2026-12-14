@@ -176,7 +176,9 @@ def home():
 def koutei_page(no):
     p = koutei.get(no)
     if not p: abort(404)
-    return render_template('koutei.html', p=p, **_nav(no))
+    return render_template('koutei.html', p=p,
+                           senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
+                           **_nav(no))
 
 
 # ------------------------------- 工程を実データで動かす（2026-11-24）
@@ -238,7 +240,9 @@ def ugokasu_page(no, pgm=None):
         if pgm not in (p.get('calls') or []):
             abort(404)              # 一覧にあるプログラムだけ動かす
         r = jikkou.ugokasu(pgm)
-    return render_template('ugokasu.html', p=p, pgm=pgm, r=r, **_nav(no))
+    return render_template('ugokasu.html', p=p, pgm=pgm, r=r,
+                           senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
+                           **_nav(no))
 
 
 # ------------------------------------------------------------ 見積登録（鑑）

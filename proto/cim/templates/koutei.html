@@ -1,6 +1,17 @@
 {% extends "base.html" %}{% import "_macros.html" as m %}
 {% block title %}{{ p.nm }}{% endblock %}
 {% block main %}
+{% if senyou %}
+  <p style="background:#eef6ff;border-left:4px solid #2b6cb0;padding:10px 12px;
+            margin:10px 0;font-size:13px;line-height:1.8">
+    ★この工程には<b>専用の画面をご用意しています</b>。
+    下の「変換したプログラムを実データで動かす」は、ＣＯＢＯＬ の原文を
+    その場で写して動かす<b>確認用</b>の道具です。入口（メニュー）のプログラムは
+    ＣＬ から渡される値と子プログラムが要るため、単独では途中で止まります。
+    <a class="hb main" href="{{ senyou }}" style="margin-left:6px">専用の画面をひらく</a>
+  </p>
+{% endif %}
+
 <div class="card">
   <h2>{{ p.nm }}</h2>
   <div class="path">{{ p.dai }} ＞ {{ p.chu }}　|　起動 {{ p.cl or '—' }}　|　工程No.{{ p.no }}</div>

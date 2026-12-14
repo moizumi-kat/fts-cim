@@ -1,6 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ p.nm }}／{{ pgm }} を動かす{% endblock %}
 {% block main %}
+{% if senyou %}
+  <p style="background:#eef6ff;border-left:4px solid #2b6cb0;padding:10px 12px;
+            margin:10px 0;font-size:13px;line-height:1.8">
+    ★この工程には<b>専用の画面をご用意しています</b>。
+    下の「変換したプログラムを実データで動かす」は、ＣＯＢＯＬ の原文を
+    その場で写して動かす<b>確認用</b>の道具です。入口（メニュー）のプログラムは
+    ＣＬ から渡される値と子プログラムが要るため、単独では途中で止まります。
+    <a class="hb main" href="{{ senyou }}" style="margin-left:6px">専用の画面をひらく</a>
+  </p>
+{% endif %}
+
 <div class="card">
   <h2>{{ p.no }}　{{ p.nm }}</h2>
   <div class="path">{{ p.dai }} ＞ {{ p.chu }}　／　起動CL {{ p.cl or '―' }}　／　{{ p.kind }}</div>
@@ -16,7 +27,20 @@
 {% if pgm %}
 <div class="card">
   <div class="sec">{{ pgm }} を実データで動かした結果</div>
-  {% if r.tomatta %}
+  {% if r.tomatta and r.gamen %}
+    {# 画面まで出ていれば、この道具の役目は果たしている。
+       赤い「止まりました」を先に出すと、動いていないように見えてしまう。 #}
+    <p style="color:#2b6cb0;font-size:13px;margin:6px 0">
+      <b>画面まで出ました。</b>そのあと {{ r.tomatta }} で止まっています。</p>
+    <p class="path">入口（メニュー）のプログラムは、子のプログラムが画面で
+      人の入力を待つところで止まります。<b>下に出ている画面が、この工程の
+      最初の画面です。</b>書き込みは取り消して（ROLLBACK）いるので現データは
+      変わりません。</p>
+    {% if r.ato %}<details><summary class="path" style="cursor:pointer">
+      止まった場所（くわしく）</summary>
+      <pre style="font-size:11px;overflow:auto;max-height:240px">{{ r.ato }}</pre>
+      </details>{% endif %}
+  {% elif r.tomatta %}
     <p style="color:#a00;font-size:13px;margin:6px 0">
       <b>止まりました：</b>{{ r.tomatta }}</p>
     <p class="path">止まった場所をそのまま出しています。黙って空の画面を出すと、

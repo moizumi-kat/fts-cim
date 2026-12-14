@@ -47,11 +47,19 @@ def _copybook():
         import os
         _COPY = {}
         ne = pathlib.Path(__file__).resolve().parent.parent.parent
-        sagasu_saki = [ne / 'genbutsu', ne.parent / 'genbutsu_copy',
-                       ne.parent / 'murakami']
-        mo = os.environ.get('FTSCIM_COPYBOOK')
-        if mo:
-            sagasu_saki.insert(0, pathlib.Path(mo))
+        # ■ **ＣＯＢＯＬ原文の置き場も探す**（2026-12-14）
+        #   コピー原文（A10CPYPO など）は原文の置き場に一緒に入っている。
+        #   ここを見ていなかったため、お渡しした形（01_ソフト/cim/utf8）では
+        #       Mikansei: 知らない項目 リンケージ情報エリア
+        #   で止まっていた。こちらの作業場には genbutsu/ があり、たまたま
+        #   見つかっていて気づけなかった。
+        sagasu_saki = [ne / 'genbutsu', ne / 'cim' / 'utf8',
+                       ne.parent / 'cim' / 'utf8',
+                       ne.parent / 'genbutsu_copy', ne.parent / 'murakami']
+        for _e in ('FTSCIM_COPYBOOK', 'FTSCIM_SRC'):
+            mo = os.environ.get(_e)
+            if mo:
+                sagasu_saki.insert(0, pathlib.Path(mo))
         for d in sagasu_saki:
             if not d.exists():
                 continue
