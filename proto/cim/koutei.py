@@ -6,6 +6,10 @@ PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 
 # このプロトタイプで「実物として動く」工程 → 行き先のURL
 IMPLEMENTED = {
+ # ■ 見積登録は画面を作ってある（2026-12-14 に結線）
+ #   左の一覧から「見積登録」を押すと /koutei/1（＝まだ画面がありません）に
+ #   飛んでいて、作ってある画面に辿り着けなかった。村上様の画面の写真で判明。
+ '見積登録'                       : '/mitsumori',
  '営業日報照会'                   : '/nippou',
  '営業日報（Ａ）照会'             : '/nippou?a=1',
  '営業日報マスタ（目標）メンテナス': '/mokuhyo',
