@@ -38,6 +38,9 @@ MUKASHI = (
     '★第6版 月度と全項目つき合わせ.txt',
     '★第10版 数の型（Decimal）の不具合の修正.txt',
     '止まったところ_ご確認用.txt',
+    # 2026-12-15 の版から、前の版の文書も記録へ寄せる
+    '打合せ用_いまの状況_20261213.txt',
+    '村上様へのお願い_20261214.txt',
 )
 # 走らせた結果そのもの。配るものではない
 SEISEIBUTSU = ('止まったところ.txt', '確認結果.txt')
@@ -262,6 +265,18 @@ def main():
         else:
             print('   ★原文のフォルダ（%s）がありません。' % moto)
 
+        # ■ ＪＥＦ変換表の現物（2026-12-15・村上様ご提供）
+        #   `bin/jef_hyo.py` はこれを機械で起こしたもの。**出どころが
+        #   分かるように現物も一緒に入れる**（18ＫＢ）。作り直すときは
+        #       python bin/gen_jef_hyo.py genbutsu/FMB1JEFM.TXT bin/jef_hyo.py
+        for na3 in ('FMB1JEFM.TXT', 'JEFコード変換手順書.txt'):
+            p3 = NE / 'genbutsu' / na3
+            if p3.is_file():
+                z.write(p3, '%s/01_ソフト/genbutsu/%s' % (NA, na3))
+                n += 1
+            else:
+                print('   ★ＪＥＦ変換表の現物（%s）がありません' % na3)
+
         if (NE / 'README.md').is_file():
             z.write(NE / 'README.md', '%s/01_ソフト/README.md' % NA)
             n += 1
@@ -279,8 +294,6 @@ def main():
 
         # 手順書は 01_ソフト/proto のものを一番上にも置く（見つけやすく）
         for na in ('★まず これだけ.txt',
-                   '村上様へのお願い_20261214.txt',
-                   '打合せ用_いまの状況_20261213.txt',
                    'サーバ導入手順書.txt',
                    'ＥＣ２導入手順書.txt'):
             p = NE / 'proto' / na
