@@ -11,20 +11,26 @@
      読めない 39 種・247 字は富士通の外字（JEF 拡張）。〓 で出し、
      見当のついたものだけ下の表で置き換える（増やすときは根拠を書くこと）。
 """
-# 外字（JEF 拡張）のうち、前後の言葉から中身が分かったもの
-GAIJI = {
-    '76fa': 'No.',     # 「見積No.」「物件No.」。ハードコピーの見出しと一致（102か所）
-}
+# ■ ＪＥＦ拡張文字の変換表（2026-12-15・村上様ご提供）
+#   現物 `genbutsu/FMB1JEFM.TXT`（富士通提供の標準コード系用テーブル）を
+#   `bin/gen_jef_hyo.py` で読み込んで `bin/jef_hyo.py` にしたもの（1,043件）。
+#   手順書 `genbutsu/JEFコード変換手順書.txt` の順に変換する。
+#     1. この表にあるコードは**表に従う**
+#     2. それ以外の X'A1A1'〜X'FEFE' は ＪＥＦ − X'8080' を ＪＩＳ とし、
+#        **Shift_JIS（ＣＰ９３２）経由**で読む
+#     3. どちらでも読めないものは 〓
+#
+#   ＊以前は EUC-JP 経由で読み、外字は見当のついた1件（№）だけ表に持っていた。
+#     手順書が来たので、推測をやめて**現物の表**に置き換えた。
+#     ・見出しの № を 'No.' と3文字に開くのもやめた（表どおり1文字の №）。
+#       読み方を見出しとデータで2つに分けると、また食い違う。
+#     ・EUC-JP 経由をやめたので、全角の － ～ ∥ ￠ ￡ ￢ が
+#       全角のまま出る（`CP932_NI` の手当てが要らなくなった）。
+try:
+    from .jef_hyo import JEF_HYO
+except ImportError:                      # 単体のモジュールとして読むとき
+    from jef_hyo import JEF_HYO
 
-# **データを読むとき用**の外字の置き換え（2026-11-24 実測）。
-#   見出し（画面・帳票の文字）は読みやすさを採って 'No.' と3文字に開くが、
-#   **データでは桁が変わってしまう**（JEF 2バイト → cp932 3バイト）。
-#   固定長の項目で後ろの全角文字が半分に切れ、鑑の件名・特記事項で
-#   756件の食い違いになった。長さの変わらない1文字（№ U+2116＝cp932 2バイト）
-#   に置き換える。
-GAIJI_DATA = {
-    '76fa': '\u2116',   # №（見積№・物件№）
-}
 
 
 # JEF の**1バイトコード**は、EBCDIC（cp037）と56か所ちがう＝**半角カナ**が入る。
@@ -103,20 +109,41 @@ def mazari_data(raw):
     return ''.join(out)
 
 
-def nibyte_data(raw):
-    """データの JEF 2バイト文字を読む。**桁が変わらない**ようにする。"""
-    out = []
-    for i in range(0, len(raw) - 1, 2):
-        pr = raw[i:i+2]
-        if pr == b'\x40\x40':
-            out.append('　')
-            continue
+def jis_to_sjis(hi, lo):
+    """ＪＩＳ の2バイト → Shift_JIS の2バイト。
+
+    ■ ここを間違えると「半分だけ合う」（2026-12-15 の反省）
+      偶数の区で lo に足す数を 0x7D にしていたため、奇数の区（葛・溝・№・
+      Ⅰ・㈱）は合うのに、偶数の区が1字ずつずれて 遮→車・塚→通・茨→稲・
+      那→奈・樋→飛・扉→悲 になっていた。**全部合うまで確かめること。**
+    """
+    if hi & 1:                      # 奇数の区
+        lo += 0x1F
+        if lo >= 0x7F:
+            lo += 1
+    else:                           # 偶数の区
+        lo += 0x7E
+    hi = (hi - 0x21) >> 1
+    hi += 0x81 if hi < 0x1F else 0xC1
+    return bytes((hi, lo))
+
+
+def ni_moji(pr):
+    """ＪＥＦ の2バイト1文字を読む（手順書どおり・見出しもデータも同じ）。"""
+    c = JEF_HYO.get(pr.hex().upper())
+    if c is not None:                                   # 1. 変換表
+        return c
+    if 0xA1 <= pr[0] <= 0xFE and 0xA1 <= pr[1] <= 0xFE:  # 2. ＪＩＳ範囲
         try:
-            c = pr.decode('euc_jp')
+            return jis_to_sjis(pr[0] - 0x80, pr[1] - 0x80).decode('cp932')
         except Exception:
-            out.append(GAIJI_DATA.get(pr.hex(), '〓'))
-            continue
-        out.append(CP932_NI.get(c, c))
+            pass
+    return '〓'                                          # 3. 読めない
+
+
+def nibyte_data(raw):
+    """データの JEF 2バイト文字を読む。"""
+    out = [ni_moji(raw[i:i+2]) for i in range(0, len(raw) - 1, 2)]
     if len(raw) % 2:
         out.append(_ebcdic(raw[-1:]))
     return ''.join(out)
@@ -150,29 +177,7 @@ def _ebcdic(raw):
     """
     return ebcdic_data(raw)
 
-# EUC-JP と cp932 で、**同じ字なのに Unicode の割り当てが違う**もの（2026-11-24 実測）。
-#   JIS の字は1つなのに、Unicode へ写すときに2つの流儀がある（有名な「波ダッシュ問題」）。
-#   現行システムのデータ（SQL Server 経由）は **cp932 の流儀**で入っているので、
-#   そちらへ揃える。揃えないと、既存データと突き合わせたとき食い違う
-#   （実データで 特記事項３ の全角ダッシュが70件ちがった）。
-CP932_NI = {
-    '\u2212': '\uff0d',   # − → －（全角ハイフンマイナス。JIS 1-61）
-    '\u301c': '\uff5e',   # 〜 → ～（波ダッシュ。JIS 1-33）
-    '\u2016': '\u2225',   # ‖ → ∥（双柱。JIS 1-34）
-    '\u00a2': '\uffe0',   # ¢ → ￠（JIS 1-81）
-    '\u00a3': '\uffe1',   # £ → ￡（JIS 1-82）
-    '\u00ac': '\uffe2',   # ¬ → ￢（JIS 2-44）
-}
-
-
-def _hitotsu(pr):
-    if pr == b'\x40\x40':
-        return '　'                      # 全角空白
-    try:
-        c = pr.decode('euc_jp')
-    except Exception:
-        return GAIJI.get(pr.hex(), '〓')  # 〓（富士通の外字）
-    return CP932_NI.get(c, c)
+_hitotsu = ni_moji      # 見出しもデータも同じ読み方
 
 def _nibyte(raw):
     out = []
