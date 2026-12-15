@@ -328,6 +328,50 @@ KAHEN = {
 #   物理ファイルだけなので要らない）。届いたら chk_kahencho.py で判定する。
 
 
+# **シフト符号（X'28'／X'29'）そのものを持つ列**。表名 → 列名。
+#
+# ■ 根拠（2026-12-15）
+#   村上様ご回答「KFKNSBK の SHIFT1／SHIFT2 は X'28'／X'29' で、
+#   データベースにも試作にも対象外です」
+#   中身は日本語の始まり・終わりの合図で、値ではない。そのまま入れると
+#   データベースを見たときに**変な文字（制御文字）**として出る。
+#
+# ■ 名前では引けない（実測でやり直した）
+#   はじめは見出しが「シフトコード」「全角Ｓ／全角Ｅ」の列だけ対象外に
+#   したが、**同じ中身なのに見出しの書き方が7通りあって大量に漏れた**。
+#       シフトコード１／２      KFKNSBK ほか6表
+#       全角Ｓ０１０／全角Ｅ０１０  AURPFS
+#       ＳＯ０１／ＳＩ０１        CMIYAFP
+#       件名シフト開始／終了      GKUMIKSF
+#       漢字開始１／漢字終了１     SAKZPCSF
+#       文字判断１／２          BANKINSF
+#       **見出しが無い**         TENURISF／TENURI2F／TENURI3F
+#   名前の揺れは数えきれないので、**中身で決めた**（方針1-1）。
+#   判定は「その列の値が**1件残らず** X'28' か X'29'」のときだけ。
+#   1件でも違う値があれば本物のデータなので対象外にしない。
+#   洗い出す道具 … `python3 -I bin/chk_shift_retsu.py <SFL.zip>`
+#   ＥＢＣＤＩＣ の `(` は 0x4D・`)` は 0x5D なので、括弧と
+#   取り違えることはない。表が増えたら同じ道具で引き直すこと。
+SHIFT_RETSU = {
+    'AURPFS':   None,            # 62列（全角Ｓ…全角Ｅ）。見出しで引く＝下の判定
+    'CMIYAFP':  {'HEN1', 'HEN2', 'HEN3', 'HEN4'},            # 実測 7,739件
+    'TENURI3F': {'URHEN1', 'URHEN2', 'URHEN3', 'URHEN4'},    # 実測 7,739件
+    'TENURI2F': {'URHEN1', 'URHEN2', 'URHEN3', 'URHEN4'},    # 実測 7,673件
+    'TENURISF': {'URHEN1', 'URHEN2', 'URHEN3', 'URHEN4'},    # 実測 7,673件
+    'GKUMIKSF': {'KENFG1', 'KENFG2', 'TANFG1', 'TANFG2',
+                 'AENFG1', 'AENFG2', 'SEIFG1', 'SEIFG2',
+                 'SHIFG1', 'SHIFG2', 'SHIFG3', 'SHIFG4'},    # 実測 5,774件
+    'SAKZPCSF': {'FLAG%d' % i for i in range(1, 13)},        # 実測 3,171件
+    'BANKINSF': {'MOJI01', 'MOJI02'},                        # 実測 125件
+    'KFKNSWK':  {'SHIFT1', 'SHIFT2'},                        # 実測 116件
+    'KFKNSBK':  {'SHIFT1', 'SHIFT2'},                        # 実測 84件（村上様名指し）
+    'KFKNSDF':  {'SHIFT1', 'SHIFT2'},                        # 実測 84件
+    'KFKSWK':   {'SHIFT1', 'SHIFT2'},                        # 実測 84件
+    'KFKNSDFA': {'SHIFT1', 'SHIFT2'},                        # 実測 76件
+    'KFKNSDFB': {'SHIFT1', 'SHIFT2'},                        # 実測 76件
+}
+
+
 def kahen_hiku(michi):
     """ファイル名から、その表の可変長項目の列名を返す。
 
@@ -344,6 +388,19 @@ def kahen_hiku(michi):
     return frozenset()
 
 
+def shift_hiku(michi):
+    """ファイル名から、その表のシフト符号の列名を返す（`kahen_hiku` と同じ引き方）。
+
+       `AURPFS` だけは 62列あり見出し（全角Ｓ／全角Ｅ）で引けるので、
+       一覧では None にしてある（`dan()` が見出しから拾う）。
+    """
+    na = pathlib.Path(michi).stem.upper()
+    if na not in SHIFT_RETSU:
+        m = re.match(r'^(.*?)\d+$', na)
+        na = m.group(1) if m else na
+    return frozenset(SHIFT_RETSU.get(na) or ())
+
+
 def _kahen_atai(bb):
     """可変長文字項目のバイト列 → **先頭2バイトを外した**バイト列。
 
@@ -358,7 +415,7 @@ def _kahen_atai(bb):
 
 
 @functools.lru_cache(maxsize=None)
-def dan(cols):
+def dan(cols, shift_na=None):
     """列の並び → 1レコードを解く手順。**表ごとに1回だけ**作る。
 
     ■ ここが取り込みの速さを決めていた（2026-12-10 実測）
@@ -387,12 +444,9 @@ def dan(cols):
     #   列は残して**空**で入れる（列を消すと定義体と並びが合わなくなる）。
     #   8表76列（ＡＵＲＰＦＳ 62・ＫＦＫＮＳＢＫ等 各2）。
     nibyte_retsu = set()
-    shift_retsu = set()
+    shift_retsu = set(shift_na or ())
     _naka = False
     for na_, _ty, _ja, _pic in cols:
-        if 'シフトコード' in _ja:
-            shift_retsu.add(na_)
-            continue
         if '全角Ｓ' in _ja:
             _naka = True
             shift_retsu.add(na_)
@@ -460,7 +514,7 @@ def yomu(michi, cols):
         raise ValueError('レコード長が合いません（ファイル %d / 定義 %d）'
                          % (j['naga'], rec_naga(cols)))
     out, dame = [], 0
-    dd = dan(tuple(cols))
+    dd = dan(tuple(cols), shift_hiku(michi))
     for p in j['ichi']:
         r = _hitotsu_dan(b[p:p + j['naga']], dd, kahen)
         if r is None:
@@ -629,7 +683,7 @@ def nagare(michi, cols):
     j = atama(michi)
     naga_ = j['naga']
     # 手順は**この1本のあいだ不変**なので、ここで1回だけ作る（2026-12-10）
-    dd = dan(tuple(cols))
+    dd = dan(tuple(cols), shift_hiku(michi))
     # ★可変長文字項目（先頭2バイト＝有効バイト数）を外す（2026-12-13）
     #   ここが**抜けていた**。`yomu()` には渡していたが、実際の取り込み
     #   （`proto/load_sfl_zip.py`）が使うのはこちら。そのため

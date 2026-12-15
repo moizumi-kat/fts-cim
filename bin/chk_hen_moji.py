@@ -66,7 +66,10 @@ def main():
             try:
                 with z.open(nm) as fi, open(p, 'wb') as fo:
                     fo.write(fi.read(yomu))
-                dd = sfl.dan(tuple(TABLES[t]['cols']))
+                # ★取り込みと**同じ条件**で数える（2026-12-15）。
+                #   シフト符号の列（対象外＝空）を渡し忘れると、
+                #   データベースには入っていない制御文字を数えてしまう。
+                dd = sfl.dan(tuple(TABLES[t]['cols']), sfl.shift_hiku(str(p)))
                 kahen = sfl.kahen_hiku(str(p))
                 b = p.read_bytes()
                 j = sfl.kaiseki(b)
