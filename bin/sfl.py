@@ -378,14 +378,28 @@ def dan(cols):
     #   になる。2バイトで読むと
     #       '株式会社　ユアテック'
     #   と出る。実データ186件すべてで X28*＝0x28・X29*＝0x29 を確認済み。
+    #
+    # ■ シフト符号そのものを入れている列は**対象外**（2026-12-15 村上様ご回答）
+    #   「KFKNSBK の SHIFT1／SHIFT2 は X'28'／X'29' で、データベースにも
+    #     試作にも対象外です」
+    #   中身は日本語の始まり・終わりの合図（制御文字）で、値ではない。
+    #   そのまま入れると、データベースを見たときに**変な文字**として出る。
+    #   列は残して**空**で入れる（列を消すと定義体と並びが合わなくなる）。
+    #   8表76列（ＡＵＲＰＦＳ 62・ＫＦＫＮＳＢＫ等 各2）。
     nibyte_retsu = set()
+    shift_retsu = set()
     _naka = False
     for na_, _ty, _ja, _pic in cols:
+        if 'シフトコード' in _ja:
+            shift_retsu.add(na_)
+            continue
         if '全角Ｓ' in _ja:
             _naka = True
+            shift_retsu.add(na_)
             continue
         if '全角Ｅ' in _ja:
             _naka = False
+            shift_retsu.add(na_)
             continue
         if _naka:
             nibyte_retsu.add(na_)
@@ -395,7 +409,9 @@ def dan(cols):
     for na_, ty, _ja, _pic in cols:
         n = naga(ty)
         k = str(ty)
-        if k.startswith(('nchar', 'nvarchar')):
+        if na_ in shift_retsu:
+            shu, shou, keta = 'S', 0, 0          # シフト符号＝対象外（空で入れる）
+        elif k.startswith(('nchar', 'nvarchar')):
             shu, shou, keta = 'J', 0, 0
         elif k.startswith(('char', 'varchar')):
             shu, shou, keta = ('J' if na_ in nibyte_retsu else 'A'), 0, 0
@@ -416,7 +432,9 @@ def _hitotsu_dan(rec, dd, kahen=()):
         bb = rec[a:b]
         if len(bb) < n:
             return None
-        if shu == 'J':
+        if shu == 'S':
+            d[na_] = ''                  # シフト符号＝対象外（村上様 2026-12-15）
+        elif shu == 'J':
             d[na_] = _jef(bb)
         elif shu == 'A':
             d[na_] = _moji(_kahen_atai(bb) if na_ in kahen else bb)
