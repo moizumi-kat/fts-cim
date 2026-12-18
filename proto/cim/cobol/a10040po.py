@@ -100,6 +100,16 @@ class A10040PO:
         # 更新用ＶＬＤ（うしろの更新処理へ渡すメッセージ）
         self.VLD1, self.VLD2 = vld_msg.tsukuru()
         self.作業見積ＮＯ = ''
+        # 再計算判定エリア（447行）。`前回入力値Ｒ` が控え、
+        # `再計算チェック` がいまの画面と見比べて再計算の要否を決める。
+        self.作業価格区分 = ''
+        self.作業仕様１ = ''
+        self.作業仕様２ = ''
+        self.作業配掛率 = None
+        self.作業制掛率 = None
+        self.作業分掛率 = None
+        self.作業他掛率 = None
+        self.再計算開始フラグ = 0
         self.作業複写元見積ＮＯ = ''
         self.作業製番ステータス = 0        # 製番あり=1／なし=0（411行）
         self.退避見積番号 = ''
@@ -200,9 +210,11 @@ class A10040PO:
             self.GRPA03_RTN()
         elif gun == 'GRPA04':
             self.GRPA04_RTN()
-        elif gun in ('GRPA05', 'GRPA06', 'GRPA07'):
+        elif gun == 'GRPA06':
+            self.GRPA06_RTN()
+        elif gun in ('GRPA05', 'GRPA07'):
             raise 未実装('%s-RTN' % gun,
-                         {'GRPA05': 900, 'GRPA06': 929, 'GRPA07': 972}[gun])
+                         {'GRPA05': 900, 'GRPA07': 972}[gun])
 
     # ================================================================
     #  第１項目群処理（657行）
@@ -742,6 +754,40 @@ class A10040PO:
             raise Abend('ACHKFL1', 'REWRITE', st)
         return st
 
+    # ── ワーク鑑（3935／3956行）──────────────
+    def AWKGFL1_READ_RTN(self, mituno):
+        """（3935行）ワーク鑑を読む。**無ければ（"23"）ＡＢＥＮＤ**。
+
+           鑑ファイル（AJBGFP）と違い、ワーク鑑は第２項目群で必ず作られて
+           いるはずの控え。無いのは筋が通らないので原文も落とす。
+        """
+        f = self.ファイル['AWKGFL1']
+        st = f.yomu(mituno)
+        if st != fairu.SEIJOU:
+            raise Abend('AWKGFL1', 'READ', st)
+        return st
+
+    def AWKGFL1_REWRITE_RTN(self):
+        """（3956行）書き直し。日付・時刻・端末ＩＤを入れてから。"""
+        f = self.ファイル['AWKGFL1']
+        f['UPDDAY'] = self.WK_YMD
+        f['UPDTIM'] = self.WK_TIME
+        f['WSID'] = self.端末ＩＤ
+        st = f.kakinaosu()
+        if st != fairu.SEIJOU:
+            raise Abend('AWKGFL1', 'REWRITE', st)
+        return st
+
+    def _小数(self, na, keta):
+        """画面の 9(n)V9(m) を、表の numeric(…,m) に入れる形（Decimal）にする。
+
+           画面は小数点を持たず **桁を上げた整数**（掛率 1.00 は '100'）。
+           表の列は numeric(3,2) なので 1.00 に戻してから入れる。
+        """
+        from decimal import Decimal
+        v = self.数(na)
+        return None if v is None else Decimal(v).scaleb(-keta)
+
     # ── 鑑ファイルの中身を画面へ（3572行）──────
     def 担当者処理Ｒ(self):
         """（3528行）
@@ -1121,12 +1167,143 @@ class A10040PO:
 
     # ── 富士通の実行時ルーチン ──────────────────
     def 再計算チェック(self):
-        """（2483行）まだ写していない。"""
-        raise 未実装('再計算チェック', 2483)
+        """（2483行）前回入力値と見比べて、再計算開始フラグを決める。
+
+           1＝価格区分だけ変わった（いまは使われない。93.05.07 に2へ変更）
+           2＝価格・掛率の再計算　3＝科目からの再計算
+
+           ■ 写し方の注意（原文どおりの順番で上書きする）
+             原文は `MOVE 3`／`MOVE 2` を**別々の IF で順に**書いている。
+             あとの MOVE が前の MOVE を**上書きする**ので、
+             「大きいほうを採る」ではない。たとえば仕様が変わって 3 が
+             入っていても、そのあと掛率も変わっていれば **2 になる**。
+             ですので原文と同じ順に、同じように上書きする。
+        """
+        f = 0
+        if self.作業仕様１ != self.g('仕様コード'):
+            f = 3
+        if self.作業仕様２ != self.g('仕様２コード'):
+            f = 3
+        if self.作業配掛率 != self.数('掛率配電盤'):
+            f = 2
+        if self.作業制掛率 != self.数('掛率制御盤'):
+            f = 2
+        if self.作業分掛率 != self.数('掛率分電盤'):
+            f = 2
+        if self.作業他掛率 != self.数('掛率その他'):
+            f = 2
+        kakaku = self.g('価格区分')
+        if self.作業価格区分 != kakaku:
+            # 93.05.07 に「価格区分だけ変わった＝1」をやめて 2 にした（原文の註）
+            f = 3 if kakaku.strip() == '6' else 2
+        else:
+            if kakaku.strip() == '6' and f in (1, 2):
+                f = 3
+        self.再計算開始フラグ = f
+
+    def 再計算(self):
+        """（2532行）ワーク項目を順に読み、再計算開始フラグに従って
+           価格区分再計算／価格掛率再計算／科目再計算 をかける。まだ写していない。"""
+        raise 未実装('再計算', 2532)
 
     def 見積総額計算(self):
         """（2867行）まだ写していない。"""
         raise 未実装('見積総額計算', 2867)
+
+    # ================================================================
+    #  ファイル更新第６項目群（2331行）＝ 画面の値をワーク鑑へ書き戻す
+    # ================================================================
+    def ファイル更新第６項目群(self):
+        """（2331行）画面に出ている値を、ワーク鑑（AWKGFP）へそのまま入れる。
+
+           ＊ AWKG-CRTTAN は表に無い（AJBG-CRTTAN と同じで、
+             CRTBSY（部所2桁）＋CRTKKR（担当者係2桁）をまとめた集団項目）。
+             画面の担当者ＣＤ4桁を2桁ずつに分けて入れる。
+           ＊ 最終納期は画面が6桁（YYMMDD）、表は8桁（西暦つき）なので
+             原文どおり **ＷＫ納期**（2114行で作る）を入れる。
+        """
+        mituno = self.g('見積なんば')
+        self.AWKGFL1_READ_RTN(mituno)
+        f = self.ファイル['AWKGFL1']
+        f['MITUNO'] = mituno
+        f['UPDCNT'] = self.数('変更回数')
+        f['BKENNO'] = self.g('物件ナンバー')
+        f['KNMEIK'] = self.g('件名カナ')
+        f['KENME1'] = self.g('件名１')
+        f['KENME2'] = self.g('件名２')
+        f['KENME3'] = self.g('件名３')
+        tan = self.g('担当者ＣＤ')
+        f['CRTBSY'] = tan[:2]
+        f['CRTKKR'] = tan[2:4]
+        f['SEDICD'] = self.g('施主大分類ＣＤ')
+        f['KAKKBN'] = self.g('価格区分')
+        f['SIYOU1'] = self.g('仕様コード')
+        f['SIYOU2'] = self.g('仕様２コード')
+        f['ATENA1'] = self.g('宛名１')
+        f['ATENA2'] = self.g('宛名２')
+        f['IRAICD'] = self.g('依頼先コード')
+        f['SESYCD'] = self.g('施主コード')
+        f['SEKECD'] = self.g('設計事務所コード')
+        f['KENGCD'] = self.g('建設業者')
+        f['KETDEN'] = self.g('電気工事業者ＣＤ')
+        f['LASTNK'] = self.WK_NOUKI
+        if self.数('処理区') in (self.複写１, self.複写２):   # 93.06.11 追加
+            f['FASTNK'] = self.WK_NOUKI
+        f['NONUHI'] = self.g('納入期日')
+        f['UKEWAB'] = self.g('受渡場所')
+        f['SIHARI'] = self.g('支払条件')
+        f['NIDUUN'] = self.g('荷造及び運賃')
+        f['MITKGN'] = self.g('見積有効期限')
+        f['SKAINO'] = self.g('御照会番号')
+        f['SKAIHI'] = self.数('御照会日付')
+        f['TOKKI1'] = self.g('特記事項１')
+        f['TOKKI2'] = self.g('特記事項２')
+        f['TOKKI3'] = self.g('特記事項３')
+        f['KAKRIT_1'] = self._小数('掛率配電盤', 2)
+        f['KAKRIT_2'] = self._小数('掛率制御盤', 2)
+        f['KAKRIT_3'] = self._小数('掛率分電盤', 2)
+        f['KAKRIT_4'] = self._小数('掛率その他', 2)
+        f['MITGAK_1'] = self.数('見積総額')
+        f['MITRIT'] = self.数('見積率')
+        f['SASKIN_1'] = self.数('差引合計金額')
+        f['GAIKBN'] = ' '                                  # 93.04.09 追加
+        self.AWKGFL1_REWRITE_RTN()
+
+    def 受渡第６項目(self):
+        """（1219行）第６項目群を終えて、項目画面（GRPB01）へ渡す。"""
+        self._受渡('GRPB01', 'E000')
+
+    # ================================================================
+    #  第６項目群処理（929行）
+    # ================================================================
+    def GRPA06_RTN(self):
+        """（929行）確認して、ワーク鑑へ書き戻し、必要なら再計算して項目画面へ。"""
+        self.画面入力Ｒ()                                  # （931行）
+        self.画面.seigyo_shokika()                         # （932行）
+        if self.DSP_FUNC == 'E000':
+            mituno = self.g('見積なんば')
+            self.ACHKFL1_READ_RTN(mituno)                  # （938行）
+            a = self.ファイル['ACHKFL1']
+            # バックグラウンドが終わっているか（940行）
+            if ((a['TENKFK'] or '').strip() == '1'
+                    and (a['TENKFM'] or '').strip() == '1'):
+                self.ファイル更新第６項目群()              # （941行）
+                self.退避見積番号 = mituno                 # （943行）93.03.29 追加
+                if self.再計算開始フラグ != 0:             # （944行）
+                    self.ERR_FLG = 12                      # 「計算中。」
+                    self.メッセージＲ()
+                    self.画面出力Ｒ()
+                    self.再計算()
+                self.受渡第６項目()                        # （951行）
+            else:
+                self.ERR_FLG = 11                          # （954行）「処理中です。」
+                self.XMROTEND()
+        elif self.DSP_FUNC == 'F005':
+            self.SAVE_GROUP = 'GRPA03'                     # （959行）
+            self.XMROTCNL()
+        else:
+            self.ERR_FLG = 1                               # （963行）
+            self.XMROTEND()
 
     def 受渡第４項目１(self):
         """（1073行）まだ写していない。"""
@@ -1138,6 +1315,16 @@ class A10040PO:
     def XMROTEND(self):
         """取引の終了（672行ほか）。試作では何もしない。"""
 
-    # ── まだ写していない段落 ────────────────────
     def 前回入力値Ｒ(self):
-        raise 未実装('前回入力値Ｒ', 5133)
+        """（5133行）いまの画面の値を「前回入力値」として控える。
+
+           `再計算チェック`（2483行）が、この控えといまの画面を見比べて
+           再計算の要否（再計算開始フラグ）を決める。
+        """
+        self.作業仕様１ = self.g('仕様コード')
+        self.作業仕様２ = self.g('仕様２コード')
+        self.作業配掛率 = self.数('掛率配電盤')
+        self.作業制掛率 = self.数('掛率制御盤')
+        self.作業分掛率 = self.数('掛率分電盤')
+        self.作業他掛率 = self.数('掛率その他')
+        self.作業価格区分 = self.g('価格区分')
