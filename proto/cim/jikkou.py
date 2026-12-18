@@ -204,7 +204,14 @@ def gamen_hyo(teigi, rec=None):
                     suitei = True
                 else:
                     ko = k['nm']
-            iri = str(k['nm'])[:1] in ('R', 'A', ']')
+            # ★人が打てる項目か（2026-12-18・茂泉様ご指摘から）
+            #   以前は**項目名の頭文字**（R/A/]）で当てていた。
+            #   それでは「依頼先コード R071（打つ）」と
+            #   「依頼先名 W002（出るだけ）」の別が付かず、
+            #   ほぼ全項目が打てるように見えていた。
+            #   定義体が持っている別（teigitai.json の iri。
+            #   「次の表」の先頭バイト 0x10＝入力／0x12＝出力）を使う。
+            iri = bool(k.get('iri'))
         else:
             moji = k.get('midashi') or ''
             ko, iri = None, False
@@ -212,9 +219,40 @@ def gamen_hyo(teigi, rec=None):
             continue
         gyo.setdefault(k['gyo'], []).append(
             {'gyo': k['gyo'], 'keta': k['keta'], 'naga': k.get('naga') or 0,
-             'moji': moji, 'ko': ko, 'iri': iri, 'suitei': suitei})
-    return [{'gyo': g, 'waku': sorted(gyo[g], key=lambda x: x['keta'])}
+             'moji': moji, 'ko': ko, 'iri': iri, 'suitei': suitei,
+             # 罫線 … 2＝枠で囲む／1＝下線／0＝線なし（定義体のとおり）
+             'keisen': k.get('keisen') or 0})
+    return [{'gyo': g, 'waku': _keisen_tsunagu(sorted(gyo[g],
+                                               key=lambda x: x['keta']))}
             for g in sorted(gyo)]
+
+
+def _keisen_tsunagu(waku):
+    """同じ行で**隣り合う下線項目**に、境目の縦線を立てる。
+
+    ■ なぜ（2026-12-18・茂泉様ご指摘から）
+      明細表（A10070D1）のマス目は、表の中の項目が一斉に「下線」を持ち、
+      **項目と項目の境目が縦線**になる作り。横線は各項目の下線、
+      表の一番上は S0005（6行7桁・長64）の下線。
+      一方、鑑の「見積総額」「見積率」は同じ下線でも**離れて置かれて
+      いる**ので縦線は立たない（ハードコピーでも下線だけ）。
+      ですので「**隙間が2桁以内で隣り合う下線項目**」だけをつなぐ。
+      間が空いていれば、ただの下線のまま（＝安全側）。
+    """
+    mae = None
+    for w in waku:
+        w['hidari'] = False          # 左に縦線を立てるか
+        w['migi'] = False            # 右に縦線を立てるか
+        if w['keisen'] != 1:
+            mae = None
+            continue
+        if mae is not None:
+            aida = w['keta'] - (mae['keta'] + (mae['naga'] or 0))
+            if 0 <= aida <= 2:
+                w['hidari'] = True
+                mae['migi'] = True
+        mae = w
+    return waku
 
 
 def ugokasu(na, ire=None, byou=20, kakikomu=False):

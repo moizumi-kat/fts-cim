@@ -1,0 +1,24 @@
+{# 画面を**定義体の行・桁のとおり**に置く（2026-12-18）。
+
+   以前は項目名（ＣＯＢＯＬ名）を字の前に挟んで流し込んでいたため、
+   桁がずれて**マス目（罫線）にならなかった**（茂泉様ご指摘）。
+   現行は80桁×24行の固定位置なので、同じように置く。
+   項目名は字では出さず、**マウスを当てると出る**（title）。
+
+   罫線は定義体のとおり … k2＝枠で囲む／k1＝下線／kl・kr＝隣との境目の縦線
+#}
+<p class="ghanrei">凡例　罫線（枠・下線）は<b>定義体のとおり</b>に引いています。
+  字が明るい欄＝<b class="i">人が打てる</b>／暗い欄＝<b class="d">出るだけ</b>。
+  項目名はマウスを当てると出ます。</p>
+<div class="gamen">
+  <div class="gpaper" style="height:{{ (gyo|map(attribute='gyo')|max + 1) * 1.65 }}em">
+  {% for ln in gyo %}
+    <span class="gno" style="top:{{ ln.gyo * 1.65 }}em">{{ '%02d'|format(ln.gyo) }}</span>
+    {% for w in ln.waku %}
+      <span class="gw{% if w.ko %} gko {{ 'iri' if w.iri else 'deru' }}{% else %} gmi{% endif %}{% if w.suitei %} sui{% endif %}{% if w.keisen==2 %} k2{% elif w.keisen==1 %} k1{% if w.hidari %} kl{% endif %}{% if w.migi %} kr{% endif %}{% endif %}"
+        style="top:{{ ln.gyo * 1.65 }}em;left:{{ w.keta + 3 }}ch;width:{{ w.naga }}ch"
+        title="{{ w.ko or '焼き付け' }}{% if w.naga %}（{{ w.naga }}桁）{% endif %}{% if w.suitei %}／名前は上の行からの推定です{% endif %}">{{ w.moji }}</span>
+    {% endfor %}
+  {% endfor %}
+  </div>
+</div>

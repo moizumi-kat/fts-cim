@@ -33,21 +33,7 @@
 {% if r.gyo %}
 <div class="card">
   <div class="sec">画面 {{ r.na }}（定義体どおりの位置・実データの値）</div>
-  <div class="gamen">
-  {% for ln in r.gyo %}
-    <div class="gline"><span class="gno">{{ '%02d'|format(ln.gyo) }}</span>
-    {% for w in ln.waku %}
-      {% if w.ko %}
-        <span class="gko{% if w.suitei %} sui{% endif %}"
-          title="{{ w.ko }}（{{ w.naga }}桁）{% if w.suitei %}／名前は上の行からの推定です{% endif %}"
-          >{{ w.ko }}{% if w.suitei %}<b>?</b>{% endif %}<i>{{ w.moji }}</i></span>
-      {% else %}
-        <span class="gmi">{{ w.moji }}</span>
-      {% endif %}
-    {% endfor %}
-    </div>
-  {% endfor %}
-  </div>
+  {% with gyo = r.gyo %}{% include '_gamen.html' %}{% endwith %}
 </div>
 {% endif %}
 
@@ -79,6 +65,25 @@
     <p class="path">打たなかった項目は、画面に出ている値がそのまま残ります（現行と同じ）。
       書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</p>
   </form>
+</div>
+{% endif %}
+
+{% if deru and not r.owatta %}
+<div class="card">
+  <div class="sec">出るだけ（{{ r.group }} の表示専用 {{ deru|length }}）</div>
+  <p class="path">現行の画面でも<b>人は打てない</b>欄です。コードを打つと名前が出る、
+    または計算して出る項目で、定義体が「出力」としています
+    （画面定義の「次の表」の先頭バイト 0x12）。</p>
+  <table>
+    <tr><th>項目</th><th>いまの値</th><th>行/桁</th></tr>
+    {% for k in deru %}
+    <tr>
+      <td>{{ k.na }}</td>
+      <td style="font-family:monospace;color:#468;background:#f3f4f6">{{ ima.get(k.na, '') }}</td>
+      <td class="path">{{ k.gyo }}行 {{ k.keta }}桁 {{ k.naga }}桁</td>
+    </tr>
+    {% endfor %}
+  </table>
 </div>
 {% endif %}
 {% endblock %}

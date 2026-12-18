@@ -96,12 +96,38 @@ textarea,select,input[type=text],input[type=date]{font:inherit;border:1px solid 
 
 /* 画面定義体どおりの表示（2026-11-24） */
 .gamen{background:#0b1a2b;color:#d8e6f2;padding:10px 12px;border-radius:6px;
-  font-family:"Courier New",monospace;font-size:12.5px;line-height:1.95;overflow-x:auto}
-.gline{white-space:nowrap}
-.gno{display:inline-block;width:2.2em;color:#5c7a99;text-align:right;margin-right:10px}
-.gmi{color:#9ec8e8;margin-right:12px}
-.gko{display:inline-block;margin-right:12px;color:#7fb2d6}
-.gko i{display:inline-block;background:#143553;color:#fff;font-style:normal;
-  padding:0 6px;margin-left:5px;border-radius:3px;min-width:2em}
-.gko.sui{color:#6b8aa3}
-.gko.sui b{color:#c8a24a;font-weight:700;margin-left:2px}
+  font-family:"MS Gothic","Osaka-Mono","Noto Sans Mono CJK JP","Courier New",monospace;
+  font-size:13px;overflow-x:auto}
+/* ■ 定義体の行・桁のとおりに置く（2026-12-18）
+   現行は80桁×24行の固定位置。以前は項目名を字の前に挟んで流し込んでいたため
+   桁がずれ、**マス目（罫線）にならなかった**（茂泉様ご指摘）。
+   1桁＝1ch（半角1文字）で絶対位置に置く。全角は2桁ぶんを占める。 */
+/* 絶対位置の子は**余白の内側ではなく余白の端**から数えるので、
+   桁の位置に 4ch（行番号の欄のぶん）を足している（_gamen.html）。 */
+.gpaper{position:relative;width:88ch}
+.gw{position:absolute;white-space:pre;overflow:hidden;box-sizing:border-box;
+  height:1.55em;line-height:1.5em}
+.gno{position:absolute;left:0;width:3ch;color:#5c7a99;text-align:right;
+  height:1.55em;line-height:1.5em}
+.gmi{color:#9ec8e8}
+.gko{color:#cfe3f5}
+.gko.sui{color:#9fb6c8}
+/* 入力できる欄と、出るだけの欄を見分けられるようにする（2026-12-18）
+   現行の端末では入力欄だけが下線・反転で分かる。画面定義体の
+   「次の表」の先頭バイト（0x10 入力／0x12 出力）で色を分ける。 */
+.gko.iri{color:#fff}
+.gko.deru{color:#9fc0da}
+.ghanrei{color:#456;font-size:12px;margin:4px 0 6px}
+.ghanrei b{display:inline-block;padding:0 6px;border-radius:3px;font-weight:400;
+  margin:0 4px}
+.ghanrei b{background:#0b1a2b}
+.ghanrei b.i{color:#fff;font-weight:600;border:1px solid #cfe3f5}
+.ghanrei b.d{color:#9fc0da;border:1px solid transparent}
+/* 罫線（2026-12-18）。定義体の「次の表」+4 のとおりに引く。
+   2＝枠で囲む／1＝下線／隣り合う下線項目の境目は縦線。
+   現行の端末では白い線なので、画面の箱の中では明るい色にする。 */
+.k1{border-bottom:1px solid #cfe3f5}
+.k2{border:1px solid #cfe3f5}
+.kl{border-left:1px solid #cfe3f5}
+.kr{border-right:1px solid #cfe3f5}
+.gamen .k1,.gamen .k2{box-sizing:border-box}

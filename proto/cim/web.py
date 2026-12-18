@@ -286,18 +286,23 @@ def mitsumori_kagami():
             te_ra = list(te_ra) + [{'atai': atai, 'func': func}]
     session['mitsumori_te'] = te_ra
     r = mitsumori.kagami(te_ra)
-    iri = mitsumori.iri_koumoku(r.get('group'))
+    # ★打てる項目と、出るだけの項目を分けて渡す（2026-12-18）
+    #   以前は分けておらず、表示専用の欄（依頼先名・施主名・見積総額など）
+    #   まで打てるように見えていた（茂泉様ご指摘）。
+    zen = mitsumori.iri_koumoku(r.get('group'), zenbu=True)
+    iri = [k for k in zen if k['iri']]
+    deru = [k for k in zen if not k['iri']]
     g = mitsumori.kara_gamen()
     if r.get('rec'):
         g.rec_ireru(r['rec'])
     ima = {}
-    for k in iri:
+    for k in zen:
         try:
             ima[k['na']] = g.hyouji(k['na']).rstrip()
         except Exception:
             ima[k['na']] = ''
-    return render_template('mitsumori_kagami.html', r=r, iri=iri, ima=ima,
-                           te=len(te_ra), **_nav(None))
+    return render_template('mitsumori_kagami.html', r=r, iri=iri, deru=deru,
+                           ima=ima, te=len(te_ra), **_nav(None))
 
 
 @app.route('/mitsumori/koumoku/<mituno>')

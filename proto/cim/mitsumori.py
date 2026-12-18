@@ -431,15 +431,40 @@ def kagami(te_ra=()):
 
 
 # ── 入力できる項目（画面定義から）──────────────────────
-def iri_koumoku(group=None):
-    """人が打てる項目の一覧。group を渡すとその群だけ。"""
+def _iri_hyo(gamen):
+    """定義体名 → {項目コード: 打てるか}（teigitai.json より）。
+
+    ■ なぜ定義体から採るか（2026-12-18・茂泉様ご指摘から）
+      以前は「ＣＯＢＯＬ の消去段落に出てくるか（kata）」で代用していた。
+      消去段落は**プログラムが消す項目**であって、**人が打てる項目**ではない。
+      そのため鑑 A10040D1 は55項目中51本が打てる扱いになり、
+      「依頼先名」「施主名」「担当者名」のような**コードを打つと出てくる
+      表示専用の欄**まで打てるように見えていた（正しくは入力37本）。
+      定義体が別を持っている（`iri`＝「次の表」の先頭 0x10 入力／0x12 出力。
+      `bin/smd_parse.hensyuu` 参照）ので、そちらを正とする。
+    """
+    from . import jikkou
+    t = (jikkou.teigitai() or {}).get(gamen) or {}
+    return {k['nm']: bool(k.get('iri')) for k in t.get('ko', [])}
+
+
+def iri_koumoku(group=None, zenbu=False):
+    """人が打てる項目の一覧。group を渡すとその群だけ。
+
+       zenbu=True なら**表示専用も含めて**返し、打てるかを `iri` で示す
+       （画面に「出るだけの欄」も並べて見せるため）。
+    """
     from .cobol import gamen_a10040d1 as teigi
+    hyo = _iri_hyo(getattr(teigi, 'GAMEN', 'A10040D1'))
     out = []
-    for na, ko, gyo, keta, hyo, nag, ichi, kata, gun in teigi.KOUMOKU:
-        if not kata:                 # 消去段落に出てこない＝表示専用
+    for na, ko, gyo, keta, hyo_, nag, ichi, kata, gun in teigi.KOUMOKU:
+        iri = hyo.get(na)
+        if iri is None:              # 定義体に無い＝分からないので安全側
+            iri = False
+        if not zenbu and not iri:
             continue
         if group and gun and ('GRPA%02d' % gun) != group:
             continue
-        out.append({'na': ko, 'gyo': gyo, 'keta': keta, 'naga': nag,
-                    'kata': kata, 'gun': gun})
+        out.append({'na': ko, 'nm': na, 'gyo': gyo, 'keta': keta, 'naga': nag,
+                    'kata': kata, 'gun': gun, 'iri': iri})
     return out

@@ -55,21 +55,7 @@
 {% for g in r.gamen %}
 <div class="card">
   <div class="sec">画面 {{ g.na }}（定義体どおりの位置）</div>
-  <div class="gamen">
-  {% for ln in g.gyo %}
-    <div class="gline"><span class="gno">{{ '%02d'|format(ln.gyo) }}</span>
-    {% for w in ln.waku %}
-      {% if w.ko %}
-        <span class="gko{% if w.suitei %} sui{% endif %}"
-          title="{{ w.ko }}（{{ w.naga }}桁）{% if w.suitei %}／名前は上の行からの推定です{% endif %}"
-          >{{ w.ko }}{% if w.suitei %}<b>?</b>{% endif %}<i>{{ w.moji }}</i></span>
-      {% else %}
-        <span class="gmi">{{ w.moji }}</span>
-      {% endif %}
-    {% endfor %}
-    </div>
-  {% endfor %}
-  </div>
+  {% with gyo = g.gyo %}{% include '_gamen.html' %}{% endwith %}
 </div>
 {% endfor %}
 {% endif %}

@@ -38,6 +38,13 @@ def hitotsu(path, kind):
         out.append({'nm': k['nm'], 'gyo': k['gyo'], 'keta': k['keta'],
                     'naga': k['naga'], 'naga2': k['naga2'], 'ichi': k['k6'],
                     'midashi': midashi, 'cob': k.get('cob'),
+                    # iri … **人が打てる項目か**（定義体の「次の表」の先頭
+                    #   バイト 0x10＝入力／0x12＝出力。smd_parse.hensyuu 参照）。
+                    #   これが無かったため、ほぼ全項目を打てる扱いにしていた。
+                    'iri': bool(k.get('iri')), 'shu': k.get('shu') or 0,
+                    # keisen … 2=枠で囲む／1=下線／0=線なし
+                    #   （定義体の「次の表」+4。smd_parse.hensyuu 参照）
+                    'keisen': k.get('keisen') or 0,
                     'hen': [k['hen'], k['hen2'], k['kugiri'], k['shousuu']]})
     _gun = smd_parse.gun_na(b)
     _kozo = smd_parse.kozo(b, set(_gun) | {k['nm'] for k in ko})
