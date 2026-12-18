@@ -131,3 +131,7 @@ textarea,select,input[type=text],input[type=date]{font:inherit;border:1px solid 
 .kl{border-left:1px solid #cfe3f5}
 .kr{border-right:1px solid #cfe3f5}
 .gamen .k1,.gamen .k2{box-sizing:border-box}
+/* 表（マス目）。現行CIMは項目ごとの下線ではなく**表**になっているので、
+   外枠と縦線を通しで引く（jikkou._hyo_sagasu が定義体から見つける）。 */
+.gyoko{position:absolute;border-top:1px solid #cfe3f5;height:0}
+.gtate{position:absolute;border-left:1px solid #cfe3f5;width:0}

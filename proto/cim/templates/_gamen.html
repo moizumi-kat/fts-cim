@@ -20,5 +20,16 @@
         title="{{ w.ko or '焼き付け' }}{% if w.naga %}（{{ w.naga }}桁）{% endif %}{% if w.suitei %}／名前は上の行からの推定です{% endif %}">{{ w.moji }}</span>
     {% endfor %}
   {% endfor %}
+  {# ■ 表（マス目）… 外枠と通しの縦線。現行CIMと同じ見え方にする（2026-12-18） #}
+  {% for h in (gyo[0].hyo if gyo else []) %}
+    {% for y in h.yoko %}
+      <span class="gyoko" style="top:{{ y * 1.65 }}em;left:{{ h.hidari + 4 }}ch;
+        width:{{ h.migi - h.hidari }}ch"></span>
+    {% endfor %}
+    {% for x in h.tate %}
+      <span class="gtate" style="top:{{ h.ue * 1.65 }}em;left:{{ x + 4 }}ch;
+        height:{{ (h.shita - h.ue + 1) * 1.65 }}em"></span>
+    {% endfor %}
+  {% endfor %}
   </div>
 </div>

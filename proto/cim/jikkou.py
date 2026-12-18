@@ -222,37 +222,122 @@ def gamen_hyo(teigi, rec=None):
              'moji': moji, 'ko': ko, 'iri': iri, 'suitei': suitei,
              # 罫線 … 2＝枠で囲む／1＝下線／0＝線なし（定義体のとおり）
              'keisen': k.get('keisen') or 0})
-    return [{'gyo': g, 'waku': _keisen_tsunagu(sorted(gyo[g],
-                                               key=lambda x: x['keta']))}
-            for g in sorted(gyo)]
+    gyo_ra = [{'gyo': g, 'waku': _keisen_tsunagu(sorted(gyo[g],
+                                                 key=lambda x: x['keta']))}
+              for g in sorted(gyo)]
+    # ★表（マス目）を見つけて、外枠と通しの縦線を引く（2026-12-18）
+    #   表になった中の項目は、項目ごとの下線・縦線を消す（二重に引かない）。
+    hyo = _hyo_sagasu(gyo_ra)
+    naka = set()
+    for h in hyo:
+        for g in range(h['ue'], h['shita'] + 1):
+            naka.add(g)
+    for ln in gyo_ra:
+        if ln['gyo'] in naka:
+            for w in ln['waku']:
+                if w['keisen'] == 1:
+                    w['keisen'] = 0
+                    w['hidari'] = w['migi'] = False
+        ln['hyo'] = hyo
+    return gyo_ra
 
 
 def _keisen_tsunagu(waku):
-    """同じ行で**隣り合う下線項目**に、境目の縦線を立てる。
+    """縦線は**表の中だけ**に立てる（ここでは立てない）。
 
-    ■ なぜ（2026-12-18・茂泉様ご指摘から）
-      明細表（A10070D1）のマス目は、表の中の項目が一斉に「下線」を持ち、
-      **項目と項目の境目が縦線**になる作り。横線は各項目の下線、
-      表の一番上は S0005（6行7桁・長64）の下線。
-      一方、鑑の「見積総額」「見積率」は同じ下線でも**離れて置かれて
-      いる**ので縦線は立たない（ハードコピーでも下線だけ）。
-      ですので「**隙間が2桁以内で隣り合う下線項目**」だけをつなぐ。
-      間が空いていれば、ただの下線のまま（＝安全側）。
+    ■ なぜ（2026-12-18・茂泉様ご指摘「罫線というよりは表ですよね」）
+      はじめ「隣り合う下線項目の境目に縦線」としたが、表でない所
+      （鑑の見積総額・見積率、項目画面の掛率の行）にまで縦線が立ち、
+      枠のように見えてしまった。ハードコピーではどれも**下線だけ**。
+      縦線は `_hyo_sagasu` が見つけた**表の中だけ**に引く（安全側）。
     """
-    mae = None
     for w in waku:
-        w['hidari'] = False          # 左に縦線を立てるか
-        w['migi'] = False            # 右に縦線を立てるか
-        if w['keisen'] != 1:
-            mae = None
-            continue
-        if mae is not None:
-            aida = w['keta'] - (mae['keta'] + (mae['naga'] or 0))
-            if 0 <= aida <= 2:
-                w['hidari'] = True
-                mae['migi'] = True
-        mae = w
+        w['hidari'] = False
+        w['migi'] = False
     return waku
+
+
+def _hyo_sagasu(gyo_ra):
+    """**表**（マス目）を見つけて、引く線を返す。
+
+    ■ なぜ（2026-12-18・茂泉様ご指摘「罫線というよりは表ですよね」）
+      現行の明細画面は、項目ごとの下線ではなく**表**になっている。
+      外枠が通しで、縦線も上から下まで通る。
+
+    ■ 見つけ方（定義体から。推測なし）
+      1. 下線（keisen==1）の項目の**並び（桁と長さ）が同じ行**が
+         **2行以上続いた**ところを、表の中身とする。
+         繰返し行（一覧の明細）は定義体でも同じ並びになるので、
+         これで取り違えようがない。
+         ＊はじめ「下線が3本以上ある行」で探したところ、項目画面
+           A10060D1 の**掛率の行まで表に入れてしまった**（並びが違うのに
+           本数だけ合っていた）。並びで見るのが正しい。
+      2. そのすぐ上の行が、**同じ左端・同じ右端**で下線を2本以上
+         持っていれば、**見出しの行**として表に含める。
+      3. 列の境目は**中身の行の並び**で決める。長さ0の項目は落とし、
+         **中身が空白の項目は左どなりの列に足す**（詰め物なので）。
+
+      実測（A10070D1）：中身の行の並びから
+          行番[7-11] 明区[13-16] ｾｯﾄｺｰﾄﾞ[18-24] 部品コード[26-33]
+          部品名[35-64] 数量[66-69]
+      → 縦線は 6・12・17・25・34・65・69桁。**実機の写真と同じ位置**。
+
+    戻り値 … [{'ue','shita','hidari','migi','tate':[桁…],'yoko':[行…]}]
+    """
+    shita = {}
+    for ln in gyo_ra:
+        k = [w for w in ln['waku'] if w['keisen'] == 1]
+        if k:
+            shita[ln['gyo']] = sorted(k, key=lambda x: x['keta'])
+
+    def narabi(g):
+        return tuple((w['keta'], w.get('naga') or 0) for w in shita.get(g, ()))
+
+    out = []
+    gyo_zen = sorted(shita)
+    i = 0
+    while i < len(gyo_zen):
+        g = gyo_zen[i]
+        if len(shita[g]) < 2:
+            i += 1
+            continue
+        j = i
+        while (j + 1 < len(gyo_zen) and gyo_zen[j + 1] == gyo_zen[j] + 1
+               and narabi(gyo_zen[j + 1]) == narabi(g)):
+            j += 1
+        if j > i:                                  # 同じ並びが2行以上
+            h = _hyo_hitotsu(gyo_zen[i:j + 1], shita)
+            if h:
+                out.append(h)
+        i = j + 1
+    return out
+
+
+def _hyo_hitotsu(gyo_ra, shita):
+    naka = shita[gyo_ra[0]]
+    # 1項目＝1列。詰め物（名前も中身も無い空白の欄）は、そもそもこの
+    # 並びに入っていない（`gamen_hyo` が落としている）ので、まとめる必要は無い。
+    #   ＊はじめ「中身が空白なら左どなりへ足す」としたところ、**値が空の
+    #     ときに全部が1列にまとまって表が消えた**。中身で決めてはいけない。
+    hashira = [[w['keta'], w['keta'] + (w.get('naga') or 0) - 1]
+               for w in naka if (w.get('naga') or 0) > 0]
+    if len(hashira) < 2:
+        return None
+    hidari = hashira[0][0] - 1
+    migi = hashira[-1][1]
+    ue = gyo_ra[0]
+    # すぐ上の行が**同じ左端・同じ右端**なら、見出しの行として取り込む
+    atama = shita.get(ue - 1)
+    if atama and len(atama) >= 2:
+        a_hidari = atama[0]['keta'] - 1
+        a_migi = max(w['keta'] + (w.get('naga') or 0) - 1 for w in atama)
+        if abs(a_hidari - hidari) <= 1 and abs(a_migi - migi) <= 1:
+            ue = ue - 1
+    return {'ue': ue, 'shita': gyo_ra[-1],
+            'hidari': hidari, 'migi': migi,
+            'tate': sorted(set([hidari] + [a - 1 for a, _b in hashira[1:]]
+                               + [migi])),
+            'yoko': list(range(ue, gyo_ra[-1] + 2))}
 
 
 def ugokasu(na, ire=None, byou=20, kakikomu=False):
