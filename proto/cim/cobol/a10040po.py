@@ -21,7 +21,9 @@
 """
 import datetime
 
-from . import vld, fairu, vld_msg
+from decimal import Decimal
+
+from . import vld, fairu, vld_msg, arith
 from . import gamen_a10040d1 as 画面定義
 from .fairu_a10040po import FAIRU
 from .a10010po import Linkage, Abend
@@ -44,6 +46,21 @@ class StopRun(Exception):
     def __init__(self, hyoji):
         super().__init__(hyoji)
         self.hyoji = hyoji
+
+
+def _su(v):
+    """数として読む（空白・None は 0）。a10070po と同じ。"""
+    if v is None:
+        return Decimal(0)
+    if isinstance(v, Decimal):
+        return v
+    s = str(v).strip()
+    if not s:
+        return Decimal(0)
+    try:
+        return Decimal(s)
+    except Exception:                                  # noqa: BLE001
+        return Decimal(0)
 
 
 class 未実装(Exception):
@@ -110,6 +127,15 @@ class A10040PO:
         self.作業分掛率 = None
         self.作業他掛率 = None
         self.再計算開始フラグ = 0
+        # 再計算で使う作業（443-486行のＷＫ計算エリア・再計算作業エリア）
+        self.作業見積総額 = 0
+        self.作業項目見積金額 = 0
+        self.作業項目見積単価 = 0
+        self.作業積算単価 = 0
+        self.WK_SURYO = 0                  # ＷＫ数量
+        self.WK_KAMOKU = [0] * 5           # ＷＫ科目合計（検査・設計・工場・運賃・販管）
+        self.項目フラグ = 0
+        self.退避見積項番 = 0
         self.作業複写元見積ＮＯ = ''
         self.作業製番ステータス = 0        # 製番あり=1／なし=0（411行）
         self.退避見積番号 = ''
@@ -1201,10 +1227,193 @@ class A10040PO:
                 f = 3
         self.再計算開始フラグ = f
 
+    # ================================================================
+    #  再計算（2533行）
+    # ================================================================
     def 再計算(self):
-        """（2532行）ワーク項目を順に読み、再計算開始フラグに従って
-           価格区分再計算／価格掛率再計算／科目再計算 をかける。まだ写していない。"""
-        raise 未実装('再計算', 2532)
+        """（2533行）ワーク項目を頭から読み、フラグに従って計算し直す。
+
+           1＝価格区分だけ／2＝価格・掛率／3＝科目
+        """
+        self.掛率マスタ乱読み()                            # 93.05.07 追加
+        self.作業見積総額 = 0
+        self.作業項目見積金額 = 0
+        self.WK_KAMOKU = [0] * 5
+        w = self.ファイル['AWKKFL1']
+        if w.hajime(self.退避見積番号, 0) != fairu.SEIJOU:
+            self.項目フラグ = 1
+        else:
+            self.項目フラグ = 0
+            self.AWKKFL1_NEXT_READ_RTN()
+        while self.項目フラグ != 1:
+            if ((w['DELFLG'] or ' ').strip() == ''
+                    and (w['KOMKBN_1'] or '').strip() in ('1', '2', '3')):
+                if self.再計算開始フラグ == 1:
+                    self.価格区分再計算()
+                elif self.再計算開始フラグ == 2:
+                    self.価格掛率再計算()
+                elif self.再計算開始フラグ == 3:
+                    self.科目再計算()
+            self.AWKKFL1_NEXT_READ_RTN()
+        self.FILE_UPDATE_RTN_2()                           # 科目合計ファイル更新
+        self.再計算項目画面出力()
+        self.再計算ファイル更新()
+
+    def 再計算項目画面出力(self):
+        """（2575行）"""
+        self.gs('見積総額', self.作業見積総額)
+        self.gs('差引合計金額', self.作業見積総額)
+
+    def 再計算ファイル更新(self):
+        """（2584行）"""
+        self.ファイル['AWKGFL1']['MITGAK_1'] = self.作業見積総額
+
+    # ── 価格区分だけ変わったとき（2592行）────────
+    def 価格区分再計算(self):
+        w = self.ファイル['AWKKFL1']
+        ku = self.g('価格区分').strip()
+        if ku in '123456' and ku:
+            self.作業項目見積金額 = _su(w['KMKIN%s_1' % ku])
+        self.作業見積総額 += self.作業項目見積金額
+
+    # ── 価格区分＆配制分他掛率が変わったとき（2616行）──
+    def 価格掛率再計算(self):
+        w = self.ファイル['AWKKFL1']
+        ku = self.g('価格区分').strip()
+        if ku == '4':
+            self.営団計算()
+        else:
+            seikbn = (w['SEIKBN_1'] or '').strip()
+            self.作業積算単価 = _su(w['SETAN%s_1' % ku]) if ku in '123456' else 0
+            if ku in ('1', '3', '4', '5') and seikbn in ('01', '02', '03'):
+                self.作業積算単価 = (_su(w['SETAN%s_1' % ku])
+                                     + _su(w['HAKIN%s_1' % ku])
+                                     + _su(w['DCTKI%s_1' % ku]))
+            elif ku == '2':
+                # 94.02.15 の直し。製品区分で分かれる（01 はそのまま足し、
+                # 02・03 は中分類マスタの歩掛率を掛けてから足す）
+                if seikbn == '01':
+                    self.作業積算単価 = (_su(w['SETAN2_1']) + _su(w['HAKIN2_1'])
+                                         + _su(w['DCTKI2_1']))
+                elif seikbn in ('02', '03'):
+                    cd = (w['TYUBCD_1'] or '')
+                    cd = ('4' if seikbn == '02' else '5') + cd[1:]
+                    hgo = self.ATYUML1_READ_RTN2(cd)
+                    self.作業積算単価 = arith.rounded(
+                        _su(w['SETAN2_1']) * hgo + _su(w['HAKIN2_1'])
+                        + _su(w['DCTKI2_1']), 0)
+            # 単位が「面一式」「基一式」なら数量は1（2691行）
+            self.WK_SURYO = (1 if (w['TANICD_1'] or '') in ('2 ', '4 ')
+                             else _su(w['SURYO__1']))
+            if self.作業積算単価 == 0:                     # 93.05.17 追加
+                if ku in '123456' and ku:
+                    self.作業積算単価 = (_su(w['HAKIN%s_1' % ku])
+                                         + _su(w['DCTKI%s_1' % ku]))
+            kake = {'01': '掛率配電盤', '02': '掛率制御盤',
+                    '03': '掛率分電盤'}.get(seikbn, '掛率その他')
+            self.作業項目見積単価 = (self._kakeritsu(kake) * self.作業積算単価
+                                     * _su(w['KOMRIT_1']))
+            self.作業項目見積金額 = self.作業項目見積単価 * self.WK_SURYO
+            # 千円単位にまるめる（2744行・93.05.07 で単価もまるめる）
+            self.作業項目見積金額 = arith.rounded(
+                self.作業項目見積金額 / 1000, 0) * 1000
+            self.作業項目見積単価 = arith.rounded(
+                self.作業項目見積単価 / 1000, 0) * 1000
+            if ku in '123456' and ku:
+                w['KMKIN%s_1' % ku] = self.作業項目見積金額
+                w['MITAN%s_1' % ku] = self.作業項目見積単価
+        self.AWKKFL1_REWRITE_RTN()
+        self.作業見積総額 += self.作業項目見積金額
+
+    def _kakeritsu(self, na):
+        """画面の掛率（9(1)V9(2)）を計算に使う形で返す。1.00 なら 1。"""
+        from decimal import Decimal
+        v = self.数(na)
+        return Decimal(v).scaleb(-2) if v is not None else Decimal(0)
+
+    # ── 営団計算（2786行）────────────────────
+    def 営団計算(self):
+        w = self.ファイル['AWKKFL1']
+        a = self.ファイル['AKAKML1']
+        seikbn = (w['SEIKBN_1'] or '').strip()
+        self.作業積算単価 = _su(w['SETAN4_1'])
+        if seikbn in ('01', '02', '03'):
+            self.作業積算単価 = (_su(w['SETAN4_1']) + _su(w['HAKIN4_1'])
+                                 + _su(w['DCTKI4_1']))
+        kake = {'01': '掛率配電盤', '02': '掛率制御盤',
+                '03': '掛率分電盤'}.get(seikbn, '掛率その他')
+        zairyo = self.作業積算単価 * _su(w['KOMRIT_1']) * self._kakeritsu(kake)
+        roumu = _su(w['ESOKKO_1']) * _su(a['ROUMU'])
+        seizou = zairyo + roumu
+        kanri = arith.rounded(seizou * _su(a['IKANHR']) / 100, 0)
+        genka = seizou + kanri
+        rieki = arith.rounded(genka * _su(a['RIEKIR']) / 100, 0)
+        self.作業積算単価 = (genka + rieki) / 1000
+        self.作業積算単価 = int(self.作業積算単価) * 1000   # COMPUTE（まるめ無し＝切捨て）
+        w['MITAN4_1'] = self.作業積算単価
+        w['KMKIN4_1'] = self.作業積算単価
+        self.WK_SURYO = (1 if (w['TANICD_1'] or '') in ('2 ', '4 ')
+                         else _su(w['SURYO__1']))
+
+    # ── 科目見積価格再計算（2847行）───────────
+    def 科目再計算(self):
+        raise 未実装('科目再計算', 2847)
+
+    # ── 科目合計ファイル更新（4721行）───────────
+    def FILE_UPDATE_RTN_2(self):
+        """（4721行）ワーク鑑の科目金額(1)〜(5)に、科目合計を入れる。
+
+           ＊`再計算` の頭で科目合計をゼロに戻し、合計を積むのは
+             `科目再計算`（フラグ3）の中だけ。ですので**フラグが 1・2 の
+             ときは、ここでゼロが入る**。原文のとおりで、直していない。
+             気になる動きなので控えておく。
+        """
+        g = self.ファイル['AWKGFL1']
+        self.AWKGFL1_READ_RTN(self.g('見積なんば'))
+        for i in range(5):
+            g['KAMKIN_%d' % (i + 1)] = self.WK_KAMOKU[i]
+        self.AWKGFL1_REWRITE_RTN()
+
+    # ── 掛率マスタ乱読み（3918行）──────────────
+    def 掛率マスタ乱読み(self):
+        f = self.ファイル['AKAKML1']
+        if f.yomu('1') != fairu.SEIJOU:
+            raise Abend('AKAKML1', 'READ', f.status)
+
+    # ── 中分類マスタ（4237行）────────────────
+    def ATYUML1_READ_RTN2(self, cd):
+        """（4237行）無ければ（"23"）ゼロ扱い（INITIALIZE）。"""
+        f = self.ファイル['ATYUML1']
+        if f.yomu(cd) != fairu.SEIJOU:
+            return 0
+        return _su(f['HGORIT_1'])
+
+    # ── ワーク項目の読み書き（3103／3065行）────────
+    def AWKKFL1_NEXT_READ_RTN(self):
+        """（3103行）次のワーク項目へ。見積が変わるか、項番999999で終わり。"""
+        f = self.ファイル['AWKKFL1']
+        if f.tsugi() != fairu.SEIJOU:
+            self.項目フラグ = 1
+            return
+        self.作業製番ステータス = (self.製番あり
+                                   if (f['SEIBAN'] or '').strip() != ''
+                                   else self.製番なし)
+        if self.退避見積番号 == (f['MITUNO'] or '').strip():
+            if int(f['MITKOB'] or 0) == 999999:            # 93.6.3 排他のため
+                self.項目フラグ = 1
+            else:
+                self.退避見積項番 = int(f['MITKOB'] or 0)
+        else:
+            self.項目フラグ = 1
+
+    def AWKKFL1_REWRITE_RTN(self):
+        """（3065行）"""
+        f = self.ファイル['AWKKFL1']
+        f['UPDDAY'] = self.WK_YMD
+        f['UPDTIM'] = self.WK_TIME
+        f['WSID'] = self.端末ＩＤ
+        if f.kakinaosu() != fairu.SEIJOU:
+            raise Abend('AWKKFL1', 'REWRITE', f.status)
 
     def 見積総額計算(self):
         """（2867行）まだ写していない。"""
