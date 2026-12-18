@@ -326,8 +326,12 @@ class _Sousa:
          現行と同じで、打っていない項目は画面に出ている値がそのまま残る。
     """
 
-    def __init__(self, te_ra=()):
+    def __init__(self, te_ra=(), ushiro=None):
         self.te_ra = list(te_ra or ())
+        # ★うしろで動く処理（A10030PB）を回す合図（2026-12-18）
+        #   現行は、人が画面を見ているあいだにバックグラウンドが動く。
+        #   ここ（画面の読み＝人の番）で1回まわすのが、いちばん近い。
+        self.ushiro = ushiro
         self.kaita = []            # [(群, レコード)]
         self.func = ''
         self.matsu_group = None    # 入力待ちになった群
@@ -338,6 +342,8 @@ class _Sousa:
         return vld.SEIJOU
 
     def yomu(self, group, mode):
+        if self.ushiro:
+            self.ushiro()                 # 人が画面を見ているあいだに、うしろが動く
         if self.te_ra:
             te = self.te_ra.pop(0)
             ima = self.kaita[-1][1] if self.kaita else None
@@ -390,8 +396,25 @@ def kagami(te_ra=()):
             cimdb.tr_hajime(con)
         except Exception:
             pass
-        so = _Sousa(te_ra)
+        hako = {}
+
+        def ushiro():
+            """ＶＬＤ２に積まれたぶんを、うしろの処理（A10030PB）で片づける。
+
+               現行は別のジョブが動いているが、試作では**人が画面を見ている
+               あいだに1回まわす**ことで同じ順序にしている。
+               （鑑は「積む → 画面 → 旗を見る」の順なので、ここで回れば間に合う）
+            """
+            pg = hako.get('p')
+            if pg is None or not pg.VLD2.tamatta:
+                return
+            from .cobol.a10030pb import A10030PB
+            hako['ushiro_n'] = (hako.get('ushiro_n') or 0) + \
+                A10030PB(con=con, db=cimdb).nagasu(pg.VLD2)
+
+        so = _Sousa(te_ra, ushiro=ushiro)
         p = A10040PO(con=con, sousa=so, db=cimdb, kyou=None)
+        hako['p'] = p
         link = Linkage()
         try:
             p.実行(link)
@@ -408,6 +431,7 @@ def kagami(te_ra=()):
             kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
             kekka['ato'] = traceback.format_exc()[-1500:]
         kekka['kaita'] = len(so.kaita)
+        kekka['ushiro'] = hako.get('ushiro_n') or 0      # うしろが片づけた件数
         if so.kaita:
             kekka['rec'] = so.kaita[-1][1]
             if kekka['group'] is None:
