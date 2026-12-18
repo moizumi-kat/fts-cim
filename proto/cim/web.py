@@ -277,8 +277,15 @@ def mitsumori_kagami():
     else:
         atai = {}
         for na, v in request.form.items():
-            if na.startswith('k_') and v != '':
-                atai[na[2:]] = v
+            if not na.startswith('k_') or v == '':
+                continue
+            # ★画面の枠へ直接打てるようにした（2026-12-18）。枠には**いまの値**が
+            #   入っているので、**変えたものだけ**を「打った」ことにする。
+            #   `o_…` は、その枠に出していた値（隠しで一緒に送る）。
+            #   打たなかった項目は画面の値がそのまま残る＝これまでと同じ決まり。
+            if v == (request.form.get('o_' + na[2:]) or ''):
+                continue
+            atai[na[2:]] = v
         func = request.form.get('func') or 'E000'
         if request.form.get('modoru') == '1':
             te_ra = te_ra[:-1]      # 1手戻す
@@ -301,8 +308,9 @@ def mitsumori_kagami():
             ima[k['na']] = g.hyouji(k['na']).rstrip()
         except Exception:
             ima[k['na']] = ''
+    uteru = {k['na'] for k in iri}        # 画面の枠を入力欄にする項目
     return render_template('mitsumori_kagami.html', r=r, iri=iri, deru=deru,
-                           ima=ima, te=len(te_ra), **_nav(None))
+                           ima=ima, uteru=uteru, te=len(te_ra), **_nav(None))
 
 
 @app.route('/mitsumori/koumoku/<mituno>')

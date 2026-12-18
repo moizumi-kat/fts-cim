@@ -9,15 +9,27 @@
 #}
 <p class="ghanrei">凡例　罫線（枠・下線）は<b>定義体のとおり</b>に引いています。
   字が明るい欄＝<b class="i">人が打てる</b>／暗い欄＝<b class="d">出るだけ</b>。
-  項目名はマウスを当てると出ます。</p>
+  項目名はマウスを当てると出ます。{% if uteru is defined and uteru %}
+  <b>枠の中はそのまま打てます</b>（変えた欄だけが送られます）。{% endif %}</p>
 <div class="gamen">
   <div class="gpaper" style="height:{{ (gyo|map(attribute='gyo')|max + 1) * 1.65 }}em">
   {% for ln in gyo %}
     <span class="gno" style="top:{{ ln.gyo * 1.65 }}em">{{ '%02d'|format(ln.gyo) }}</span>
     {% for w in ln.waku %}
+      {% if uteru is defined and w.ko and w.ko in uteru %}
+      {# 打てる項目は、画面の枠のところで直接打てるようにする（2026-12-18） #}
+      <input class="gw gin{% if w.keisen==2 %} k2{% elif w.keisen==1 %} k1{% endif %}"
+        style="top:{{ ln.gyo * 1.65 }}em;left:{{ w.keta + 3 }}ch;width:{{ w.naga }}ch"
+        name="k_{{ w.ko }}" value="{{ (ima.get(w.ko, '') if ima is defined else '')|trim }}"
+        maxlength="{{ w.naga }}" autocomplete="off"
+        title="{{ w.ko }}（{{ w.naga }}桁）／打てます">
+      <input type="hidden" name="o_{{ w.ko }}"
+        value="{{ (ima.get(w.ko, '') if ima is defined else '')|trim }}">
+      {% else %}
       <span class="gw{% if w.ko %} gko {{ 'iri' if w.iri else 'deru' }}{% else %} gmi{% endif %}{% if w.suitei %} sui{% endif %}{% if w.keisen==2 %} k2{% elif w.keisen==1 %} k1{% if w.hidari %} kl{% endif %}{% if w.migi %} kr{% endif %}{% endif %}"
         style="top:{{ ln.gyo * 1.65 }}em;left:{{ w.keta + 3 }}ch;width:{{ w.naga }}ch"
         title="{{ w.ko or '焼き付け' }}{% if w.naga %}（{{ w.naga }}桁）{% endif %}{% if w.suitei %}／名前は上の行からの推定です{% endif %}">{{ w.moji }}</span>
+      {% endif %}
     {% endfor %}
   {% endfor %}
   {# ■ 表（マス目）… 外枠と通しの縦線。現行CIMと同じ見え方にする（2026-12-18） #}

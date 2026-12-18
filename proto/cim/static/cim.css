@@ -133,5 +133,11 @@ textarea,select,input[type=text],input[type=date]{font:inherit;border:1px solid 
 .gamen .k1,.gamen .k2{box-sizing:border-box}
 /* 表（マス目）。現行CIMは項目ごとの下線ではなく**表**になっているので、
    外枠と縦線を通しで引く（jikkou._hyo_sagasu が定義体から見つける）。 */
+/* 画面の枠へ直接打つ入力欄（2026-12-18）。枠の中にぴったり収める。 */
+.gin{background:transparent;color:#fff;border:0;padding:0;outline:0;
+  font:inherit;letter-spacing:inherit;caret-color:#7fc4ff}
+.gin:focus{background:#1d4d78}
+.gin.k2{border:1px solid #cfe3f5}
+.gin.k1{border-bottom:1px solid #cfe3f5}
 .gyoko{position:absolute;border-top:1px solid #cfe3f5;height:0}
 .gtate{position:absolute;border-left:1px solid #cfe3f5;width:0}
