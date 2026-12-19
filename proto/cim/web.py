@@ -14,6 +14,7 @@ import csv, io, datetime, hmac, secrets
 from flask import (Flask, render_template, request, redirect, url_for, abort,
                    Response, make_response, session)
 from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
+from . import chouhyou
 from .db import connect
 
 app = Flask(__name__)
@@ -248,7 +249,37 @@ def ugokasu_page(no, pgm=None):
         r = jikkou.ugokasu(pgm)
     aru = {c: jikkou.genbun_aru(c) for c in (p.get('calls') or [])}
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
+                           cl_aru=chouhyou.cl_michi(p.get('cl')) is not None,
                            senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
+                           **_nav(no))
+
+
+# ------------------------------------------------------------------ 帳票を出す
+#   405工程のうち173が帳票で、工程を開いても「最後まで動きました」としか
+#   出なかった（紙へ出す処理なので画面が無い）。帳票の中身は ＣＯＢＯＬ の
+#   中に書かれているので、印刷ファイルへ書いた中身をそのまま見せる。
+#   条件（日付・コードの範囲）は ＣＬ の `PARA` から拾って**人に入れてもらう**。
+@app.route('/chouhyou/<int:no>', methods=['GET', 'POST'])
+def chouhyou_page(no):
+    p = koutei.get(no)
+    if not p:
+        abort(404)
+    cl = p.get('cl') or ''
+    hiki = chouhyou.hikisu(cl)
+    ireta, r, byou = {}, None, 60
+    if request.method == 'POST':
+        for h in hiki:
+            v = (request.form.get('h_' + h['na']) or '').strip()
+            if v:
+                ireta[h['na']] = v
+        try:
+            byou = max(10, min(240, int(request.form.get('byou') or 60)))
+        except ValueError:
+            byou = 60
+        r = chouhyou.dasu(cl, ireta, byou=byou)
+    return render_template('chouhyou.html', p=p, hiki=hiki, ireta=ireta,
+                           r=r, byou=byou,
+                           cl_aru=chouhyou.cl_michi(cl) is not None,
                            **_nav(no))
 
 

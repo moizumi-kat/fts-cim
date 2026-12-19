@@ -135,6 +135,16 @@ class Jikkou:
         # yobanai … ＣＯＢＯＬ を実際には動かさない（ＣＬの網羅度を測る用）
         self.yobanai = yobanai
         self.log = []                  # [(ＣＬ名, 行, 何をしたか)]
+        # ■ 帳票を見せるために足したもの（2026-12-19）
+        #   kaita … ＣＬ が呼んだプログラムが**印刷ファイルへ書いた中身**を
+        #           ぜんぶ集める（{ファイル名: [bytes, …]}）。
+        #           帳票の中身は ＣＯＢＯＬ の中に書かれているので、
+        #           ここを取り出せば紙と同じものが見られる。
+        #   ima   … いま動かしているプログラム。外から止めるのに使う。
+        #   tomeru… 立てると、これ以上プログラムを呼ばない。
+        self.kaita = {}
+        self.ima = None
+        self.tomeru = False
         self.ovrf = {}                 # 差し替え {論理名: 実際の名}
         self.pgmec = 0                 # @PGMEC（直前のＣＡＬＬの戻り）
         self.fukasa = 0
@@ -836,8 +846,13 @@ class Jikkou:
             self._kaku(cl, gyo, 'ＣＡＬＬ %s（原文が無い）' % na)
             self.pgmec = 0
             return
+        if self.tomeru:
+            self._kaku(cl, gyo, 'ＣＡＬＬ %s（やめました）' % na)
+            self.pgmec = 1
+            return
         ko = cls(con=self.con, db=self.db, sousa=self.sousa, kyou=self.kyou)
         ko.gamen_tome = self.gamen_tome
+        self.ima = ko
         uke = list(getattr(ko, 'UKETORI', []) or [])
         for k, v in zip(uke, atai):
             try:
@@ -858,6 +873,10 @@ class Jikkou:
         except Exception as e:
             kekka = '%s: %s' % (type(e).__name__, str(e)[:50])
             self.pgmec = 1
+        # 印刷ファイルへ書いた中身を集める（帳票を見せるため）
+        for f, nami in (getattr(ko, 'kaita', {}) or {}).items():
+            self.kaita.setdefault(f, []).extend(nami)
+        self.ima = None
         # 参照渡しなので書き戻す
         for k, x in zip(uke, namae):
             if x.startswith('?'):

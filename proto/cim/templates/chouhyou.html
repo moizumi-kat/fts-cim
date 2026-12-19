@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ p.nm }}の帳票{% endblock %}
+{% block main %}
+<div class="card">
+  <div class="crumb"><a href="/ugokasu/{{ p.no }}">{{ p.no }} {{ p.nm }}</a> ＞ 帳票を出す</div>
+  <h2>{{ p.nm }}</h2>
+  <div class="path">{{ p.dai }} ＞ {{ p.chu }}　／　起動CL {{ p.cl or '―' }}　／　{{ p.kind }}</div>
+  <p class="note">帳票の<b>見出し・桁・中身はＣＯＢＯＬ の中に書かれています</b>。
+    写したプログラムが印刷ファイルへ書いた中身を、そのまま出しています。
+    書き込みは取り消し（ＲＯＬＬＢＡＣＫ）ですので現データは変わりません。</p>
+
+  {% if not cl_aru %}
+    <div class="empty">起動ＣＬ の原文（{{ p.cl }}）がありません。<br>
+      <span class="path">村上様へお願いしている足りない原文のうちの1本です。</span></div>
+  {% else %}
+  <form method="post" style="margin-top:12px">
+    {% if hiki %}
+    <div class="sec2">出力の条件（ＣＬ が受け取る引数）</div>
+    <p class="note">空のまま出すと<b>全件を読もうとして終わらない</b>ことがあります。
+      見たい範囲を入れてください（例：日付 260908、取引先コード 00001〜99999）。</p>
+    <div class="kvg" style="max-width:720px">
+      {% for h in hiki %}
+      <div class="kvr"><div class="kvl">{{ h.na }}</div>
+        <div class="kvv"><input name="h_{{ h.na }}" value="{{ ireta.get(h.na,'') }}"
+             placeholder="{{ h.kata }}" autocomplete="off"
+             style="width:12em;padding:3px 6px;font:inherit;border:1px solid #9fb0c0;border-radius:3px">
+        </div></div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="note">このＣＬ は引数を取りません。</p>
+    {% endif %}
+    <div style="margin-top:10px">
+      <label style="font-size:12px;margin-right:10px">待つ時間
+        <select name="byou" style="font:inherit;padding:2px 4px">
+          {% for b in [30, 60, 120, 240] %}
+          <option value="{{ b }}" {% if byou==b %}selected{% endif %}>{{ b }}秒</option>
+          {% endfor %}
+        </select></label>
+      <button class="hb main">帳票を出す</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+
+{% if r %}
+<div class="card">
+  <div class="sec">結果</div>
+  {% if r.tomatta %}
+    <div class="banner ng">{{ r.tomatta }}</div>
+  {% endif %}
+  {% if r.gyo %}
+    <p class="path">{{ '{:,}'.format(r.gyo|length) }} 行
+      {% if r.kireta %}（多いので先頭 {{ '{:,}'.format(r.gyo|length) }} 行だけ出しています）{% endif %}
+      ／ 印刷ファイル {% for f, n in r.fairu.items() %}{{ f }} {{ '{:,}'.format(n) }}行 {% endfor %}</p>
+    <pre style="background:#fff;border:1px solid #c9d2db;padding:10px 12px;
+                font-size:11.5px;line-height:1.5;overflow:auto;max-height:620px">{% for g in r.gyo %}{{ g }}
+{% endfor %}</pre>
+  {% elif not r.tomatta %}
+    <div class="empty">1行も出ませんでした。<br>
+      <span class="path">条件に当てはまるデータが無かったか、条件が空のためです。
+        上の欄に範囲を入れて、もう一度出してみてください。</span></div>
+  {% endif %}
+  {% if r.log %}
+  <details style="margin-top:10px"><summary class="path" style="cursor:pointer">ＣＬ が何をしたか</summary>
+    <pre style="font-size:11px;overflow:auto;max-height:260px">{% for l in r.log %}{{ l }}
+{% endfor %}</pre></details>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

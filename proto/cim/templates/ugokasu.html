@@ -17,6 +17,9 @@
   <div class="path">{{ p.dai }} ＞ {{ p.chu }}　／　起動CL {{ p.cl or '―' }}　／　{{ p.kind }}</div>
   <div class="sec" style="margin-top:8px">この工程が呼ぶプログラム</div>
   <div style="font-size:12.5px;line-height:2">
+  {% if cl_aru %}
+    <a class="hb main" style="margin-right:10px" href="/chouhyou/{{ p.no }}">帳票を出す（実データ）</a>
+  {% endif %}
   {% for c in p.calls %}
     <a class="hb{% if c==pgm %} main{% endif %}" style="margin-right:6px"
        href="/ugokasu/{{ p.no }}/{{ c }}">{{ c }}</a>{% if not aru.get(c) %}<span
