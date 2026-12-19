@@ -240,8 +240,14 @@ def ugokasu_page(no, pgm=None):
         #   （CA1Z1100・PPROF001・SAKUCLAC など）。そのまま動かそうとすると
         #   「原文がありません」で止まり、画面まで行けない。原文がある
         #   最初の1本を既定にする（どれを動かすかは人が選び直せる）。
-        pgm = next((c for c in p['calls'] if jikkou.genbun_aru(c)),
-                   p['calls'][0])
+        #   ★ さらに「**画面を持つ**最初の1本」を優先する（2026-12-19）
+        #     工程が呼ぶ1本目はバッチのことが多く、画面を持つのは
+        #     あとのほうにいる（工程155 資材発注価格確認照会 は
+        #     FSIZIBCF ではなく FSIZIBCS が画面）。28工程で既定が変わる。
+        pgm = (next((c for c in p['calls']
+                     if jikkou.genbun_aru(c) and jikkou.gamen_mochi(c)), None)
+               or next((c for c in p['calls'] if jikkou.genbun_aru(c)), None)
+               or p['calls'][0])
     r = {'tomatta': None, 'gamen': [], 'kaita': {}}
     if pgm:
         if pgm not in (p.get('calls') or []):
