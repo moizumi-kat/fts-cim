@@ -297,6 +297,14 @@ class GamenDeta(Exception):
     """
 
 
+class Yameta(Exception):
+    """外から「もうやめて」と言われたので抜ける（2026-12-19）。
+
+       試作画面の時間切れで使う。Python のスレッドは外から止められないので、
+       `pgm.yamete = True` を立てて、本人に抜けてもらう。
+    """
+
+
 class ExitProgram(Exception):
     pass
 
@@ -408,7 +416,12 @@ class Pgm:
         ate = None
         if len(ronri) >= 3 and ronri[-3] in 'FML' and ronri[-2:].isdigit():
             ate = ronri[:-3] + ('FP' if ronri[-3] == 'F' else 'MP')
-        elif ronri.endswith(('FL1', 'ML1', 'ML3')):
+        elif re.search(r'[FM]L\d$', ronri):
+            # ■ Ｌのうしろの数字は1とは限らない（2026-12-19 実測）
+            #   `FL1` `ML1` `ML3` だけを当てていたので `CWSGRFL2`
+            #   `AEJKFL2` が引けず「START …（表が無い）」で止まっていた。
+            #   論理ファイル名376個のうち、この形で新たに引けるのは
+            #   この2つだけ（ほかは定義体の `ronri` で引けている）。
             ate = ronri[:-3] + ('FP' if ronri[-3] == 'F' else 'MP')
         # ■ **実在する表を優先する**（2026-11-27 実測）
         #   名前の形から当てる書き方（WSGRFL1 → WSGRFP）は、当てた先が
@@ -666,6 +679,19 @@ class Pgm:
         dan = [(dna, me) for sna, dna, me in self._jun(na)]
         i = 0
         while i < len(dan):
+            # ■ 「もうやめて」の合図を見る（2026-12-19）
+            #   試作画面は**別スレッド**でプログラムを動かし、時間切れなら
+            #   待つのをやめる。ところがスレッドそのものは止まらないので、
+            #   入力待ちで回り続けるものが**サーバに溜まり続ける**。
+            #   ＳＱＬｉｔｅ の錠を持ったままになるので、あとから開いた
+            #   別の工程まで「database is locked」や時間切れになっていた
+            #   （405工程を続けて開くと、後ろのほうほど時間切れが増える
+            #     ＝実測。1本ずつ開くと1〜2秒で終わるものが混じっていた）。
+            #   Python のスレッドは外から止められないので、**ここで自分で
+            #   見て抜ける**。段落の呼び出しごとに1回だけの比較なので
+            #   速さへの影響は無い。
+            if getattr(self, 'yamete', False):
+                raise Yameta()
             dna, me = dan[i]
             if me is None:
                 i += 1; continue

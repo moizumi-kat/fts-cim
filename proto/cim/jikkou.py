@@ -21,7 +21,7 @@ import os, pathlib, types, threading, traceback, json
 
 from . import db as cimdb
 from .cobol import vld
-from .cobol.hashiru import GamenDeta
+from .cobol.hashiru import GamenDeta, Yameta
 
 _KOKO = pathlib.Path(__file__).resolve().parent
 
@@ -31,12 +31,21 @@ _KOKO = pathlib.Path(__file__).resolve().parent
 #   村上様の環境で
 #       ModuleNotFoundError: No module named 'cob2py'
 #   で止まっていた。こちらでは作業場の都合でたまたま通っていて気づけなかった。
+#   ★ 見つかった**最初の1つだけ**を通す（2026-12-19）
+#     以前は候補を順に `sys.path.insert(0, …)` していたので、**あとから
+#     入れたほうが先に来る**。1つ上の `bin` に古い写しが残っていると、
+#     正本の `bin` ではなく**そちらが使われる**。
+#     実際この作業場で、12-04 の写し（OPEN のモード・コピー原文の置き場の
+#     直しが入っていない）が 12-15 の正本を押しのけていた。
+#     画面の測り直しで気づいた＝黙って古いほうで動いていた。
 import sys as _sys
 for _b in (_KOKO.parent.parent / 'bin',                 # 01_ソフト/bin（お渡しの形）
            _KOKO.parent.parent.parent / 'bin',          # 念のため1つ上も
            _KOKO.parent.parent / 'fts-cim-repo' / 'bin'):
-    if _b.exists() and str(_b) not in _sys.path:
-        _sys.path.insert(0, str(_b))
+    if _b.exists() and (_b / 'cob2py').exists():
+        if str(_b) not in _sys.path:
+            _sys.path.insert(0, str(_b))
+        break
 
 # ■ ＣＯＢＯＬ原文の置き場。環境変数 FTSCIM_SRC で変えられる。
 #   お渡しの形では `01_ソフト/cim/utf8`。見つからなければ候補を順に見る。
@@ -384,7 +393,7 @@ def _hyo_hitotsu(gyo_ra, shita):
             'yoko': list(range(ue, gyo_ra[-1] + 2))}
 
 
-def ugokasu(na, ire=None, byou=20, kakikomu=False):
+def ugokasu(na, ire=None, byou=60, kakikomu=False):
     """プログラム1本を動かして、画面と止まった場所を返す。
 
        ■ 時間切れの見張りと、つなぎ先の置き場所
@@ -423,6 +432,9 @@ def ugokasu(na, ire=None, byou=20, kakikomu=False):
                 hako['tomatta'] = '入口が決まりません'
         except (Tometa, GamenDeta):
             hako['dekita'] = '画面が出たところまで動かしました'
+        except Yameta:
+            hako['tomatta'] = ('%d秒で終わらないので、やめました'
+                               '（入力待ちの作りかもしれません）' % byou)
         except BaseException as e:            # noqa: BLE001
             # メッセージは切らない（原因は後ろに書いてあることが多い。
             #   2026-12-09 に取り込み側で実害が出た）
@@ -439,6 +451,17 @@ def ugokasu(na, ire=None, byou=20, kakikomu=False):
     th.start()
     th.join(byou)
     if th.is_alive():
+        # ■ **やめてもらう**（2026-12-19）
+        #   Python のスレッドは外から止められない。合図だけ立てて、
+        #   プログラム側（hashiru._setsu）に自分で抜けてもらう。
+        #   これをしていなかったので、入力待ちで回り続けるスレッドが
+        #   サーバに溜まり、ＳＱＬｉｔｅ の錠を持ったままになっていた。
+        #   405工程を続けて開くと**後ろのほうほど時間切れが増える**
+        #   （1本ずつ開けば1〜2秒で終わるものまで時間切れになっていた）。
+        p0 = hako.get('p')
+        if p0 is not None:
+            p0.yamete = True
+        th.join(3)                       # 抜けるのを少しだけ待つ
         kekka['tomatta'] = ('%d秒で終わりませんでした'
                             '（入力待ちの作りかもしれません）' % byou)
         return kekka
