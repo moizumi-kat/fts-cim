@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}営業の流れ（見積→受注）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>営業の流れ（見積 → 受注）</h2>
+  <div class="path">見積を1件えらぶと、その案件が<b>見積から受注までどう流れるか</b>を、
+    実データのまま順に並べます。工程を1本ずつ動かす「確認用の画面」とちがって、
+    <b>見積№・製番が次の工程へつながります</b>。</div>
+
+  <form method="get" action="/nagare" style="margin:10px 0">
+    <input name="q" value="{{ sagasu or '' }}" placeholder="見積№・件名・顧客名"
+           autocomplete="off" style="padding:6px 9px;font:inherit;width:280px;
+           border:1px solid #9fb0c0;border-radius:4px">
+    <label style="font-size:12px;margin-left:10px">
+      <input type="checkbox" name="j" value="1" {% if dake %}checked{% endif %}
+             onchange="this.form.submit()"> 受注になったものだけ</label>
+    <button class="hb main" style="margin-left:8px">さがす</button>
+  </form>
+  <div class="path">見積 {{ '{:,}'.format(kazu.mitsumori) }}件 ／
+    そのうち受注まで進んだもの {{ '{:,}'.format(kazu.jutyu) }}件
+    （受注鑑にいま載っているのは {{ '{:,}'.format(kazu.ima) }}件。
+    終わった製番は受注鑑から落ち、受注管理に残ります）</div>
+</div>
+
+<div class="card">
+  <div class="sec">見積をえらぶ</div>
+  {% if gyo %}
+  <div class="scroll"><table>
+    <tr><th>見積№</th><th>件名</th><th>依頼先</th><th class="r">見積総額</th>
+        <th>製番</th><th></th></tr>
+    {% for d in gyo %}
+    <tr>
+      <td><code>{{ d.MITUNO }}</code></td>
+      <td>{{ (d.KENME1 or '').strip() }}{{ (d.KENME2 or '').strip() }}</td>
+      <td>{{ d.irainm }}</td>
+      <td class="r">{{ '{:,}'.format(d.MITGAK|int) if d.MITGAK else '' }}</td>
+      <td>{% if d.SEIBAN %}<code>{{ d.SEIBAN.strip() }}</code>{% else %}
+          <span class="path">見積まで</span>{% endif %}</td>
+      <td><a class="hb main" href="/nagare/{{ d.MITUNO }}">流れを見る</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}
+  <div class="empty">見つかりませんでした。</div>
+  {% endif %}
+</div>
+{% endblock %}

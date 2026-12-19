@@ -13,7 +13,7 @@
 import csv, io, datetime, hmac, secrets
 from flask import (Flask, render_template, request, redirect, url_for, abort,
                    Response, make_response, session)
-from . import repo, koutei, hearing, jikkou, master, config, mitsumori
+from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
 from .db import connect
 
 app = Flask(__name__)
@@ -250,6 +250,27 @@ def ugokasu_page(no, pgm=None):
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
                            senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
                            **_nav(no))
+
+
+# ------------------------------------------------------- 営業の流れ（見積→受注）
+#   茂泉様ご指示（2026-12-19）「どんな感じでシステムが出来上がるのを我々として
+#   一番興味があります」。工程を1本ずつ動かす /ugokasu は「1工程＝1画面」までで、
+#   見積№や製番が次へ渡らない。ここは**1件の案件を見積から受注まで**並べる。
+@app.route('/nagare')
+def nagare_ichiran():
+    q = (request.args.get('q') or '').strip()
+    dake = request.args.get('j') == '1'
+    gyo, kazu = nagare.ichiran(q, dake_jutyu=dake)
+    return render_template('nagare.html', gyo=gyo, kazu=kazu, sagasu=q,
+                           dake=dake, **_nav(None))
+
+
+@app.route('/nagare/<mituno>')
+def nagare_ichi(mituno):
+    d = nagare.nagare(mituno)
+    if not d:
+        abort(404)
+    return render_template('nagare_ichi.html', d=d, **_nav(None))
 
 
 # ------------------------------------------------------------ 見積登録（鑑）

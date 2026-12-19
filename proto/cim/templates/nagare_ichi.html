@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}流れ {{ d.mituno }}{% endblock %}
+{% block main %}
+{% set g = d.kagami %}
+<div class="card">
+  <div class="crumb"><a href="/nagare">営業の流れ</a> ＞
+    見積 <code>{{ d.mituno }}</code>
+    {% if d.jutyu %}＞ 製番 <code>{{ d.seiban }}</code>{% endif %}</div>
+  <h2>{{ (g.KENME1 or '').strip() }}{{ (g.KENME2 or '').strip() }}{{ (g.KENME3 or '').strip() }}</h2>
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">見積№</div><div class="kvv"><code>{{ d.mituno }}</code>
+      （変更{{ g.UPDCNT or 0 }}回）</div></div>
+    <div class="kvr"><div class="kvl">部所・担当</div><div class="kvv">{{ d.bsyonm }}　{{ d.tannm }}</div></div>
+    <div class="kvr"><div class="kvl">依頼先</div><div class="kvv">{{ d.irainm or g.IRAICD }}</div></div>
+    <div class="kvr"><div class="kvl">施主</div><div class="kvv">{{ d.sesynm or g.SESYCD }}</div></div>
+    <div class="kvr"><div class="kvl">設計先</div><div class="kvv">{{ d.sekenm or g.SEKECD }}</div></div>
+    <div class="kvr"><div class="kvl">建設業者</div><div class="kvv">{{ d.kengnm or g.KENGCD }}</div></div>
+    <div class="kvr"><div class="kvl">見積総額</div><div class="kvv"><b>{{ '{:,}'.format(g.MITGAK_1|int) if g.MITGAK_1 else '' }}</b></div></div>
+    <div class="kvr"><div class="kvl">最早／最終納期</div><div class="kvv">{{ g.FASTNK or '' }}　／　{{ g.LASTNK or '' }}</div></div>
+  </div>
+  <div class="meta">
+    <span class="tag">項目 {{ d.koumoku_zen }}</span>
+    <span class="tag">明細 {{ '{:,}'.format(d.meisai_zen) }}</span>
+    {% if d.seiban %}<span class="tag g">受注ずみ 製番 {{ d.seiban }}</span>
+      {% if not d.jutyu %}<span class="tag">受注鑑には無し（完了・受注管理に在り）</span>{% endif %}
+    {% else %}<span class="tag w">まだ受注になっていません</span>{% endif %}
+  </div>
+</div>
+
+{# ─── ① 見積登録 ─────────────────────────────── #}
+<div class="card">
+  <div class="sec">① 見積登録（工程 営業＞見積 1）　<span class="tag g">入力までできます</span></div>
+  <p class="note">鑑 → 項目 → 項目明細 → 科目。鑑は<b>画面の枠へ直接打てて、
+    再計算まで動きます</b>（書き込みは取り消し＝現データは変えません）。</p>
+  <div class="pf">
+    <a class="hb main" href="/mitsumori/kagami?mituno={{ d.mituno }}&ku=2&tan={{ (g.CRTKKR or '').strip() }}">鑑をひらく（修正）</a>
+    <a class="hb" href="/mitsumori/koumoku/{{ d.mituno }}">項目一覧</a>
+    <a class="hb" href="/mitsumori/koumoku/{{ d.mituno }}/gamen">項目画面</a>
+    <a class="hb" href="/mitsumori/meisai/{{ d.mituno }}">明細一覧</a>
+  </div>
+
+  <div class="sec2" style="margin-top:14px">見積の項目（先頭 {{ d.koumoku[:30]|length }} ／ 全 {{ d.koumoku_zen }}）</div>
+  <div class="scroll"><table>
+    <tr><th>項番</th><th>製品名</th><th class="r">数量</th><th class="r">項目見積金額</th>
+        <th>受注項目</th><th></th></tr>
+    {% for k in d.koumoku[:30] %}
+    <tr>
+      <td>{{ k.MITKOB }}</td>
+      <td>{{ (k.SEIMEI_1 or '').strip() or (k.MITSEM_1 or '').strip() }}</td>
+      <td class="r">{{ k.SURYO__1 or '' }}</td>
+      <td class="r">{{ '{:,}'.format(k.kingaku) if k.kingaku else '' }}</td>
+      <td>{% if k.JYUKOU %}<span class="tag g">受注 {{ k.JYUKOU }}</span>{% endif %}</td>
+      <td><a class="hb" href="/mitsumori/meisai/{{ d.mituno }}/{{ k.MITKOB }}">明細</a>
+          <a class="hb" href="/mitsumori/kamoku/{{ d.mituno }}/{{ k.MITKOB }}">科目</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% if d.koumoku_zen > 30 %}
+  <p class="note">※ ここは先頭30件だけ出しています（全部は「項目一覧」で）。</p>{% endif %}
+</div>
+
+{# ─── ② 見積書出力 ───────────────────────────── #}
+<div class="card">
+  <div class="sec">② 見積書出力（工程 営業＞見積 2）　<span class="tag w">帳票（画面はありません）</span></div>
+  <p class="note">現行は紙／ＰＤＦへ印刷する工程で、画面がありません。
+    起動ＣＬ <code>CA1Z1000.CL</code>。呼ぶプログラムのうち
+    <code>CA1Z1100</code> はＣＬだけで原文がまだありません。
+    <b>見積書に載る中身そのものは上の鑑・項目です。</b></p>
+  <div class="pf"><a class="hb" href="/ugokasu/2">工程をひらく</a></div>
+</div>
+
+{# ─── ③ 仮受注登録 ─────────────────────────── #}
+<div class="card">
+  <div class="sec">③ 仮受注登録処理（工程 営業＞受注 15）
+    {% if d.seiban %}<span class="tag g">この案件は受注になっています</span>
+    {% else %}<span class="tag w">まだ受注になっていません</span>{% endif %}</div>
+  {% if d.jutyu %}
+    {% set u = d.jutyu %}
+    <div class="kvg">
+      <div class="kvr"><div class="kvl">製番</div><div class="kvv"><b><code>{{ d.seiban }}</code></b></div></div>
+      <div class="kvr"><div class="kvl">受注先</div><div class="kvv">{{ d.jcyunm or u.JCYUCD }}</div></div>
+      <div class="kvr"><div class="kvl">電気施工業者</div><div class="kvv">{{ d.dengnm or u.DENGCD }}</div></div>
+      <div class="kvr"><div class="kvl">受注予定金額</div><div class="kvv"><b>{{ '{:,}'.format(u.JYOTEI|int) if u.JYOTEI else '' }}</b></div></div>
+      <div class="kvr"><div class="kvl">標準原価</div><div class="kvv">{{ '{:,}'.format(u.HYOJN|int) if u.HYOJN else '' }}</div></div>
+      <div class="kvr"><div class="kvl">限度額</div><div class="kvv">{{ '{:,}'.format(u.GENDO|int) if u.GENDO else '' }}</div></div>
+      <div class="kvr"><div class="kvl">受注率</div><div class="kvv">{{ u.JRITU or '' }}</div></div>
+      <div class="kvr"><div class="kvl">売上金額</div><div class="kvv">{{ '{:,}'.format(u.URIKIN|int) if u.URIKIN else '' }}（{{ u.URIKSU or 0 }}回）</div></div>
+      <div class="kvr"><div class="kvl">状態</div><div class="kvv">{{ u.JYOKBN or '' }}　{{ u.JYOHZK or '' }}</div></div>
+      <div class="kvr"><div class="kvl">盤の内訳</div><div class="kvv">配電{{ u.UKOHAI or 0 }}／制御{{ u.UKOSEI or 0 }}／分電{{ u.UKOBUN or 0 }}／他{{ u.UKOTA or 0 }}</div></div>
+    </div>
+    <div class="pf">
+      <a class="hb main" href="/jutyuhyo/{{ d.seiban }}">受注表を見る</a>
+      <a class="hb" href="/go/S/{{ d.seiban }}">進捗</a>
+      <a class="hb" href="/go/G/{{ d.seiban }}">物件検討・予算</a>
+      <a class="hb" href="/go/K/{{ d.seiban }}">打合せ</a>
+      <a class="hb" href="/ugokasu/15">工程をひらく（確認用）</a>
+    </div>
+  {% elif d.kanri %}
+    {% set j = d.kanri %}
+    <p class="note">受注鑑（ＡＪＵＧＦＰ）は<b>いま動いている受注だけ</b>を持っていて、
+      終わった製番は落ちています。この製番は受注鑑には無く、
+      <b>受注管理（ＪＹＵＫＡＮＦＰ・年度別）</b>に残っていました。
+      原価・売上・受注残の各ファイルにも在ります。</p>
+    <div class="kvg">
+      <div class="kvr"><div class="kvl">製番</div><div class="kvv"><b><code>{{ d.seiban }}</code></b>
+        （{{ j.NENDO or '' }}年度）</div></div>
+      <div class="kvr"><div class="kvl">件名</div><div class="kvv">{{ (j.KENMEI or '').strip() }}</div></div>
+      <div class="kvr"><div class="kvl">受注先</div><div class="kvv">{{ d.kanri_tori or j.TORICD }}</div></div>
+      <div class="kvr"><div class="kvl">受注金額</div><div class="kvv"><b>{{ '{:,}'.format(j.JYUKIN|int) if j.JYUKIN else '' }}</b></div></div>
+      <div class="kvr"><div class="kvl">標準原価</div><div class="kvv">{{ '{:,}'.format(j.GENKIN|int) if j.GENKIN else '' }}</div></div>
+      <div class="kvr"><div class="kvl">受注率</div><div class="kvv">{{ j.JYURIT or '' }}</div></div>
+      <div class="kvr"><div class="kvl">売上金額</div><div class="kvv">{{ '{:,}'.format(j.URIKIN|int) if j.URIKIN else '' }}</div></div>
+      <div class="kvr"><div class="kvl">最終売上日</div><div class="kvv">{{ j.SAIHZK or '' }}</div></div>
+      <div class="kvr"><div class="kvl">盤の内訳</div><div class="kvv">配電{{ j.HAIDEN or 0 }}／制御{{ j.SEIGYO or 0 }}／分電{{ j.BUNDEN or 0 }}／他{{ j.SONOTA or 0 }}</div></div>
+    </div>
+    <div class="pf">
+      <a class="hb" href="/jutyuhyo/{{ d.seiban }}">受注票</a>
+      <a class="hb" href="/go/S/{{ d.seiban }}">進捗</a>
+      <a class="hb" href="/go/G/{{ d.seiban }}">物件検討・予算</a>
+      <a class="hb" href="/go/K/{{ d.seiban }}">打合せ</a>
+    </div>
+    <p class="note">※ 受注票・進捗は<b>受注ファイル（ＡＪＵＧＦＰ）を読む画面</b>なので、
+      この製番では空になります（現行のＣＯＢＯＬ も同じファイルしか見ません）。
+      原価・売上は残っているので物件検討・予算のほうは出ます。</p>
+  {% else %}
+    <div class="empty">この見積はまだ受注になっていません。<br>
+      <span class="path">見積項目に製番が入っていません（受注まで進んだ見積は
+        12,955件中 5,634件）。値をこしらえて埋めることはしません。</span></div>
+    <div class="pf"><a class="hb" href="/ugokasu/15">工程をひらく（確認用）</a></div>
+  {% endif %}
+</div>
+
+{# ─── ④ 納期・塗色 ───────────────────────────── #}
+{% if d.jutyu %}
+<div class="card">
+  <div class="sec">④ 納期・塗色入力（工程 営業＞受注 16）　<span class="tag">受注項目ごと</span></div>
+  <p class="note">受注項目（ＡＪＵＫＦＰ）に、納期と塗色（外面・内面・扉裏・膜厚）が入ります。
+    <b>見積項番</b>の欄が、上の見積のどの項目から来たかです。</p>
+  <div class="scroll"><table>
+    <tr><th>受注項目</th><th>見積項番</th><th>製品名</th><th class="r">数量</th>
+        <th class="r">受注予定</th><th>外面</th><th>内面</th><th>扉裏</th>
+        <th class="r">膜厚</th><th>完成品納期</th><th>立会検査日</th></tr>
+    {% for k in d.jutyu_koumoku[:30] %}
+    <tr>
+      <td>{{ k.JYUKOU }}</td>
+      <td>{% if k.MITKOB %}<a href="/mitsumori/meisai/{{ d.mituno }}/{{ k.MITKOB }}">{{ k.MITKOB }}</a>{% endif %}</td>
+      <td>{{ (k.SEIMEI or '').strip() }}</td>
+      <td class="r">{{ k.SURYO or '' }}</td>
+      <td class="r">{{ '{:,}'.format(k.JYOTEI|int) if k.JYOTEI else '' }}</td>
+      <td>{{ (k.GAIMEN or '').strip() }}</td>
+      <td>{{ (k.NAIMEN or '').strip() }}</td>
+      <td>{{ (k.TOBURA or '').strip() }}</td>
+      <td class="r">{{ k.MAKATU or '' }}</td>
+      <td>{{ k.KANNOK or '' }}</td>
+      <td>{{ k.TKENBI or '' }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">全 {{ d.jutyu_koumoku_zen }} 件のうち先頭 {{ d.jutyu_koumoku[:30]|length }} 件を出しています。
+    最終納期（受注鑑）＝ {{ d.jutyu.LASTNK or '' }}　／　仕様 {{ (d.jutyu.SIYOU1 or '').strip() }} {{ (d.jutyu.SIYOU2 or '').strip() }}</p>
+  <div class="pf"><a class="hb" href="/ugokasu/16">工程をひらく（確認用）</a></div>
+</div>
+{% endif %}
+
+{% if not d.jutyu and d.seiban %}
+<div class="card">
+  <div class="sec">④ 納期・塗色入力（工程 営業＞受注 16）　<span class="tag w">この製番では出せません</span></div>
+  <p class="note">納期・塗色は<b>受注項目（ＡＪＵＫＦＰ）</b>に入ります。この製番は
+    受注ファイルに残っていないため、項目ごとの納期・塗色は出せません
+    （現行のＣＯＢＯＬ も同じです）。受注まわりの数字は上の受注管理のとおりです。</p>
+  <div class="pf"><a class="hb" href="/ugokasu/16">工程をひらく（確認用）</a></div>
+</div>
+{% endif %}
+
+{# ─── ⑤ 受注後 ─────────────────────────────── #}
+<div class="card">
+  <div class="sec">⑤ この先（受注してから）</div>
+  <p class="note">製番がつくと、以後の工程は<b>製番</b>で動きます。
+    作図指示・原価計算・出図・売上は、どれも製番がキーです。</p>
+  <div class="pf">
+    <a class="hb" href="/ugokasu/22">新規受注一覧照会（22）</a>
+    <a class="hb" href="/ugokasu/23">総手持照会（23）</a>
+    <a class="hb" href="/ugokasu/27">作図指示（27）</a>
+    <a class="hb" href="/ugokasu/29">原価計算表（29）</a>
+    <a class="hb" href="/nippou">営業日報</a>
+  </div>
+</div>
+{% endblock %}
