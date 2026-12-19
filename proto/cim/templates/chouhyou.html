@@ -21,7 +21,7 @@
     <div class="kvg" style="max-width:720px">
       {% for h in hiki %}
       <div class="kvr"><div class="kvl">{{ h.na }}</div>
-        <div class="kvv"><input name="h_{{ h.na }}" value="{{ ireta.get(h.na,'') }}"
+        <div class="kvv"><input name="h_{{ h.na }}" value="{{ ireta.get(h.na, h.kitei) }}"
              placeholder="{{ h.kata }}" autocomplete="off"
              style="width:12em;padding:3px 6px;font:inherit;border:1px solid #9fb0c0;border-radius:3px">
         </div></div>
