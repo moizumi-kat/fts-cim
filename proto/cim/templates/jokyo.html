@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}405工程の状況{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>405工程　いま何が見られるか</h2>
+  <div class="path">測定 {{ sokutei or '―' }}　／　人が触るのと同じ道筋
+    （工程を1本ずつ開く）で数えたものです。</div>
+  <p class="note">縮小版（要る工程だけを残した版）を決めるための一覧です。
+    <b>工程名をクリックすると、その工程を開けます。</b></p>
+
+  <div class="scroll" style="margin-top:10px"><table>
+    <tr><th>大分類</th>
+      {% for k in kubun %}<th class="r">{{ k }}</th>{% endfor %}
+      <th class="r">計</th></tr>
+    {% for d, v in dai.items() %}
+    <tr><td>{{ d }}</td>
+      {% for k in kubun %}<td class="r">{{ v[k] or '' }}</td>{% endfor %}
+      <td class="r"><b>{{ v.values()|sum }}</b></td></tr>
+    {% endfor %}
+    <tr><td><b>計</b></td>
+      {% for k in kubun %}<td class="r"><b>{{ ku[k] }}</b></td>{% endfor %}
+      <td class="r"><b>{{ zen }}</b></td></tr>
+  </table></div>
+
+  <p class="note" style="margin-top:10px">
+    <b>画面</b>＝画面が出る（専用画面を含む）／
+    <b>帳票</b>＝画面を持たない紙の処理。条件を入れて中身を出せる／
+    <b>処理</b>＝画面を持たない処理。どのファイルを何件さわるかを出せる／
+    <b>原文なし</b>＝呼ぶプログラムの原文が手元に無い（村上様へお願い中）。<br>
+    帳票と処理も中身は見られるので、<b>{{ zen - ku['原文なし'] }}工程</b>は
+    開けば実データが見られます。</p>
+
+  <form method="get" action="/jokyo" style="margin-top:12px">
+    <input name="q" value="{{ sagasu or '' }}" placeholder="工程名・ＣＬ名"
+           autocomplete="off" style="padding:5px 8px;font:inherit;width:220px;
+           border:1px solid #9fb0c0;border-radius:4px">
+    <select name="k" style="font:inherit;padding:4px 6px;margin-left:6px">
+      <option value="">区分すべて</option>
+      {% for k in kubun %}<option value="{{ k }}" {% if erabi==k %}selected{% endif %}>{{ k }}</option>{% endfor %}
+    </select>
+    <button class="hb main" style="margin-left:6px">絞り込む</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="sec">工程（{{ gyo|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>№</th><th>大分類</th><th>中分類</th><th>工程</th><th>種別</th>
+        <th>区分</th><th>いまの状態</th></tr>
+    {% for x in gyo %}
+    <tr>
+      <td>{{ x.p.no }}</td>
+      <td>{{ x.p.dai }}</td>
+      <td>{{ x.p.chu }}</td>
+      <td><a href="{{ x.url or ('/ugokasu/%d' % x.p.no) }}">{{ x.p.nm }}</a></td>
+      <td class="path">{{ x.p.kind }}</td>
+      <td>{% if x.kubun == '画面' %}<span class="tag g">画面</span>
+          {% elif x.kubun == '原文なし' %}<span class="tag w">原文なし</span>
+          {% else %}<span class="tag">{{ x.kubun }}</span>{% endif %}</td>
+      <td class="path">{% if x.url and not x.gamen %}専用画面
+        {% elif x.gamen %}画面 {{ x.gamen }} 枚
+        {% elif x.kubun == '帳票' %}<a href="/chouhyou/{{ x.p.no }}">帳票を出す</a>
+        {% elif x.kubun == '処理' %}<a href="/chouhyou/{{ x.p.no }}">処理の記録</a>
+        {% else %}{{ x.tomatta[:40] }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}

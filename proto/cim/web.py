@@ -14,7 +14,7 @@ import csv, io, datetime, hmac, secrets
 from flask import (Flask, render_template, request, redirect, url_for, abort,
                    Response, make_response, session)
 from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
-from . import chouhyou
+from . import chouhyou, jokyo
 from .db import connect
 
 app = Flask(__name__)
@@ -265,6 +265,18 @@ def ugokasu_page(no, pgm=None):
                            cl_aru=chouhyou.cl_michi(p.get('cl')) is not None,
                            senyou=(p.get('url') or koutei.IMPLEMENTED.get(p['nm'], '')),
                            **_nav(no))
+
+
+@app.route('/jokyo')
+def jokyo_page():
+    """405工程の「いま何が見られるか」。縮小版を決めるための一覧。"""
+    k = (request.args.get('k') or '').strip() or None
+    q = (request.args.get('q') or '').strip()
+    gyo, sokutei = jokyo.ichiran(k, q)
+    ku, dai, zen = jokyo.kazu()
+    return render_template('jokyo.html', gyo=gyo, sokutei=sokutei,
+                           ku=ku, dai=dai, zen=zen, kubun=jokyo.KUBUN,
+                           erabi=k or '', sagasu=q, **_nav(None))
 
 
 def _dasu_na(p):
