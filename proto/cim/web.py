@@ -178,7 +178,7 @@ def koutei_page(no):
     p = koutei.get(no)
     if not p: abort(404)
     return render_template('koutei.html', p=p,
-                           senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
+                           senyou=(p.get('url') or koutei.IMPLEMENTED.get(p['nm'], '')),
                            **_nav(no))
 
 
@@ -234,7 +234,8 @@ def ugokasu_page(no, pgm=None):
     p = koutei.get(no)
     if not p:
         abort(404)
-    if pgm is None and p.get('calls'):
+    yoberu = jikkou.koutei_pgm(p)
+    if pgm is None and yoberu:
         # ■ 先頭がＣＬ（手順書）のことがある（2026-12-19）
         #   工程が呼ぶ1本目は ＣＬ だけで ＣＯＢＯＬ の原文が無い場合がある
         #   （CA1Z1100・PPROF001・SAKUCLAC など）。そのまま動かそうとすると
@@ -244,16 +245,16 @@ def ugokasu_page(no, pgm=None):
         #     工程が呼ぶ1本目はバッチのことが多く、画面を持つのは
         #     あとのほうにいる（工程155 資材発注価格確認照会 は
         #     FSIZIBCF ではなく FSIZIBCS が画面）。28工程で既定が変わる。
-        pgm = (next((c for c in p['calls']
+        pgm = (next((c for c in yoberu
                      if jikkou.genbun_aru(c) and jikkou.gamen_mochi(c)), None)
-               or next((c for c in p['calls'] if jikkou.genbun_aru(c)), None)
-               or p['calls'][0])
+               or next((c for c in yoberu if jikkou.genbun_aru(c)), None)
+               or yoberu[0])
     r = {'tomatta': None, 'gamen': [], 'kaita': {}}
     if pgm:
-        if pgm not in (p.get('calls') or []):
+        if pgm not in yoberu:
             abort(404)              # 一覧にあるプログラムだけ動かす
         r = jikkou.ugokasu(pgm)
-    aru = {c: jikkou.genbun_aru(c) for c in (p.get('calls') or [])}
+    aru = {c: jikkou.genbun_aru(c) for c in yoberu}
     # 帳票向き＝種別が帳票、または動かす1本が画面定義体を持たない
     #   （画面が無い処理を「止まりました」で見せると、動いていないように
     #     見えてしまう。中身はＣＬ から条件つきで出すのが正しい道。）
@@ -262,7 +263,7 @@ def ugokasu_page(no, pgm=None):
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
                            chouhyou_muki=chouhyou_muki, dasu_na=_dasu_na(p),
                            cl_aru=chouhyou.cl_michi(p.get('cl')) is not None,
-                           senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
+                           senyou=(p.get('url') or koutei.IMPLEMENTED.get(p['nm'], '')),
                            **_nav(no))
 
 

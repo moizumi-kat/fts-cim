@@ -8,6 +8,8 @@
     下の「変換したプログラムを実データで動かす」は、ＣＯＢＯＬ の原文を
     その場で写して動かす<b>確認用</b>の道具です。入口（メニュー）のプログラムは
     ＣＬ から渡される値と子プログラムが要るため、単独では途中で止まります。
+    （ＣＯＢＯＬ の原文が無く<b>ＣＡＳＥＴ仕様書から起こした</b>工程も、
+    この専用画面でご覧いただけます。）
     <a class="hb main" href="{{ senyou }}" style="margin-left:6px">専用の画面をひらく</a>
   </p>
 {% endif %}
@@ -36,7 +38,7 @@
   {% if cl_aru %}
     <a class="hb main" style="margin-right:10px" href="/chouhyou/{{ p.no }}">{{ dasu_na }}（実データ）</a>
   {% endif %}
-  {% for c in p.calls %}
+  {% for c in aru %}
     <a class="hb{% if c==pgm %} main{% endif %}" style="margin-right:6px"
        href="/ugokasu/{{ p.no }}/{{ c }}">{{ c }}</a>{% if not aru.get(c) %}<span
        class="path" style="margin-right:10px">（原文なし）</span>{% endif %}

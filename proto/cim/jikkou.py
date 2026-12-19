@@ -142,6 +142,24 @@ def _moto_fairu(na):
     return f                      # 無いときは呼び名のほうを名乗る
 
 
+def koutei_pgm(p):
+    """その工程が動かせるプログラムの並び。
+
+       ■ 起動ＣＬ の欄に**ＣＯＢＯＬ の名前**が入っている工程がある
+         （2026-12-19 実測・16工程）。
+             357 販売管理費係数メンテナス  起動欄 GENMAS1S.COB
+         `calls` が空なので「呼出先なし」として動かしていなかったが、
+         原文は 16本とも手元にある。工程表がそう言っているので推測ではない。
+    """
+    ra = list(p.get('calls') or [])
+    if ra:
+        return ra
+    c = (p.get('cl') or '').strip()
+    if c.upper().endswith('.COB') and genbun_aru(c[:-4]):
+        return [c[:-4]]
+    return ra
+
+
 def genbun_aru(na):
     """ＣＯＢＯＬ の原文（.COB）がそろっているか。ＣＬ だけの名前は False。"""
     return na in _IRE or _moto_fairu(na).exists()
