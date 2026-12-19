@@ -890,7 +890,25 @@ class Pgm:
            外した名前が列に無ければ、**日本語の項目名から英名を引く**
              `ワ鑑－見積ナンバー` → `見積ナンバー` → `MITUNO`
            （表定義の cols は (列名, 型, 日本語項目名, PIC)）。
+
+           ■ 後ろが連番のことがある（2026-12-19 実測）
+             `RECORD KEY IS TORICD-1` のように、**項目名のうしろに連番**を
+             付けた書き方がある（同じ名前が何度も出るのを避けるため）。
+             前を落とす決まりだけだと `TORICD-1` → `1` になり
+             `no such column: 1` で止まっていた（5工程）。
+             うしろが数字だけのときは**そちらを落として**前を使う。
+             `１０－組織コード` のような集団項目は、うしろが数字ではないので
+             これまでどおり（`_kagi_hiraku` が中の列へ開く）。
         """
+        import re as _re
+        aru2 = set()
+        try:
+            aru2 = {c[0] for c in db.TABLES[hyo]['cols']}
+        except Exception:
+            pass
+        m = _re.match(r'^(.+)[-\uff0d][0-9\uff10-\uff19]+$', na)
+        if m and m.group(1) in aru2:
+            return m.group(1)
         mo = na
         for sep in ('-', '\uff0d'):
             if sep in mo:

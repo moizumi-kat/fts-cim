@@ -121,7 +121,17 @@ class Dasu:
                 i = j + 1
                 continue
             if i + 1 < len(go) and go[i].na('OF', 'IN'):
-                oya = go[i+1].v; i += 2
+                # ■ ＯＦ が続くときは**いちばん近いほう**を採る（2026-12-19）
+                #   `EDIT-COLOR OF HINMEI OF M30110D1` は「品名の色」。
+                #   上書きしていたので外側（画面定義体の名前）だけが残り、
+                #   どの項目の色か分からなくなって
+                #   「知らない項目 EDIT-COLOR」で止まっていた（19工程）。
+                #   しかも色を変える先が3つとも同じになっていた。
+                #   実測：ＯＦが2つ以上続くのは 33本・2,023か所で、
+                #   **すべて EDIT-系**（画面の制御部）だった。
+                if oya is None:
+                    oya = go[i+1].v
+                i += 2
                 continue
             break
         hiki = [repr(na)]
@@ -333,7 +343,8 @@ class Dasu:
                 oya = None
                 while (i + 1 < owari and go[i].shu == 'na'
                        and go[i].v.upper() in ('OF', 'IN')):
-                    oya = go[i+1].v
+                    if oya is None:          # いちばん近い修飾を採る
+                        oya = go[i+1].v
                     i += 2
                 if oya:
                     soe += ', oya=%r' % oya
