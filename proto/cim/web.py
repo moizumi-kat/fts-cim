@@ -260,10 +260,15 @@ def ugokasu_page(no, pgm=None):
     chouhyou_muki = (p.get('kind') == '帳票'
                      or (pgm is not None and not jikkou.gamen_mochi(pgm)))
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
-                           chouhyou_muki=chouhyou_muki,
+                           chouhyou_muki=chouhyou_muki, dasu_na=_dasu_na(p),
                            cl_aru=chouhyou.cl_michi(p.get('cl')) is not None,
                            senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
                            **_nav(no))
+
+
+def _dasu_na(p):
+    """「出す」ボタンの名前。帳票は帳票、それ以外は処理の記録。"""
+    return '帳票を出す' if p.get('kind') == '帳票' else '動かしてみる（処理の記録）'
 
 
 # ------------------------------------------------------------------ 帳票を出す
@@ -290,7 +295,7 @@ def chouhyou_page(no):
             byou = 60
         r = chouhyou.dasu(cl, ireta, byou=byou)
     return render_template('chouhyou.html', p=p, hiki=hiki, ireta=ireta,
-                           r=r, byou=byou,
+                           r=r, byou=byou, dasu_na=_dasu_na(p),
                            cl_aru=chouhyou.cl_michi(cl) is not None,
                            **_nav(no))
 

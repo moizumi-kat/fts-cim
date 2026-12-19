@@ -97,6 +97,12 @@ class Fairu:
             self.kagi = ['_gyo']
         self.ronri = ronri or hyo
         self.db = db
+        # ■ 何件さわったかを数える（2026-12-19）
+        #   画面を持たない処理（バッチ）は「最後まで動きました」としか
+        #   出ず、**何をしたのかが分からない**。表ごとに読み／書き／直し／
+        #   消しの件数を数えて、処理の中身を見せられるようにする。
+        #   書き込みは ＲＯＬＬＢＡＣＫ するので現データは変わらない。
+        self.kazu = {'読': 0, '書': 0, '直': 0, '消': 0}
         self._kaa = None
         self._kaa_cols = None
         self.moji = _moji_kagi(hyo, self.kagi)    # 文字のキー
@@ -221,6 +227,7 @@ class Fairu:
     # ── 入出力 ──────────────────────────────────
     def yomu(self, *kagi_atai):
         """READ（乱）。キーを指定して1件読む。"""
+        self.kazu['読'] += 1
         self._kaa_tojiru()
         if not kagi_atai:
             kagi_atai = tuple(self.rec.get(k) for k in self.kagi)
@@ -245,6 +252,7 @@ class Fairu:
              このときは**先頭から**にする。値が無いのに比較を組もうとして
              `list index out of range` で落ちていた。
         """
+        self.kazu['読'] += 1
         self._kaa_tojiru()
         hikaku = '>=' if ijou else '>'
         if not kagi_atai:
@@ -342,6 +350,7 @@ class Fairu:
 
     def tsugi(self):
         """READ NEXT（順）。もう無ければ "10"（AT END）。"""
+        self.kazu['読'] += 1
         if self._owari:
             self.status = OWARI
             return self.status
@@ -365,6 +374,7 @@ class Fairu:
 
     def kaku(self, rec=None):
         """WRITE。同じキーが既にあれば "22"。"""
+        self.kazu['書'] += 1
         self._kaa_tojiru()
         if rec is not None:
             self.rec = dict(rec)
@@ -389,6 +399,7 @@ class Fairu:
 
     def kakinaosu(self, rec=None):
         """REWRITE。無ければ "23"。"""
+        self.kazu['直'] += 1
         self._kaa_tojiru()
         if rec is not None:
             self.rec = dict(rec)
@@ -405,6 +416,7 @@ class Fairu:
 
     def kesu(self, *kagi_atai):
         """DELETE。無ければ "23"。"""
+        self.kazu['消'] += 1
         self._kaa_tojiru()
         if not kagi_atai:
             kagi_atai = tuple(self.rec.get(k) for k in self.kagi)

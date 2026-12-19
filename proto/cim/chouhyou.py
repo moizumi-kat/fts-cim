@@ -90,7 +90,7 @@ def dasu(cl, atai=None, byou=90):
               'log': [ＣＬが何をしたか], 'kireta': 上限で切ったか}
     """
     kekka = {'gyo': [], 'fairu': {}, 'tomatta': None, 'log': [],
-             'kireta': False, 'byou': byou}
+             'kireta': False, 'byou': byou, 'sawatta': {}}
     if cl_michi(cl) is None:
         kekka['tomatta'] = 'ＣＬ の原文（%s.CL）がありません。' % cl
         return kekka
@@ -141,6 +141,8 @@ def dasu(cl, atai=None, byou=90):
     if j is None:
         return kekka
     kekka['log'] = ['%s %s: %s' % (a, b, c) for a, b, c in (j.log or [])][-60:]
+    kekka['sawatta'] = dict(sorted((j.sawatta or {}).items(),
+                                   key=lambda x: -sum(x[1].values())))
     nami = []
     for f, gyo in (j.kaita or {}).items():
         kekka['fairu'][f] = len(gyo)

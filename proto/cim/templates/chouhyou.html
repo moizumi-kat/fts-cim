@@ -1,13 +1,19 @@
 {% extends "base.html" %}
-{% block title %}{{ p.nm }}の帳票{% endblock %}
+{% block title %}{{ p.nm }}／{{ dasu_na }}{% endblock %}
 {% block main %}
 <div class="card">
-  <div class="crumb"><a href="/ugokasu/{{ p.no }}">{{ p.no }} {{ p.nm }}</a> ＞ 帳票を出す</div>
+  <div class="crumb"><a href="/ugokasu/{{ p.no }}">{{ p.no }} {{ p.nm }}</a> ＞ {{ dasu_na }}</div>
   <h2>{{ p.nm }}</h2>
   <div class="path">{{ p.dai }} ＞ {{ p.chu }}　／　起動CL {{ p.cl or '―' }}　／　{{ p.kind }}</div>
+  {% if p.kind == '帳票' %}
   <p class="note">帳票の<b>見出し・桁・中身はＣＯＢＯＬ の中に書かれています</b>。
     写したプログラムが印刷ファイルへ書いた中身を、そのまま出しています。
     書き込みは取り消し（ＲＯＬＬＢＡＣＫ）ですので現データは変わりません。</p>
+  {% else %}
+  <p class="note">この工程を<b>起動ＣＬ から実データで動かします</b>。
+    どのファイルを何件さわるか、紙へ何を出すかが分かります。
+    書き込みは取り消し（ＲＯＬＬＢＡＣＫ）ですので現データは変わりません。</p>
+  {% endif %}
 
   {% if not cl_aru %}
     <div class="empty">起動ＣＬ の原文（{{ p.cl }}）がありません。<br>
@@ -37,7 +43,7 @@
           <option value="{{ b }}" {% if byou==b %}selected{% endif %}>{{ b }}秒</option>
           {% endfor %}
         </select></label>
-      <button class="hb main">帳票を出す</button>
+      <button class="hb main">{{ dasu_na }}</button>
     </div>
   </form>
   {% endif %}
@@ -61,6 +67,23 @@
       <span class="path">条件に当てはまるデータが無かったか、条件が空のためです。
         上の欄に範囲を入れて、もう一度出してみてください。</span></div>
   {% endif %}
+  {% if r.sawatta %}
+  <div class="sec2" style="margin-top:14px">さわったファイル（読んだ・書いた件数）</div>
+  <p class="note">書き込みは取り消し（ＲＯＬＬＢＡＣＫ）ですので現データは変わりません。
+    <b>この工程がどのファイルを使うか</b>が、これで分かります。</p>
+  <div class="scroll"><table>
+    <tr><th>ファイル（表）</th><th class="r">読んだ</th><th class="r">書いた</th>
+        <th class="r">直した</th><th class="r">消した</th></tr>
+    {% for t, k in r.sawatta.items() %}
+    <tr><td><a href="/tables/{{ t }}"><code>{{ t }}</code></a></td>
+      <td class="r">{{ '{:,}'.format(k['読']) if k['読'] else '' }}</td>
+      <td class="r">{{ '{:,}'.format(k['書']) if k['書'] else '' }}</td>
+      <td class="r">{{ '{:,}'.format(k['直']) if k['直'] else '' }}</td>
+      <td class="r">{{ '{:,}'.format(k['消']) if k['消'] else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% endif %}
+
   {% if r.log %}
   <details style="margin-top:10px"><summary class="path" style="cursor:pointer">ＣＬ が何をしたか</summary>
     <pre style="font-size:11px;overflow:auto;max-height:260px">{% for l in r.log %}{{ l }}

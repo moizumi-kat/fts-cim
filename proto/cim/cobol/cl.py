@@ -145,6 +145,9 @@ class Jikkou:
         self.kaita = {}
         self.ima = None
         self.tomeru = False
+        # 表ごとに何件さわったか（読／書／直／消）。画面を持たない処理の
+        # 「何をしたか」を見せるために集める。書き込みは ＲＯＬＬＢＡＣＫ。
+        self.sawatta = {}
         self.ovrf = {}                 # 差し替え {論理名: 実際の名}
         self.pgmec = 0                 # @PGMEC（直前のＣＡＬＬの戻り）
         self.fukasa = 0
@@ -876,6 +879,15 @@ class Jikkou:
         # 印刷ファイルへ書いた中身を集める（帳票を見せるため）
         for f, nami in (getattr(ko, 'kaita', {}) or {}).items():
             self.kaita.setdefault(f, []).extend(nami)
+        # 表ごとの件数も集める（処理の中身を見せるため）
+        for _f, fa in (getattr(ko, 'f', {}) or {}).items():
+            k = getattr(fa, 'kazu', None)
+            if not k or not any(k.values()):
+                continue
+            t = self.sawatta.setdefault(getattr(fa, 'hyo', _f),
+                                        {'読': 0, '書': 0, '直': 0, '消': 0})
+            for a, b in k.items():
+                t[a] = t.get(a, 0) + b
         self.ima = None
         # 参照渡しなので書き戻す
         for k, x in zip(uke, namae):

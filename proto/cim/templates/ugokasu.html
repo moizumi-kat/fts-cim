@@ -15,12 +15,17 @@
 {% if chouhyou_muki and cl_aru %}
   <p style="background:#fff8e6;border-left:4px solid #b7791f;padding:10px 12px;
             margin:10px 0;font-size:13px;line-height:1.8">
-    ★この工程は<b>紙へ出す処理（帳票）</b>です。画面はありません。
-    中身は<b>条件（日付・コードの範囲）を入れて</b>ご覧ください。
+    {% if p.kind == '帳票' %}
+      ★この工程は<b>紙へ出す処理（帳票）</b>です。画面はありません。
+      中身は<b>条件（日付・コードの範囲）を入れて</b>ご覧ください。
+    {% else %}
+      ★この工程は<b>画面を持たない処理</b>です（ファイルを作る・直す処理）。
+      <b>どのファイルを何件さわるか</b>をご覧いただけます。
+    {% endif %}
     下の「実データで動かす」は<b>プログラム1本だけを条件なしで</b>動かす
-    確認用の道具なので、1行も出なかったり、割り算や添字で止まったりします
+    確認用の道具なので、何も出なかったり、割り算や添字で止まったりします
     （条件を入れてＣＬ から動かせば通ります）。
-    <a class="hb main" href="/chouhyou/{{ p.no }}" style="margin-left:6px">帳票を出す</a>
+    <a class="hb main" href="/chouhyou/{{ p.no }}" style="margin-left:6px">{{ dasu_na }}</a>
   </p>
 {% endif %}
 <div class="card">
@@ -29,7 +34,7 @@
   <div class="sec" style="margin-top:8px">この工程が呼ぶプログラム</div>
   <div style="font-size:12.5px;line-height:2">
   {% if cl_aru %}
-    <a class="hb main" style="margin-right:10px" href="/chouhyou/{{ p.no }}">帳票を出す（実データ）</a>
+    <a class="hb main" style="margin-right:10px" href="/chouhyou/{{ p.no }}">{{ dasu_na }}（実データ）</a>
   {% endif %}
   {% for c in p.calls %}
     <a class="hb{% if c==pgm %} main{% endif %}" style="margin-right:6px"
