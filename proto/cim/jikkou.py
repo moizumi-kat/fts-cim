@@ -94,12 +94,56 @@ class Sousa(vld.Kioku):
         return None, vld.NYURYOKU
 
 
+_BETSUNA = None
+
+
+def _betsuna():
+    """呼び名と原文の名前が違うものの対応表（工程表の callinfo から作る）。
+
+       例：工程「見積複写（鑑）」が呼ぶ MITU010O の原文は MITU010S.COB。
+       末尾の O（オンライン）と S（ソース）の付け替えが社内の慣わしらしく、
+       146本がこの形。呼び名で探すだけだと「原文がありません」になる。
+    """
+    global _BETSUNA
+    if _BETSUNA is None:
+        _BETSUNA = {}
+        try:
+            import json
+            mi = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'koutei405.json'
+            for x in json.loads(mi.read_text(encoding='utf-8')):
+                for ci in x.get('callinfo') or []:
+                    s = ci.get('src') or ''
+                    if s and s != ci.get('n'):
+                        _BETSUNA[ci['n']] = s
+        except Exception:
+            pass
+    return _BETSUNA
+
+
+def _moto_fairu(na):
+    """原文のファイルを決める。呼び名で無ければ別名でも探す。"""
+    f = _MOTO / ('%s.COB' % na)
+    if f.exists():
+        return f
+    betsu = _betsuna().get(na)
+    if betsu:
+        g = _MOTO / ('%s.COB' % betsu)
+        if g.exists():
+            return g
+    return f                      # 無いときは呼び名のほうを名乗る
+
+
+def genbun_aru(na):
+    """ＣＯＢＯＬ の原文（.COB）がそろっているか。ＣＬ だけの名前は False。"""
+    return na in _IRE or _moto_fairu(na).exists()
+
+
 def _cls(na):
     """原文を写して、プログラムの組（クラス）を取り出す。"""
     if na in _IRE:
         return _IRE[na]
     from cob2py import kumitate
-    f = _MOTO / ('%s.COB' % na)
+    f = _moto_fairu(na)
     if not f.exists():
         raise FileNotFoundError(
             'ＣＯＢＯＬ の原文（%s）がありません。探した場所は %s です。'
@@ -136,7 +180,7 @@ def _iriguchi(cls):
 def gamen_mei(na):
     """そのプログラムが使う画面定義体の名前（原文の COPY 〜 OF XMDLIB）。"""
     import re
-    f = _MOTO / ('%s.COB' % na)
+    f = _moto_fairu(na)
     if not f.exists():
         return []
     t = f.read_text(encoding='utf-8', errors='replace')

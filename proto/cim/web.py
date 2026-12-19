@@ -234,13 +234,20 @@ def ugokasu_page(no, pgm=None):
     if not p:
         abort(404)
     if pgm is None and p.get('calls'):
-        pgm = p['calls'][0]
+        # ■ 先頭がＣＬ（手順書）のことがある（2026-12-19）
+        #   工程が呼ぶ1本目は ＣＬ だけで ＣＯＢＯＬ の原文が無い場合がある
+        #   （CA1Z1100・PPROF001・SAKUCLAC など）。そのまま動かそうとすると
+        #   「原文がありません」で止まり、画面まで行けない。原文がある
+        #   最初の1本を既定にする（どれを動かすかは人が選び直せる）。
+        pgm = next((c for c in p['calls'] if jikkou.genbun_aru(c)),
+                   p['calls'][0])
     r = {'tomatta': None, 'gamen': [], 'kaita': {}}
     if pgm:
         if pgm not in (p.get('calls') or []):
             abort(404)              # 一覧にあるプログラムだけ動かす
         r = jikkou.ugokasu(pgm)
-    return render_template('ugokasu.html', p=p, pgm=pgm, r=r,
+    aru = {c: jikkou.genbun_aru(c) for c in (p.get('calls') or [])}
+    return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
                            senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
                            **_nav(no))
 

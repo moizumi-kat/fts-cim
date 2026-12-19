@@ -18,7 +18,7 @@
       <b>止まりました：</b>{{ r.tomatta }}</p>
     {% if r.ato %}<pre style="font-size:11px;overflow:auto;max-height:220px">{{ r.ato }}</pre>{% endif %}
   {% elif r.owatta %}
-    <p style="color:#070;font-size:13px;margin:8px 0">鑑が最後まで動きました。</p>
+    <p style="color:#070;font-size:13px;margin:8px 0">鑑が最後まで動きました。{% if r.watashita %}下の画面は、このあと<b>項目画面へ渡した中身</b>です（再計算後の見積総額が入っています）。{% endif %}</p>
   {% endif %}
 
   <div style="font-size:13px;line-height:2;margin-top:6px">

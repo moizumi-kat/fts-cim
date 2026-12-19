@@ -19,7 +19,8 @@
   <div style="font-size:12.5px;line-height:2">
   {% for c in p.calls %}
     <a class="hb{% if c==pgm %} main{% endif %}" style="margin-right:6px"
-       href="/ugokasu/{{ p.no }}/{{ c }}">{{ c }}</a>
+       href="/ugokasu/{{ p.no }}/{{ c }}">{{ c }}</a>{% if not aru.get(c) %}<span
+       class="path" style="margin-right:10px">（原文なし）</span>{% endif %}
   {% endfor %}
   </div>
 </div>

@@ -389,7 +389,7 @@ def kagami(te_ra=()):
 
     kekka = {'na': GAMEN_MEI, 'gyo': [], 'rec': None, 'group': None,
              'tomatta': None, 'ato': None, 'owatta': False,
-             'mijissou': None, 'kaita': 0, 'link': None}
+             'mijissou': None, 'kaita': 0, 'link': None, 'watashita': False}
     con = cimdb.connect()
     try:
         try:
@@ -434,6 +434,17 @@ def kagami(te_ra=()):
         kekka['ushiro'] = hako.get('ushiro_n') or 0      # うしろが片づけた件数
         if so.kaita:
             kekka['rec'] = so.kaita[-1][1]
+        # ★渡したあとの画面を出す（2026-12-18）
+        #   鑑は `受渡第６項目` で**書かずに**次の画面へ渡して終わる。
+        #   そのため「最後に書いた画面」には、そのあとの `再計算項目画面出力`
+        #   で入れた**再計算後の見積総額が載っていない**。
+        #   渡した中身（＝項目画面が受け取るもの）を出すほうが人には分かる。
+        if kekka['owatta']:
+            try:
+                kekka['rec'] = p.画面.rec()
+                kekka['watashita'] = True
+            except Exception:                            # noqa: BLE001
+                pass
             if kekka['group'] is None:
                 kekka['group'] = so.kaita[-1][0]
         kekka['link'] = repr(link)
