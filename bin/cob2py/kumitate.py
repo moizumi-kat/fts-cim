@@ -306,8 +306,17 @@ def fd_ireru(fc, sude, joining=None, copyna=None, rec_fd=None):
             #   01 の名前をファイル名にすれば、OF 修飾（_hiku の oya）で引ける。
             settou = ''
             rec_na = na
+        # ■ 「原文に定義があるなら触らない」の判定（2026-12-19 直した）
+        #   接頭辞があるとき（JOINING）は `接頭辞＋鍵の名前` で見分けがつく。
+        #   **接頭辞が無いとき**は鍵の名前そのまま（MEKACD など）で見るので、
+        #   画面定義体に同じ名前の項目があると**別物に当たって**しまい、
+        #   そのファイルのレコードを組まずに飛ばしていた。
+        #     M30311PP：画面 M30311P1 に MEKACD があるため FSKSML1 を
+        #     組まず「知らない項目 TNOKBN」で止まっていた。
+        #   接頭辞が無いときは、**レコードの名前も**すでにあるときだけ飛ばす。
         if kagi and (settou + kagi[0].split('-', 1)[-1]) in sude:
-            continue                      # 原文に定義があるなら触らない
+            if settou or rec_na in sude:
+                continue                  # 原文に定義があるなら触らない
         ronri = (j[0] if j else (d.get('ronri') or ''))
         hyomei = None
         # **表定義が論理ファイル名を持っている**ので、まずそれで引く（2026-11-24）。

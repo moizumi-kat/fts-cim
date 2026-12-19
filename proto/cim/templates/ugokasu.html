@@ -12,6 +12,17 @@
   </p>
 {% endif %}
 
+{% if chouhyou_muki and cl_aru %}
+  <p style="background:#fff8e6;border-left:4px solid #b7791f;padding:10px 12px;
+            margin:10px 0;font-size:13px;line-height:1.8">
+    ★この工程は<b>紙へ出す処理（帳票）</b>です。画面はありません。
+    中身は<b>条件（日付・コードの範囲）を入れて</b>ご覧ください。
+    下の「実データで動かす」は<b>プログラム1本だけを条件なしで</b>動かす
+    確認用の道具なので、1行も出なかったり、割り算や添字で止まったりします
+    （条件を入れてＣＬ から動かせば通ります）。
+    <a class="hb main" href="/chouhyou/{{ p.no }}" style="margin-left:6px">帳票を出す</a>
+  </p>
+{% endif %}
 <div class="card">
   <h2>{{ p.no }}　{{ p.nm }}</h2>
   <div class="path">{{ p.dai }} ＞ {{ p.chu }}　／　起動CL {{ p.cl or '―' }}　／　{{ p.kind }}</div>

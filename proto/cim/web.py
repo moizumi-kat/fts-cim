@@ -254,7 +254,13 @@ def ugokasu_page(no, pgm=None):
             abort(404)              # 一覧にあるプログラムだけ動かす
         r = jikkou.ugokasu(pgm)
     aru = {c: jikkou.genbun_aru(c) for c in (p.get('calls') or [])}
+    # 帳票向き＝種別が帳票、または動かす1本が画面定義体を持たない
+    #   （画面が無い処理を「止まりました」で見せると、動いていないように
+    #     見えてしまう。中身はＣＬ から条件つきで出すのが正しい道。）
+    chouhyou_muki = (p.get('kind') == '帳票'
+                     or (pgm is not None and not jikkou.gamen_mochi(pgm)))
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
+                           chouhyou_muki=chouhyou_muki,
                            cl_aru=chouhyou.cl_michi(p.get('cl')) is not None,
                            senyou=koutei.IMPLEMENTED.get(p['nm'], ''),
                            **_nav(no))
