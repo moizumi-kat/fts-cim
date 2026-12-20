@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}製番 {{ d.seiban_h }}{% endblock %}
+{% block main %}
+<div class="card">
+  <div class="crumb"><a href="/seiban">製番カルテ</a> ＞ <code>{{ d.seiban_h }}</code></div>
+  <h2>{{ d.kenmei }}</h2>
+  {% set u = d.jutyu or d.kanri %}
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">製番</div><div class="kvv"><b><code>{{ d.seiban_h }}</code></b></div></div>
+    <div class="kvr"><div class="kvl">受注先</div><div class="kvv">{{ d.jcyunm }}</div></div>
+    <div class="kvr"><div class="kvl">見積№</div><div class="kvv">
+      {% if d.mituno %}<a href="/nagare/{{ d.mituno }}"><code>{{ d.mituno }}</code></a>{% endif %}</div></div>
+    <div class="kvr"><div class="kvl">最終納期</div><div class="kvv">{{ d.lastnk }}</div></div>
+    {% if d.jutyu %}
+    <div class="kvr"><div class="kvl">受注予定金額</div><div class="kvv"><b>{{ '{:,}'.format(d.jutyu.JYOTEI|int) if d.jutyu.JYOTEI else '' }}</b></div></div>
+    <div class="kvr"><div class="kvl">標準原価</div><div class="kvv">{{ '{:,}'.format(d.jutyu.HYOJN|int) if d.jutyu.HYOJN else '' }}</div></div>
+    <div class="kvr"><div class="kvl">受注率</div><div class="kvv">{{ d.jutyu.JRITU or '' }}</div></div>
+    <div class="kvr"><div class="kvl">売上金額</div><div class="kvv">{{ '{:,}'.format(d.jutyu.URIKIN|int) if d.jutyu.URIKIN else '' }}（{{ d.jutyu.URIKSU or 0 }}回）</div></div>
+    {% elif d.kanri %}
+    <div class="kvr"><div class="kvl">受注金額</div><div class="kvv"><b>{{ '{:,}'.format(d.kanri.JYUKIN|int) if d.kanri.JYUKIN else '' }}</b></div></div>
+    <div class="kvr"><div class="kvl">売上金額</div><div class="kvv">{{ '{:,}'.format(d.kanri.URIKIN|int) if d.kanri.URIKIN else '' }}</div></div>
+    <div class="kvr"><div class="kvl">受注率</div><div class="kvv">{{ d.kanri.JYURIT or '' }}</div></div>
+    {% endif %}
+  </div>
+  <div class="meta">
+    {% if not d.jutyu %}<span class="tag w">受注鑑には無し（完了・受注管理に在り）</span>{% endif %}
+    <span class="tag">受注項目 {{ '{:,}'.format(d.jutyu_kazu) }}</span>
+    <span class="tag">作業実績 {{ '{:,}'.format(d.sagyo_kazu) }}</span>
+    <span class="tag">部品手配 {{ '{:,}'.format(d.tehai_kazu) }}</span>
+    <span class="tag">入庫 {{ '{:,}'.format(d.nyuko_kazu) }}</span>
+    <span class="tag">売上計上 {{ '{:,}'.format(d.uriage_kazu) }}</span>
+  </div>
+  {% if d.yomenai %}
+  <div class="banner ng" style="margin-top:10px">読めなかった問い合わせがあります（下の区分のどれかが空になっています）：
+    {% for x in d.yomenai %}<div><code>{{ x }}</code></div>{% endfor %}</div>
+  {% endif %}
+  <div class="pf">
+    <a class="hb" href="/jutyuhyo/{{ d.seiban }}">受注票</a>
+    <a class="hb" href="/go/S/{{ d.seiban }}">工程進捗</a>
+    <a class="hb" href="/go/G/{{ d.seiban }}">実行予算</a>
+    <a class="hb" href="/go/K/{{ d.seiban }}">打合せ</a>
+  </div>
+</div>
+
+{# ── 営業 ───────────────────────────────── #}
+<div class="card">
+  <div class="sec">営業　受注項目（{{ '{:,}'.format(d.jutyu_kazu) }} 件）</div>
+  {% if d.jutyu_koumoku %}
+  <div class="scroll"><table>
+    <tr><th>項目</th><th>製品名</th><th class="r">数量</th><th>製品区分</th>
+        <th class="r">受注予定</th><th class="r">標準原価</th><th>外面</th><th>完成品納期</th></tr>
+    {% for k in d.jutyu_koumoku %}
+    <tr><td>{{ k.JYUKOU }}</td><td>{{ (k.SEIMEI or '').strip() }}</td>
+      <td class="r">{{ k.SURYO or '' }}</td><td>{{ (k.SEIKBN or '').strip() }}</td>
+      <td class="r">{{ '{:,}'.format(k.JYOTEI|int) if k.JYOTEI else '' }}</td>
+      <td class="r">{{ '{:,}'.format(k.HYOJUN|int) if k.HYOJUN else '' }}</td>
+      <td>{{ (k.GAIMEN or '').strip() }}</td><td>{{ k.kannok_h }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">先頭 {{ d.jutyu_koumoku|length }} 件。全部は<a href="/jutyuhyo/{{ d.seiban }}">受注票</a>で。</p>
+  {% else %}<div class="empty">受注項目がありません。</div>{% endif %}
+</div>
+
+{# ── 設計・作図 ─────────────────────────────── #}
+<div class="card">
+  <div class="sec">設計・作図　工数（標準と実績）</div>
+  {% if d.zumen %}
+  {% set z = d.zumen %}
+  <div class="scroll"><table>
+    <tr><th></th><th class="r">標準工数</th><th class="r">新規実績</th><th class="r">変更実績</th></tr>
+    <tr><td>打図</td><td class="r">{{ z.UTIHKO or '' }}</td><td class="r">{{ z.UTIJK1 or '' }}</td><td class="r">{{ z.UTIJK2 or '' }}</td></tr>
+    <tr><td>承図</td><td class="r">{{ z.SYOHKO or '' }}</td><td class="r">{{ z.SYOJK1 or '' }}</td><td class="r">{{ z.SYOJK2 or '' }}</td></tr>
+    <tr><td>製図</td><td class="r">{{ z.SEIHKO or '' }}</td><td class="r">{{ z.SEIJK1 or '' }}</td><td class="r">{{ z.SEIJK2 or '' }}</td></tr>
+  </table></div>
+  {% else %}<div class="empty">作図工数（ＣＳＴＬＦＰ）にこの製番がありません。</div>{% endif %}
+</div>
+
+{# ── 製造 ───────────────────────────────── #}
+<div class="card">
+  <div class="sec">製造　作業実績（{{ '{:,}'.format(d.sagyo_kazu) }} 件）／ユニット {{ '{:,}'.format(d.unit_kazu) }} 件</div>
+  {% if d.sagyo %}
+  <div class="scroll"><table>
+    <tr><th>指示職場</th><th class="r">件数</th><th class="r">実績工数</th>
+        <th>着手実績（最初）</th><th>完了実績（最後）</th></tr>
+    {% for r in d.sagyo %}
+    <tr><td>{{ (r.OFC or '').strip() or '（職場コードなし）' }}</td>
+      <td class="r">{{ '{:,}'.format(r.KEN) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.KOSU|float) if r.KOSU else '' }}</td>
+      <td>{{ r.hajime_h }}</td><td>{{ r.owari_h }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">指示職場ごとにまとめています（ＣＪＩＳＦＰ）。</p>
+  {% else %}<div class="empty">作業実績がありません。</div>{% endif %}
+</div>
+
+{# ── 購買 ───────────────────────────────── #}
+<div class="card">
+  <div class="sec">購買　部品手配 {{ '{:,}'.format(d.tehai_kazu) }} 件／入庫 {{ '{:,}'.format(d.nyuko_kazu) }} 件／支払 {{ '{:,}'.format(d.shiharai_kazu) }} 件</div>
+  {% if d.nyuko %}
+  <div class="scroll"><table>
+    <tr><th>入庫日</th><th>品名</th><th class="r">入庫数</th><th class="r">入庫単価</th><th>仕入先</th></tr>
+    {% for r in d.nyuko %}
+    <tr><td>{{ r.nyukbi_h }}</td><td>{{ (r.HINMEI or '').strip() }}</td>
+      <td class="r">{{ r.NYUSUR or '' }}</td>
+      <td class="r">{{ '{:,}'.format(r.NYUTNK|int) if r.NYUTNK else '' }}</td>
+      <td>{{ r.sirenm }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">入庫の新しい順に {{ d.nyuko|length }} 件（ＦＮＹＵＪＰ）。</p>
+  {% else %}<div class="empty">入庫がありません。</div>{% endif %}
+</div>
+
+{# ── 原価 ───────────────────────────────── #}
+<div class="card">
+  <div class="sec">原価　項目 {{ '{:,}'.format(d.genka_kazu) }} 件</div>
+  {% if d.genka_kei %}
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">総原価（標準）</div><div class="kvv"><b>{{ '{:,}'.format(d.genka_kei.sougenka) }}</b></div></div>
+    <div class="kvr"><div class="kvl">実行予算（限度）</div><div class="kvv">{{ '{:,}'.format(d.genka_kei.jikkou) }}</div></div>
+    <div class="kvr"><div class="kvl">実績</div><div class="kvv">{{ '{:,}'.format(d.genka_kei.jisseki) }}</div></div>
+  </div>
+  <p class="note">費目の積み上げは <code>GENKA1CS.COB</code> を写したものを使っています
+    （原価項目情報(1)標準・(2)限度・(3)新規実績・(4)変更実績＝村上様ご回答）。
+    費目ごとの明細は<a href="/go/G/{{ d.seiban }}">実行予算</a>で。</p>
+  {% else %}<div class="empty">原価ファイルにこの製番がありません。</div>{% endif %}
+  {% if d.sagaku %}
+  <div class="sec2" style="margin-top:12px">差額（ＫＳＡＧＡＫＦＰ）</div>
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">限度額総額</div><div class="kvv">{{ '{:,}'.format(d.sagaku.GKINGK|int) if d.sagaku.GKINGK else '' }}</div></div>
+    <div class="kvr"><div class="kvl">予算総額</div><div class="kvv">{{ '{:,}'.format(d.sagaku.YKINGK|int) if d.sagaku.YKINGK else '' }}</div></div>
+    <div class="kvr"><div class="kvl">実績総額</div><div class="kvv">{{ '{:,}'.format(d.sagaku.JKINGK|int) if d.sagaku.JKINGK else '' }}</div></div>
+    <div class="kvr"><div class="kvl">予算差額</div><div class="kvv">{{ '{:,}'.format(d.sagaku.YSAGAK|int) if d.sagaku.YSAGAK else '' }}</div></div>
+    <div class="kvr"><div class="kvl">実績差額</div><div class="kvv">{{ '{:,}'.format(d.sagaku.JSAGAK|int) if d.sagaku.JSAGAK else '' }}</div></div>
+  </div>
+  {% endif %}
+</div>
+
+{# ── 売上 ───────────────────────────────── #}
+<div class="card">
+  <div class="sec">売上　計上 {{ '{:,}'.format(d.uriage_kazu) }} 件</div>
+  {% if d.uriage %}
+  <div class="scroll"><table>
+    <tr><th>実績計上日付</th><th class="r">件数</th><th class="r">受注予定金額の計</th></tr>
+    {% for r in d.uriage %}
+    <tr><td>{{ r.hi_h }}</td><td class="r">{{ '{:,}'.format(r.KEN) }}</td>
+      <td class="r">{{ '{:,}'.format(r.GAKU|int) if r.GAKU else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">計上日ごとにまとめた新しい順 {{ d.uriage|length }} 件（ＺＫＥＩＪＯＦＰ）。</p>
+  {% else %}<div class="empty">売上計上がありません。</div>{% endif %}
+</div>
+{% endblock %}

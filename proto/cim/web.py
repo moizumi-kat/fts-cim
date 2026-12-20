@@ -15,6 +15,7 @@ from flask import (Flask, render_template, request, redirect, url_for, abort,
                    Response, make_response, session)
 from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
 from . import chouhyou, jokyo
+from . import seiban as seibanmod
 from .db import connect
 
 app = Flask(__name__)
@@ -282,6 +283,23 @@ def jokyo_page():
 def _dasu_na(p):
     """「出す」ボタンの名前。帳票は帳票、それ以外は処理の記録。"""
     return '帳票を出す' if p.get('kind') == '帳票' else '動かしてみる（処理の記録）'
+
+
+# ---------------------------------------------------------------- 製番カルテ
+#   1つの製番を全部門ぶん1枚で見る。実データは製番で全部門がつながっている。
+@app.route('/seiban')
+def seiban_ichiran():
+    q = (request.args.get('q') or '').strip()
+    gyo, zen = seibanmod.ichiran(q)
+    return render_template('seiban.html', gyo=gyo, zen=zen, sagasu=q, **_nav(None))
+
+
+@app.route('/seiban/<sb>')
+def seiban_karute(sb):
+    d = seibanmod.karute(sb)
+    if not d:
+        abort(404)
+    return render_template('seiban_ichi.html', d=d, **_nav(None))
 
 
 # ------------------------------------------------------------------ 帳票を出す

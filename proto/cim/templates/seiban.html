@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}製番カルテ{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>製番カルテ</h2>
+  <div class="path">製番を1つえらぶと、その案件の<b>受注から売上まで</b>を
+    実データのまま1枚で出します。部門ごとに分かれている画面を、案件の側から見るものです。</div>
+  <form method="get" action="/seiban" style="margin:10px 0">
+    <input name="q" value="{{ sagasu or '' }}" placeholder="製番・件名"
+           autocomplete="off" style="padding:6px 9px;font:inherit;width:260px;
+           border:1px solid #9fb0c0;border-radius:4px">
+    <button class="hb main" style="margin-left:8px">さがす</button>
+  </form>
+  <div class="path">受注鑑 {{ '{:,}'.format(zen) }}件（いま動いているもの）</div>
+</div>
+
+<div class="card">
+  <div class="sec">製番をえらぶ</div>
+  {% if gyo %}
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th>受注先</th><th class="r">受注予定金額</th>
+        <th>最終納期</th><th></th></tr>
+    {% for d in gyo %}
+    <tr>
+      <td><code>{{ d.seiban_h }}</code></td>
+      <td>{{ (d.KENMEI or '').strip() }}</td>
+      <td>{{ d.jcyunm }}</td>
+      <td class="r">{{ '{:,}'.format(d.JYOTEI|int) if d.JYOTEI else '' }}</td>
+      <td>{{ d.lastnk_h }}</td>
+      <td><a class="hb main" href="/seiban/{{ d.SEIBAN.strip() }}">カルテを見る</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">見つかりませんでした。</div>{% endif %}
+</div>
+{% endblock %}
