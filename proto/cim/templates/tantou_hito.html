@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ d.tantou_nm or d.tantou }}の持ち物{% endblock %}
+{% block main %}
+<div class="card">
+  <div class="crumb"><a href="/tantou">担当者カルテ</a> ＞ {{ d.busyo_nm }}　{{ d.tantou_nm or ('担当 ' ~ d.tantou) }}</div>
+  <h2>{{ d.tantou_nm or ('担当 ' ~ d.tantou) }}　の持ち物</h2>
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">部所</div><div class="kvv">{{ d.busyo_nm }}（{{ d.busyo }}）</div></div>
+    <div class="kvr"><div class="kvl">件数</div><div class="kvv"><b>{{ '{:,}'.format(d.kei.ken) }}</b></div></div>
+    <div class="kvr"><div class="kvl">受注予定金額の計</div><div class="kvv"><b>{{ '{:,}'.format(d.kei.gaku) }}</b></div></div>
+    <div class="kvr"><div class="kvl">売上金額の計</div><div class="kvv">{{ '{:,}'.format(d.kei.uri) }}</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">製番（最終納期の順・{{ d.gyo|length }} 件{% if d.kei.ken > d.gyo|length %}／全 {{ '{:,}'.format(d.kei.ken) }} 件{% endif %}）</div>
+  {% if d.kei.ken > d.gyo|length %}
+  <p class="note">多いので先頭 {{ d.gyo|length }} 件だけ出しています。
+    上の件数・金額は<b>全 {{ '{:,}'.format(d.kei.ken) }} 件ぶん</b>です。</p>
+  {% endif %}
+  {% if d.gyo %}
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th>受注先</th><th class="r">受注予定金額</th>
+        <th class="r">受注率</th><th>最終納期</th><th class="r">売上金額</th><th>状態</th></tr>
+    {% for x in d.gyo %}
+    <tr>
+      <td><a href="/seiban/{{ x.SEIBAN.strip() }}"><code>{{ x.seiban_h }}</code></a></td>
+      <td>{{ (x.KENMEI or '').strip() }}</td>
+      <td>{{ x.jcyunm }}</td>
+      <td class="r">{{ '{:,}'.format(x.JUKING|int) if x.JUKING else '' }}</td>
+      <td class="r">{{ x.JURITU or '' }}</td>
+      <td>{{ x.sainok_h }}</td>
+      <td class="r">{{ '{:,}'.format(x.URIKIN|int) if x.URIKIN else '' }}</td>
+      <td class="path">{{ (x.JYOKBN or '').strip() }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">持ち物がありません。</div>{% endif %}
+</div>
+{% endblock %}

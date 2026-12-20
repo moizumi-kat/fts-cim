@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}担当者カルテ{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>担当者カルテ　いま誰が何を持っているか</h2>
+  <div class="path">受注のうち<b>いま動いているもの</b>（ＳＨＯＫＩＳＦ 5,414件＝受注鑑と同数）を、
+    部所・担当者ごとにまとめています。担当者名をクリックすると持ち物の一覧が出ます。</div>
+  <p class="note">※ 受注残（ＪＵＺＡＮＦＰ）は使っていません。年月に実在しない組
+    （2506年23月）があり、「最新の月」を機械的に決められないためです
+    （決めつけると黙って違う月を出してしまいます）。</p>
+</div>
+
+{% for d in dai %}
+<div class="card">
+  <div class="sec">{{ d.nm or d.cd }}　{{ '{:,}'.format(d.ken) }}件 ／ {{ '{:,}'.format(d.gaku) }}</div>
+  <div class="scroll"><table>
+    <tr><th>担当者</th><th class="r">件数</th><th class="r">受注予定金額</th>
+        <th>最終納期（最早）</th><th>最終納期（最後）</th></tr>
+    {% for h in d.hito %}
+    <tr>
+      <td><a href="/tantou/{{ d.cd }}/{{ h.TANTOU.strip() }}">{{ h.tantou_nm or ('担当 ' ~ h.TANTOU) }}</a></td>
+      <td class="r">{{ '{:,}'.format(h.KEN) }}</td>
+      <td class="r">{{ '{:,}'.format(h.GAKU|int) if h.GAKU else '' }}</td>
+      <td>{{ h.hayai }}</td><td>{{ h.osoi }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endfor %}
+{% endblock %}
