@@ -344,9 +344,14 @@ class Pgm:
             self.ryoiki[na] = r
             for kna in list(h) + [na]:
                 self.hyo.setdefault(kna, (r, r.hyo[kna]))
-            for kna, v in shoki:
+            for x in shoki:
+                kna, v = x[0], x[1]
                 try:
-                    self.S(kna, self._teisu(v))
+                    if len(x) >= 5 and kna == 'FILLER':
+                        # 名前の無い項目は**位置で**置く（名前だと重なる）
+                        self._shoki_ichi(r, x[2], x[3], x[4], v)
+                    else:
+                        self.S(kna, self._teisu(v))
                 except Exception:
                     pass
         # COBOL の特殊レジスタ（宣言しないで使える欄）
@@ -399,6 +404,29 @@ class Pgm:
                 except Exception:
                     pass
                 self.f_jotai[na] = SEIJOU
+
+    @staticmethod
+    def _shoki_ichi(r, ichi, naga, kata, v):
+        """位置を指定して初期値を置く（名前の無い ＦＩＬＬＥＲ 用）。
+
+           帳票の見出しはここで入る。文字は ＣＰ９３２ にして左詰め、
+           数字は右詰めの0埋め。桁からはみ出す分は切る（ＣＯＢＯＬ と同じ）。
+        """
+        if ichi is None or not naga:
+            return
+        if isinstance(v, str) and len(v) >= 2 and v[0] == v[-1] and v[0] in '"\'':
+            v = v[1:-1]
+        s = str(v)
+        if s.upper() in ('SPACE', 'SPACES'):
+            b = b' ' * naga
+        elif s.upper() in ('ZERO', 'ZEROS', 'ZEROES'):
+            b = b'0' * naga
+        elif kata == '9':
+            b = str(s).strip().encode('cp932', 'replace')[:naga].rjust(naga, b'0')
+        else:
+            b = s.encode('cp932', 'replace')[:naga].ljust(naga, b' ')
+        if ichi + naga <= len(r.b):
+            r.b[ichi:ichi + naga] = b
 
     # ── 名前から表を引く ─────────────────────────
     @staticmethod
@@ -1435,12 +1463,20 @@ class Pgm:
             return None
         try:
             # 写し取りの道具（cob2py）の置き場を、呼ぶ側に頼らず自分で通す
+            #   ★見つかった**最初の1つだけ**を通す（2026-12-20）
+            #     `sys.path.insert(0, …)` を続けると**あとから入れたほうが
+            #     先に来る**ので、1つ上に古い写しがあるとそちらが使われる。
+            #     jikkou.py では直したのに、ここ（ＣＬ から呼ぶ道）に
+            #     同じ誤りが残っていて、**ＣＬ経由だけ古い変換器**で
+            #     動いていた（帳票の見出しの直しが効かなかった）。
             import sys as _sys
             for _b in (ne / 'bin', ne.parent / 'bin',
                        ne / 'fts-cim-repo' / 'bin',
                        ne.parent / 'fts-cim-repo' / 'bin'):
-                if _b.exists() and str(_b) not in _sys.path:
-                    _sys.path.insert(0, str(_b))
+                if _b.exists() and (_b / 'cob2py').exists():
+                    if str(_b) not in _sys.path:
+                        _sys.path.insert(0, str(_b))
+                    break
             from cob2py import kumitate
             honbun, _d = kumitate.kumu(str(f))
             m = _t.ModuleType(na)

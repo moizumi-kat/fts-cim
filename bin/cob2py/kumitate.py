@@ -778,7 +778,15 @@ def kioku_hyo(ne):
             ko.insert(0, (k.na, 0, k.naga, k.kata, k.keta, k.shou,
                           k.fugo, k.comp, k.occurs, tuple(k.dan)))
         ko += _filler_seigyo(ko)
-        shoki = [(c.na, c.value) for c in k.mina() if c.value is not None]
+        # ■ ＦＩＬＬＥＲ の初期値が1か所に重なっていた（2026-12-20 実測）
+        #   名前の無い項目はみな 'FILLER' なので、項目表には**最後の1つ**
+        #   しか残らない。初期値を名前で入れていたため、帳票の見出し
+        #   （`FILLER PIC N(004) VALUE NC"製品区分"` など）が
+        #   **全部おなじ場所に上書きされて消えて**いた。
+        #   ＝ 帳票を出しても見出しの行が空白だった。
+        #   名前だけでなく**位置・長さ・型**も渡して、そこへ直に置く。
+        shoki = [(c.na, c.value, c.ichi, c.naga, c.kata)
+                 for c in k.mina() if c.value is not None]
         saki = getattr(k, 'redefines', None)
         if saki and saki in michi:
             i = michi[saki]
