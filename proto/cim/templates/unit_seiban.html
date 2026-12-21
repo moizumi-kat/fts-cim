@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ d.seiban_h }} のユニット{% endblock %}
+{% block main %}
+<div class="card">
+  <div class="crumb"><a href="/unit">組立ユニットの進み具合</a> ＞ <code>{{ d.seiban_h }}</code></div>
+  <h2>{{ d.kenmei or ('製番 ' ~ d.seiban_h) }}</h2>
+  <div class="meta">
+    <span class="tag">ユニット {{ '{:,}'.format(d.kazu) }}件</span>
+    <a class="tag" href="/seiban/{{ d.seiban }}">製番カルテ</a>
+    <a class="tag" href="/go/S/{{ d.seiban }}">工程進捗</a>
+  </div>
+  <p class="note">日付は<b>作業完了実績日</b>です。実績がまだのものは（かっこ）で
+    作業完了予定日を出します。「変」は変更作業の枠にも日が入っているという印です。</p>
+</div>
+
+<div class="card">
+  <div class="sec">ユニット（項目順・{{ d.gyo|length }} 件{% if d.kazu > d.gyo|length %} ／ 全 {{ '{:,}'.format(d.kazu) }} 件{% endif %}）</div>
+  <div class="scroll"><table>
+    <tr><th>項目</th><th>ユニット</th><th>ユニット納期</th>
+        {% for h in d.hashira %}<th>{{ h.nm }}</th>{% endfor %}</tr>
+    {% for r in d.gyo %}
+    <tr>
+      <td class="r">{{ r.KOMOKU }}</td>
+      <td><code>{{ r.unit }}</code> {{ r.unit_nm }}</td>
+      <td>{{ r.nouki }}</td>
+      {% for x in r.dan %}
+      <td>{% if x.jisseki %}{{ x.jisseki }}{% elif x.yotei %}<span style="color:var(--sub)">（{{ x.yotei }}）</span>{% else %}<span style="color:var(--dim)">－</span>{% endif %}{% if x.henko %} <span class="tag w">変</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% if d.kazu > d.gyo|length %}
+  <p class="note">上から {{ d.kagiri }} 件までを出しています。</p>
+  {% endif %}
+</div>
+{% endblock %}

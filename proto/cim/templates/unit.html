@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}組立ユニットの進み具合{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>組立ユニットの進み具合</h2>
+  <div class="path">ユニット管理ファイル（ＣＵＮＩＦＰ {{ '{:,}'.format(d.kazu.zen) }}件）。
+    盤は <b>ユニット</b>（Ｂｏｘ・扉・中身・チャンネルベース…）に分けて作られ、
+    ユニット1つごとに 鈑金 → 塗装 → 組立 → 出荷 と進みます。</div>
+
+  <div class="sec">★ 12 ある枠が何なのかは、現行プログラムで裏を取りました</div>
+  <p class="note">定義体の項目名は12組とも「指示区分」「指示職場」…で同じで、
+    <b>どの枠が何の作業かは書いてありません</b>。推測せず、次の2つで確かめました。</p>
+  <div class="scroll"><table>
+    <tr><th>段</th><th>枠</th><th>作業コード（運用条件ファイル）</th><th>根拠</th></tr>
+    {% for x in d.dan %}
+    <tr>
+      <td><b>{{ x.nm }}</b></td>
+      <td>{{ x.waku|join('・') }}</td>
+      <td>{% for c in x.cds %}{% if c.cd %}<code>{{ c.cd }}</code> {{ c.nm }}{% if not loop.last %}／{% endif %}{% endif %}{% endfor %}</td>
+      <td>{{ x.konkyo }}</td>
+    </tr>
+    {% endfor %}
+    <tr><td>（使われていない）</td><td>{{ d.tsukawanai|join('・') }}</td><td></td>
+        <td>どのプログラムも参照していません（全 .COB を検索して0件）。データも空です</td></tr>
+  </table></div>
+  <p class="note">(1) <code>D20010PO.COB</code> が枠1〜8を
+    <b>運用条件ファイルの ＪＣＤ13〜ＪＣＤ20 の順</b>に読みます
+    （<code>EVALUATE IX2 … JCD13…JCD20</code>）。上の表の作業コードは
+    <b>画面を開くたびに運用条件ファイルから読み直して</b>います。<br>
+    (2) <code>D2011XPO.COB</code> が枠を画面の欄へ移すところ：
+    枠1/2→ＢＡＮＳＪ・ＢＮＪＳＫ（鈑金）、枠3/4→ＴＳＯＳＪ・ＴＳＪＳＫ（塗装）、
+    枠7/8→ＫＵＭＳＪ・ＫＭＪＳＫ（組立）、枠9/10→ＳＹＪＳＫ（出荷）。
+    (1) と食い違いはありません。<b>枠9/10（出荷）は運用条件ファイルに無い</b>ので、
+    ここだけはプログラムの欄名が根拠です。</p>
+</div>
+
+<div class="card">
+  <div class="sec">数をどう分けたか</div>
+  <div class="scroll"><table>
+    <tr><th>　</th><th class="r">件数</th><th>中身</th></tr>
+    <tr class="grand"><td>ユニット ぜんぶ</td><td class="r">{{ '{:,}'.format(d.kazu.zen) }}</td><td></td></tr>
+    <tr><td>　取消になった項目のユニット</td><td class="r">{{ '{:,}'.format(d.kazu.tori) }}</td>
+        <td>取消区分はこのファイルに無く、作業実績ファイルの項目に付きます</td></tr>
+    <tr class="tot"><td>　生きている項目のユニット</td><td class="r">{{ '{:,}'.format(d.kazu.iki) }}</td><td></td></tr>
+    <tr><td>　　出荷まで済んだ</td><td class="r">{{ '{:,}'.format(d.kazu.shukka) }}</td><td></td></tr>
+    <tr><td>　　まだ出荷していない</td><td class="r">{{ '{:,}'.format(d.kazu.mada) }}</td><td></td></tr>
+    <tr><td>　　　うち 製番の売上が立っている</td><td class="r">{{ '{:,}'.format(d.kazu.mada_uriari) }}</td>
+        <td>仕事は終わっていて、記録が閉じていないだけと見られます</td></tr>
+    <tr class="grand"><td>　　　うち まだ売上が立っていない</td><td class="r">{{ '{:,}'.format(d.kazu.nokori) }}</td>
+        <td>下の2つの表はこれです</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">どこまで来たか（まだ売上が立っていない製番の未出荷ユニット {{ '{:,}'.format(d.made_kei) }}）</div>
+  <div class="scroll"><table>
+    <tr><th>いちばん先まで済んだ段</th><th class="r">ユニット数</th><th style="width:34%">　</th></tr>
+    {% for r in d.made %}
+    <tr><td>{{ r.nm }}</td><td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td><div class="bar"><i style="width:{{ (100.0 * r.ken / d.made_kei)|round(1) if d.made_kei else 0 }}%"></i></div></td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">亜鉛溶射の枠は {{ '{:,}'.format(d.kazu.zen) }}件のうち指示が
+    {{ '{:,}'.format(d.dan_kazu[2].shiji) }}件しかありません。
+    <b>全部のユニットが同じ段を通るわけではない</b>ので、
+    「どこまで来たか」は<b>済んだ段のいちばん先</b>で判定し、通っていない段は飛ばしています。</p>
+</div>
+
+<div class="card">
+  <div class="sec">段ごと（生きている項目ぜんぶ）</div>
+  <div class="scroll"><table>
+    <tr><th>段</th><th>枠</th><th class="r">予定日あり</th><th class="r">実績日あり</th>
+        <th class="r">予定だけで実績なし</th></tr>
+    {% for r in d.dan_kazu %}
+    <tr><td><b>{{ r.nm }}</b></td><td>{{ r.waku|join('・') }}</td>
+      <td class="r">{{ '{:,}'.format(r.shiji) }}</td>
+      <td class="r">{{ '{:,}'.format(r.jisseki) }}</td>
+      <td class="r">{{ '{:,}'.format(r.nokori) }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">ユニットの種類ごと（{{ d.shurui|length }} 種類）</div>
+  <div class="scroll"><table>
+    <tr><th>コード</th><th>ユニット（名称マスタ 区分41）</th><th class="r">ユニット数</th>
+        <th class="r">出荷済</th><th class="r">まだ</th></tr>
+    {% for r in d.shurui %}
+    <tr><td><code>{{ r.cd }}</code></td><td>{{ r.nm or '（名称マスタに無い）' }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.syu) }}</td>
+      <td class="r">{{ '{:,}'.format(r.mada) }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">未出荷のユニットを製番ごとに（ユニット納期の古い順・{{ d.seiban|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th class="r">未出荷</th><th class="r">うち組立済</th>
+        <th>いちばん早いユニット納期</th><th>　</th></tr>
+    {% for r in d.seiban %}
+    <tr>
+      <td><a href="/unit/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.kumi) }}</td>
+      <td>{{ r.nouki }}</td>
+      <td><a href="/seiban/{{ r.seiban }}">製番カルテ</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">製番をクリックすると、その製番のユニットが段ごとに出ます。
+    上から {{ d.kagiri }} 件までです。</p>
+</div>
+{% endblock %}

@@ -16,7 +16,7 @@ from flask import (Flask, render_template, request, redirect, url_for, abort,
 from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
 from . import chouhyou, jokyo
 from . import seiban as seibanmod
-from . import tantou, nouki, shiire, sekkei
+from . import tantou, nouki, shiire, sekkei, unit
 from .db import connect
 
 app = Flask(__name__)
@@ -290,6 +290,19 @@ def _dasu_na(p):
 @app.route('/sekkei')
 def sekkei_susumi():
     return render_template('sekkei.html', d=sekkei.susumi(), **_nav(None))
+
+
+@app.route('/unit')
+def unit_susumi():
+    return render_template('unit.html', d=unit.susumi(), **_nav(None))
+
+
+@app.route('/unit/<sb>')
+def unit_seiban(sb):
+    d = unit.hitotsu(sb)
+    if not d:
+        abort(404)
+    return render_template('unit_seiban.html', d=d, **_nav(None))
 
 
 @app.route('/kosu')
