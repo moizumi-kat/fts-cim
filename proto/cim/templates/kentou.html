@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}物件検討（見積の手前）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>物件検討（見積の手前）</h2>
+  <div class="path">検討決定ファイル（ＫＥＴＵＴＥＳＦ {{ d.kei.ken }}製番・重複ゼロ）。
+    検討日 {{ d.kei.hajime }} 〜 {{ d.kei.owari }}。
+    見積を出す前に、原価をどう組み立てたかが入っています。
+    {{ d.kei.ken }}製番すべてが受注鑑にあります。</div>
+
+  <div class="sec">★ 読み方を2つ、実データで確かめました</div>
+  <div class="scroll"><table>
+    <tr><th>確かめたこと</th><th class="r">合った製番</th><th class="r">くらべた製番</th></tr>
+    <tr class="tot"><td>主材＋補材＋板金＋塗装亜鉛＋組立＋製造間接＋設計＋運賃 ＝ <b>製造原価</b></td>
+        <td class="r"><b>{{ d.kei.wa_ok }}</b></td><td class="r">{{ d.kei.ken }}</td></tr>
+    <tr class="tot"><td>製造原価＋販売手数料＋販売管理費 ＝ <b>総原価</b></td>
+        <td class="r"><b>{{ d.kei.sou_ok }}</b></td><td class="r">{{ d.kei.ken }}</td></tr>
+    <tr><td>標準原価（受注鑑）÷ 検討の総原価 が <b>1000 ±10%</b> に入る</td>
+        <td class="r"><b>{{ d.sen.chikai }}</b>（{{ d.sen.wari }}%）</td><td class="r">{{ d.sen.ken }}</td></tr>
+  </table></div>
+  <p class="note">上の2つは<b>列の読み取りが正しいことの裏取り</b>です（全件合いました）。<br>
+    3つ目は<b>金額の単位が千円である</b>ことの裏取りです。検討の総原価は
+    {{ d.kei.ken }}件で {{ '{:,}'.format(d.make[3].sen) }} ＝ 1件あたり約
+    {{ '{:,.0f}'.format(d.make[3].sen / d.kei.ken) }} で、受注鑑の標準原価（億円台）と桁が合いません。
+    全件で比をとると 1000 のまわりに集まりました。
+    この画面は<b>千円のまま出し、円に直した値を併記</b>します。</p>
+  <p class="note">使われていない欄は出していません
+    （要望額 {{ d.kara.youbou }}件／販売手数料 {{ d.kara.tesuryo }}件／
+    ＣＤ総原価 {{ d.kara.cd }}件 ＝ いずれも値の入っている行がこれだけ）。</p>
+</div>
+
+<div class="card">
+  <div class="sec">費目ごと（{{ d.kei.ken }}製番ぶんの合計）</div>
+  <div class="scroll"><table>
+    <tr><th>費目</th><th class="r">千円</th><th class="r">円に直すと</th>
+        <th class="r">総原価に占める</th><th style="width:26%">　</th></tr>
+    {% for r in d.himoku %}
+    <tr><td>{{ r.nm }}</td><td class="r">{{ '{:,}'.format(r.sen) }}</td>
+      <td class="r">{{ '{:,}'.format(r.sen * 1000) }}</td>
+      <td class="r">{{ '{:.1f}%'.format(r.wari) }}</td>
+      <td><div class="bar"><i style="width:{{ r.wari }}%"></i></div></td></tr>
+    {% endfor %}
+    {% for r in d.make %}
+    <tr class="{{ 'grand' if loop.last else 'tot' }}"><td><b>{{ r.nm }}</b></td>
+      <td class="r">{{ '{:,}'.format(r.sen) }}</td>
+      <td class="r">{{ '{:,}'.format(r.sen * 1000) }}</td>
+      <td class="r"></td><td></td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">主材費が総原価の {{ '{:.1f}%'.format(d.himoku[0].wari) }} を占めます。
+    製造間接費と組立費がぴたり同じ額なのは、<b>製造間接費を組立費と同額で置いている</b>からと見えますが、
+    そう決めている規則までは確かめていません。</p>
+</div>
+
+<div class="card">
+  <div class="sec">年ごと（検討日の年）</div>
+  <div class="scroll"><table>
+    <tr><th>年</th><th class="r">製番</th><th class="r">検討の総原価（千円）</th></tr>
+    {% for r in d.nen %}
+    <tr><td>{{ r.nen }}</td><td class="r">{{ r.ken }}</td>
+      <td class="r">{{ '{:,}'.format(r.sou) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">取り込んだデータは 2026年9月8日までです。</p>
+</div>
+
+<div class="card">
+  <div class="sec">製番ごと（検討の総原価の大きい順・{{ d.seiban|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th>検討日</th><th class="r">検討の総原価</th>
+        <th class="r">標準原価（受注鑑）</th><th class="r">差</th>
+        <th class="r">受注予定金額</th><th class="r">売上金額</th></tr>
+    {% for r in d.seiban %}
+    <tr>
+      <td><a href="/seiban/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td>{{ r.kentou }}</td>
+      <td class="r">{{ '{:,}'.format(r.sou_en) }}</td>
+      <td class="r">{{ '{:,}'.format(r.hyojn) if r.hyojn else '' }}</td>
+      <td class="r">{{ '{:+,}'.format(r.sa) if r.sa is not none else '' }}</td>
+      <td class="r">{{ '{:,}'.format(r.jyotei) if r.jyotei else '' }}</td>
+      <td class="r">{{ '{:,}'.format(r.uri) if r.uri else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">「検討の総原価」は千円を円に直した値です。「差」は 標準原価 － 検討の総原価。
+    検討から受注までに変わったぶんで、<b>どちらが正しいという話ではありません</b>。
+    上から {{ d.kagiri }} 件までです。</p>
+</div>
+{% endblock %}

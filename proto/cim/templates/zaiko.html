@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}在庫（倉庫にあるもの）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>在庫（倉庫にあるもの）</h2>
+  <div class="path">在庫マスタ（ＦＺＩＫＭＰ {{ '{:,}'.format(d.kei.ken) }}件・部品コード {{ d.kei.buhin }}種類）。
+    <b>製番は {{ d.kei.seiban_ari }}件を除いて全件ブランク</b>＝製番に紐づかない共通在庫です
+    （営業所コードも {{ d.kei.eigyo_ari }}件を除いて全件ブランク）。</div>
+
+  <div class="note2">
+    <b>★ 「在庫金額」は現行プログラムが出していません。</b>
+    手元の原文を全部検索しましたが、<b>在庫数量×在庫部品単価 を金額にしている本はありません</b>
+    （棚卸表 Ｆ２０１５０ＰＰ は単価を列として刷るだけです）。<br>
+    そこでこの画面は、数量と単価は<b>そのまま</b>出し、掛けた値は
+    <b>「掛けてみた値」</b>とはっきり書いて出します。
+    単位の取り方（1本あたりか、100本あたりか等）は確かめていないので、
+    <b>会社の在庫金額としては扱わないでください。</b>
+  </div>
+
+  <div class="scroll"><table>
+    <tr><th>　</th><th class="r">掛けてみた値</th><th>中身</th></tr>
+    <tr class="tot"><td>在庫数量 × 在庫部品単価</td><td class="r">{{ '{:,}'.format(d.kei.kake) }}</td>
+        <td>いまの数</td></tr>
+    <tr><td>締在庫数 × 締部品単価</td><td class="r">{{ '{:,}'.format(d.kei.sime) }}</td>
+        <td>締めたときの数</td></tr>
+    <tr><td>棚卸在庫数 × 棚卸部品単価</td><td class="r">{{ '{:,}'.format(d.kei.tana) }}</td>
+        <td>棚卸の数</td></tr>
+  </table></div>
+  <p class="note">
+    <b>棚卸と締はまったく同じ値です</b>（違う行 {{ d.kei.tana_chigai }}件）。
+    Ｆ２０１１１ＰＢ が締の値をそのまま棚卸へ写しているのと合います。<br>
+    いまの在庫と締が違う行は <b>{{ '{:,}'.format(d.kei.sime_chigai) }}件</b>＝締めたあとに動いたものです。<br>
+    在庫数量がマイナスの行が <b>{{ d.kei.mainasu }}件</b>あります（下に出します）。</p>
+</div>
+
+<div class="card">
+  <div class="sec">品名ごと（掛けてみた値の大きい順・{{ d.hinmei|length }} 種類）</div>
+  <div class="scroll"><table>
+    <tr><th>品名</th><th class="r">行</th><th class="r">在庫数量</th><th class="r">掛けてみた値</th></tr>
+    {% for r in d.hinmei %}
+    <tr><td>{{ r.h }}</td><td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,.0f}'.format(r.su) }}</td>
+      <td class="r">{{ '{:,}'.format(r.kake) }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">仕入先ごと（掛けてみた値の大きい順・{{ d.shiire|length }} 社）</div>
+  <div class="scroll"><table>
+    <tr><th>コード</th><th>仕入先（取引先マスタ）</th><th class="r">行</th><th class="r">掛けてみた値</th></tr>
+    {% for r in d.shiire %}
+    <tr><td><code>{{ r.cd or '（なし）' }}</code></td>
+      <td>{% if r.cd %}<a href="/shiire/{{ r.cd }}">{{ r.nm or '（取引先マスタに無い）' }}</a>{% endif %}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.kake) }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">在庫数量がマイナスの行（{{ d.mainasu|length }} 件）</div>
+  {% if d.mainasu %}
+  <div class="scroll"><table>
+    <tr><th>部品コード</th><th>品名</th><th>型式</th><th class="r">在庫数量</th>
+        <th class="r">在庫部品単価</th><th class="r">締在庫数</th><th>仕入先</th><th>更新日</th></tr>
+    {% for r in d.mainasu %}
+    <tr><td><code>{{ r.buhncd or '（なし）' }}</code></td><td>{{ r.hinmei }}</td>
+      <td><span style="font-size:11px">{{ r.seikat }}</span></td>
+      <td class="r" style="color:var(--warn)"><b>{{ '{:,.0f}'.format(r.su) }}</b></td>
+      <td class="r">{{ '{:,.0f}'.format(r.tanka) }}</td>
+      <td class="r">{{ '{:,.0f}'.format(r.sime_su) }}</td>
+      <td>{{ r.shiire }}</td><td>{{ r.koshin }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">払い出しが先に立ったのか、入力の誤りかは<b>このデータだけでは分かりません</b>。
+    「マイナスになっている」とだけ出しています。更新日が古いものは長く残っているということです。</p>
+  {% else %}<div class="empty">マイナスの行はありません。</div>{% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">明細（掛けてみた値の大きい順・{{ d.gyo|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>部品コード</th><th>品名</th><th>型式</th><th class="r">在庫数量</th>
+        <th class="r">在庫部品単価</th><th class="r">掛けてみた値</th><th>仕入先</th><th>更新日</th></tr>
+    {% for r in d.gyo %}
+    <tr><td><code>{{ r.buhncd or '（なし）' }}</code></td><td>{{ r.hinmei }}</td>
+      <td><span style="font-size:11px">{{ r.seikat }}</span></td>
+      <td class="r">{{ '{:,.0f}'.format(r.su) }}</td>
+      <td class="r">{{ '{:,.0f}'.format(r.tanka) }}</td>
+      <td class="r">{{ '{:,}'.format(r.kake) }}</td>
+      <td>{{ r.shiire }}</td><td>{{ r.koshin }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">上から {{ d.kagiri }} 件までを出しています。</p>
+</div>
+{% endblock %}
