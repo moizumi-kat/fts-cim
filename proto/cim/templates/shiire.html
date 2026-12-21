@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}仕入先カルテ{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>仕入先カルテ</h2>
+  <div class="path">購買を<b>仕入先の側から</b>見ます。入庫の金額が大きい順に
+    {{ d.gyo|length }} 社。社名をクリックすると、その仕入先の中身が出ます。</div>
+  <div class="meta">
+    <span class="tag">入庫ぜんぶ {{ '{:,}'.format(d.kei.ken) }}件／{{ '{:,}'.format(d.kei.gaku) }}</span>
+    <span class="tag">部品手配 {{ '{:,}'.format(d.tehai_kei) }}件</span>
+  </div>
+  <p class="note">金額は<b>入庫数 × 入庫単価の合計</b>です。値引や返品は別の表
+    （支払累計）にあり、ここには混ぜていません。</p>
+</div>
+
+<div class="card">
+  <div class="sec">仕入先（入庫金額の大きい順）</div>
+  <div class="scroll"><table>
+    <tr><th>コード</th><th>仕入先</th><th class="r">入庫件数</th>
+        <th class="r">入庫金額</th><th class="r">部品手配</th><th>最新の入庫</th></tr>
+    {% for r in d.gyo %}
+    <tr>
+      <td><code>{{ r.cd }}</code></td>
+      <td><a href="/shiire/{{ r.cd }}">{{ r.nm or '（名前が引けません）' }}</a></td>
+      <td class="r">{{ '{:,}'.format(r.KEN) }}</td>
+      <td class="r">{{ '{:,}'.format(r.gaku) }}</td>
+      <td class="r">{{ '{:,}'.format(r.tehai) if r.tehai else '' }}</td>
+      <td>{{ r.saishin }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}

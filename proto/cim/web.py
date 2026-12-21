@@ -16,7 +16,7 @@ from flask import (Flask, render_template, request, redirect, url_for, abort,
 from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
 from . import chouhyou, jokyo
 from . import seiban as seibanmod
-from . import tantou, nouki
+from . import tantou, nouki, shiire
 from .db import connect
 
 app = Flask(__name__)
@@ -284,6 +284,20 @@ def jokyo_page():
 def _dasu_na(p):
     """「出す」ボタンの名前。帳票は帳票、それ以外は処理の記録。"""
     return '帳票を出す' if p.get('kind') == '帳票' else '動かしてみる（処理の記録）'
+
+
+# ------------------------------------------------------------ 仕入先カルテ
+@app.route('/shiire')
+def shiire_ichiran():
+    return render_template('shiire.html', d=shiire.ichiran(), **_nav(None))
+
+
+@app.route('/shiire/<cd>')
+def shiire_hitotsu(cd):
+    d = shiire.hitotsu(cd)
+    if not d:
+        abort(404)
+    return render_template('shiire_hito.html', d=d, **_nav(None))
 
 
 # ------------------------------------------------------------ 納期の見通し
