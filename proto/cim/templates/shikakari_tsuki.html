@@ -1,0 +1,52 @@
+<div class="card">
+  <div class="sec">{{ d.ym_h }} の中身</div>
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">項目</div><div class="kvv"><b>{{ '{:,}'.format(d.tsuki_kei.ken) }}</b>（製番 {{ d.tsuki_kei.seiban }}）</div></div>
+    <div class="kvr"><div class="kvl">受注金額</div><div class="kvv">{{ '{:,}'.format(d.tsuki_kei.jyutyu) }}</div></div>
+    <div class="kvr"><div class="kvl">鈑金発注</div><div class="kvv">{{ '{:,}'.format(d.tsuki_kei.ban) }}</div></div>
+    <div class="kvr"><div class="kvl">塗装発注</div><div class="kvv">{{ '{:,}'.format(d.tsuki_kei.tso) }}</div></div>
+    {% for x in d.tsuki_dan %}
+    <div class="kvr"><div class="kvl">{{ x.nm }}</div><div class="kvv">{{ '{:,}'.format(x.ken) }}</div></div>
+    {% endfor %}
+  </div>
+
+  <div class="sec2">製品区分ごと</div>
+  <div class="scroll"><table>
+    <tr><th>区分</th><th>製品区分（製品区分マスタ）</th><th class="r">項目</th><th class="r">受注金額</th></tr>
+    {% for r in d.seihin %}
+    <tr><td><code>{{ r.cd }}</code></td><td>{{ r.nm or '（マスタに無い）' }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td><td class="r">{{ '{:,}'.format(r.gaku) }}</td></tr>
+    {% endfor %}
+  </table></div>
+
+  <div class="sec2">組立指示職場ごと</div>
+  <div class="scroll"><table>
+    <tr><th>コード</th><th>職場（組織マスタ）</th><th class="r">項目</th><th class="r">受注金額</th></tr>
+    {% for r in d.shokuba %}
+    <tr><td><code>{{ r.cd or '（なし）' }}</code></td>
+      <td>{% if r.cd %}<a href="/shokuba/{{ r.cd }}">{{ r.nm or '（組織マスタに無い）' }}</a>{% endif %}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td><td class="r">{{ '{:,}'.format(r.gaku) }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">{{ d.ym_h }} の製番ごと（受注金額の大きい順・{{ d.seiban_gyo|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th class="r">項目</th><th class="r">受注金額</th>
+        <th class="r">鈑金発注</th><th class="r">塗装発注</th><th class="r">組立完了</th></tr>
+    {% for r in d.seiban_gyo %}
+    <tr>
+      <td><a href="/seiban/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.gaku) }}</td>
+      <td class="r">{{ '{:,}'.format(r.ban) if r.ban else '' }}</td>
+      <td class="r">{{ '{:,}'.format(r.tso) if r.tso else '' }}</td>
+      <td class="r">{{ '{:,}'.format(r.kumi) }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">「組立完了」はその製番の項目のうち組立完了実績日が入っている数です。
+    上から {{ d.kagiri }} 件までを出しています。</p>
+</div>

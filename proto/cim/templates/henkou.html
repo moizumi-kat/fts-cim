@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}客先変更請求{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>客先変更請求</h2>
+  <div class="path">受注のあとに起きた変更と、客先への請求。
+    客先変更請求管理ファイル（ＫＹＡＫＵＴＦＰ {{ '{:,}'.format(d.kei.ken) }}件）。
+    1件の請求に<b>変更の明細が{{ d.kazu }}組</b>（変更日・変更項目・変更内容・責任部所・変更工数・変更費用）入っています。</div>
+  <div class="meta">
+    <span class="tag">請求 {{ '{:,}'.format(d.kei.ken) }}件</span>
+    <span class="tag">製番 {{ '{:,}'.format(d.kei.seiban) }}</span>
+    <span class="tag">変更の明細 {{ '{:,}'.format(d.kei.meisai) }}</span>
+    <span class="tag">変更費用 {{ '{:,}'.format(d.kei.hiyou) }}</span>
+    <span class="tag">変更工数 {{ '{:,.1f}'.format(d.kei.kosu) }}</span>
+  </div>
+  <p class="note"><b>1行＝1製番ではありません。</b>鍵は 製番＋管理番号１＋管理番号２＋枝番号 で
+    （この4つで重複ゼロ）、<b>1件の請求につき1行</b>です。
+    {{ '{:,}'.format(d.kei.ken) }}件の請求が {{ '{:,}'.format(d.kei.seiban) }}製番にかかっていて、
+    いちばん多い製番で25件あります。下の表は<b>製番でまとめた</b>ものです。<br>
+    受注金額はその請求の時点の額で行ごとに違うので<b>足していません</b>
+    （いちばん新しい請求の時点の額を出します）。<br>
+    このファイルは<b>客先に請求する変更</b>のものなので、責任部所は
+    {{ '{:,}'.format(d.kei.ken) }}件すべて「客先」です。
+    <b>社内の責任で起きた変更はここには入っていません。</b>
+    「変更の全体像」ではなく「客先請求ぶん」としてご覧ください。</p>
+</div>
+
+<div class="card">
+  <div class="sec">★ 使っていない枠に前の値が残っていました（数え方）</div>
+  <div class="scroll"><table>
+    <tr><th>数え方</th><th class="r">変更費用</th><th class="r">変更工数</th></tr>
+    <tr><td>{{ d.kazu }}組を素直に足す</td>
+      <td class="r">{{ '{:,}'.format(d.nama.hiyou) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(d.nama.kosu) }}</td></tr>
+    <tr class="grand"><td><b>変更日が入っている枠だけ足す</b>（この画面）</td>
+      <td class="r">{{ '{:,}'.format(d.kei.hiyou) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(d.kei.kosu) }}</td></tr>
+  </table></div>
+  <p class="note">素直に足すと<b>{{ '{:.1f}'.format(d.nama.hiyou / d.kei.hiyou) }}倍</b>になります。
+    変更日が入っていない枠にも工数・費用が残っているためです。</p>
+
+  <div class="sec2">「変更日のある枠だけが有効」で正しいことを、別の欄で確かめました</div>
+  <div class="scroll"><table>
+    <tr><th>くらべたもの</th><th class="r">製番</th></tr>
+    <tr><td>ぜんぶ</td><td class="r">{{ '{:,}'.format(d.awase.ken) }}</td></tr>
+    <tr class="tot"><td><b>変更回数 ＝ 変更日のある明細の数</b>（ぴたり一致）</td>
+        <td class="r">{{ '{:,}'.format(d.awase.onaji) }}</td></tr>
+    <tr><td>食い違い</td><td class="r">{% if d.awase.chigau %}<b>{{ d.awase.chigau }}</b>{% else %}0{% endif %}</td></tr>
+    <tr><td>変更回数が {{ d.kazu }} を超える（枠が足りない）</td><td class="r">{{ d.awase.koeru }}</td></tr>
+  </table></div>
+  {% if d.koeru_gyo %}
+  <p class="note">枠が足りない製番：{% for r in d.koeru_gyo %}<a href="/henkou/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a>（変更回数 {{ r.HENKAI }}）{% if not loop.last %}／{% endif %}{% endfor %}。
+    {{ d.kazu }}回目から先は<b>このファイルに入りません</b>ので、上の費用は少なめに出ています。</p>
+  {% endif %}
+  <p class="note">「対応部所」という欄もありますが、実データでは <b>0 かその明細自身の番号</b>しか入っておらず
+    （それ以外の値は0件）、部所コードとして使われていません。意味が分からないので出していません。</p>
+</div>
+
+<div class="card">
+  <div class="sec">年ごと（1回目の変更日の年）</div>
+  <div class="scroll"><table>
+    <tr><th>年</th><th class="r">請求</th><th class="r">製番</th><th class="r">変更費用</th></tr>
+    {% for r in d.nen %}
+    <tr><td>{{ r.nen }}</td><td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.seiban) }}</td>
+      <td class="r">{{ '{:,}'.format(r.hiyou) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">取り込んだデータは 2026年9月8日までです。2026年は年の途中までの数字です。</p>
+
+  <div class="sec2">変更回数ごとの製番数</div>
+  <div class="scroll"><table>
+    <tr><th>1件の請求の変更回数</th>{% for r in d.kaisu %}<th class="r">{{ r.k }}</th>{% endfor %}</tr>
+    <tr><td>請求</td>{% for r in d.kaisu %}<td class="r">{{ '{:,}'.format(r.ken) }}</td>{% endfor %}</tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">製番ごと（変更費用の大きい順・{{ d.seiban|length }} 製番）</div>
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th class="r">請求</th><th class="r">変更回数</th>
+        <th class="r">明細</th><th class="r">変更費用</th><th class="r">変更工数</th></tr>
+    {% for r in d.seiban %}
+    <tr>
+      <td><a href="/henkou/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td class="r">{{ r.seikyu }}</td>
+      <td class="r">{{ r.henkai }}</td>
+      <td class="r">{{ r.meisai }}</td>
+      <td class="r">{{ '{:,}'.format(r.hiyou) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu) if r.kosu else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">製番をクリックすると、その製番の変更明細（何を変えたか）が出ます。
+    上から {{ d.kagiri }} 件までです。</p>
+</div>
+{% endblock %}

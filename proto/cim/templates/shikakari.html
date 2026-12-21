@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}仕掛（月末に工場に残っていたもの）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>仕掛（月末に工場に残っていたもの）</h2>
+  <div class="path">仕掛データ連携累積ファイル（ＳＩＫＲＵＦＰ {{ '{:,}'.format(d.kei.ken) }}件・
+    製番 {{ d.kei.seiban }}）。<b>仕掛確定年月度＋製番＋項目</b>で1行（重複ゼロを実測）。
+    いま入っているのは 2026年7月度〜10月度 の4か月分です。</div>
+
+  <div class="note2">
+    <b>★ この画面に「仕掛評価額」は出しません。</b>
+    この表には ハーネス／機器取付／配線／検査 × 労務／材料 の<b>仕掛率と評価額</b>、
+    それに<b>仕掛評価額合計</b>の欄がありますが、
+    <b>{{ d.hyoka_retsu }}欄すべてが 1件残らず 0</b> です
+    （いま数え直して、値の入っている行 {{ d.hyoka_aru }} 件）。<br>
+    取り込みの不具合ではないことを<b>元データの生バイトで確かめました</b>。
+    SFL.zip の SIKRUFP.SFL（レコード長286・有効3,005件）を直に読むと、
+    受注金額は <code>00001721000c</code>＝1,721,000、鈑金発注額は
+    <code>000196360c</code>＝196,360 と入っているのに、
+    仕掛評価額は <code>000000000c</code>＝パック10進のゼロそのものでした。
+    ＝ <b>現行でもここは埋めていません。</b><br>
+    そこで出せるのは <b>受注金額</b>（その項目をいくらで受注したか）と
+    <b>鈑金発注金額・塗装発注金額</b>（外注に出した実額）の3つだけです。
+    受注金額は<b>仕掛の評価額ではありません</b>。
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">月ごと</div>
+  <div class="scroll"><table>
+    <tr><th>年月度</th><th class="r">項目</th><th class="r">製番</th><th class="r">受注金額</th>
+        <th class="r">鈑金発注</th><th class="r">塗装発注</th>
+        {% for x in d.tsuki[0].dan %}<th class="r">{{ x.nm }}</th>{% endfor %}</tr>
+    {% for t in d.tsuki %}
+    <tr>
+      <td><a href="/shikakari/{{ t.ym }}">{{ t.ym_h }}</a></td>
+      <td class="r">{{ '{:,}'.format(t.ken) }}</td>
+      <td class="r">{{ t.seiban }}</td>
+      <td class="r">{{ '{:,}'.format(t.jyutyu) }}</td>
+      <td class="r">{{ '{:,}'.format(t.ban) }}</td>
+      <td class="r">{{ '{:,}'.format(t.tso) }}</td>
+      {% for x in t.dan %}<td class="r">{{ '{:,}'.format(x.ken) }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">「鈑金入荷・塗装入荷・組立完了」は、その段の日付が入っている項目の数です。
+    鈑金入荷はどの月も全件＝<b>鈑金を通ったものがここに載る</b>と読めます。</p>
+</div>
+
+{% include "shikakari_tsuki.html" %}
+{% endblock %}

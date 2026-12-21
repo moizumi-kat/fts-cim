@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ d.seiban_h }} の変更{% endblock %}
+{% block main %}
+<div class="card">
+  <div class="crumb"><a href="/henkou">客先変更請求</a> ＞ <code>{{ d.seiban_h }}</code></div>
+  <h2>{{ d.kenmei or ('製番 ' ~ d.seiban_h) }}</h2>
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">請求</div><div class="kvv"><b>{{ d.seikyu_kazu }}</b> 件</div></div>
+    <div class="kvr"><div class="kvl">変更回数</div><div class="kvv">{{ d.henkai }} 回（明細 {{ d.meisai }}）</div></div>
+    <div class="kvr"><div class="kvl">変更費用</div><div class="kvv"><b>{{ '{:,}'.format(d.hiyou) }}</b></div></div>
+    <div class="kvr"><div class="kvl">変更工数</div><div class="kvv">{{ '{:,.1f}'.format(d.kosu) if d.kosu else '（なし）' }}</div></div>
+    <div class="kvr"><div class="kvl">設計担当</div><div class="kvv">{{ d.tantou }}</div></div>
+    <div class="kvr"><div class="kvl">受注金額</div><div class="kvv">{{ '{:,}'.format(d.jyukin) }}
+      <span style="color:var(--sub)">（いちばん新しい請求の時点）</span></div></div>
+  </div>
+  <div class="meta">
+    <a class="tag" href="/seiban/{{ d.seiban }}">製番カルテ</a>
+    <a class="tag" href="/go/S/{{ d.seiban }}">工程進捗</a>
+  </div>
+  <p class="note">受注金額は請求のたびに違う（変更で増減する）ので<b>足していません</b>。
+  {% if d.kirete %}<br><b>このファイルの枠は1件の請求につき {{ d.kazu }} 組までです。</b>
+    変更回数が {{ d.kazu }} を超える請求があり、{{ d.kazu }} 回目より先はここに入っていません
+    ＝ 上の費用・工数は<b>少なめ</b>です。{% endif %}</p>
+</div>
+
+{% for s in d.seikyu %}
+<div class="card">
+  <div class="sec">請求 {{ loop.index }} ／ {{ d.seikyu_kazu }}　<code>管理 {{ s.kanri }}</code></div>
+  <div class="meta">
+    <span class="tag">変更回数 {{ s.henkai }}</span>
+    <span class="tag">明細 {{ s.gyo|length }}</span>
+    <span class="tag">変更費用 {{ '{:,}'.format(s.hiyou) }}</span>
+    {% if s.kosu %}<span class="tag">変更工数 {{ '{:,.1f}'.format(s.kosu) }}</span>{% endif %}
+    <span class="tag">受注金額 {{ '{:,}'.format(s.jyukin) }}</span>
+    <span class="tag">設計担当 {{ s.tantou }}</span>
+    {% if s.kirete %}<span class="tag w">変更回数 {{ s.henkai }} ＞ 枠 {{ d.kazu }}（以降は未収録）</span>{% endif %}
+  </div>
+  {% if s.gyo %}
+  <div class="scroll"><table>
+    <tr><th>№</th><th>変更日</th><th>変更内容</th><th>変更項目</th>
+        <th>責任</th><th class="r">工数</th><th class="r">費用</th></tr>
+    {% for g in s.gyo %}
+    <tr>
+      <td class="r">{{ g.no }}</td>
+      <td>{{ g.hi }}</td>
+      <td>{{ g.naiyou }}</td>
+      <td><span style="font-size:11px;color:var(--sub)">{{ g.koumoku }}</span></td>
+      <td>{{ g.sekinin }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.kosu) if g.kosu else '' }}</td>
+      <td class="r">{{ '{:,}'.format(g.hiyou) if g.hiyou else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">変更の明細がありません。</div>{% endif %}
+</div>
+{% endfor %}
+
+<div class="card">
+  <p class="note">「変更項目」は、その変更がかかった受注項目の番号です。
+    費用が空の明細は、請求に至らなかったか、別の明細にまとめて請求したものと見られます
+    （このデータだけでは分かりません）。</p>
+</div>
+{% endblock %}

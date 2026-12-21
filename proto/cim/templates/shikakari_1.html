@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ d.ym_h }} の仕掛{% endblock %}
+{% block main %}
+<div class="card">
+  <div class="crumb"><a href="/shikakari">仕掛</a> ＞ {{ d.ym_h }}</div>
+  <h2>{{ d.ym_h }} の仕掛</h2>
+  <p class="note">金額は<b>受注金額</b>と<b>外注への発注金額</b>です。
+    仕掛評価額の欄は元データでも 0 のため出していません（<a href="/shikakari">仕掛</a>に理由）。</p>
+</div>
+{% include "shikakari_tsuki.html" %}
+{% endblock %}
