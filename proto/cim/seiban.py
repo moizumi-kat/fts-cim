@@ -197,13 +197,24 @@ def karute(seiban):
                           % Q('SEIBAN'), (s,))
 
         # ── 売上：計上
-        d['uriage_kazu'] = _kazu(con, 'ZKEIJOFP', s)
+        #   ★2026-12-21 直した。ここは ＺＫＥＩＪＯＦＰ を「売上 計上」として
+        #     読んでいたが、ＺＫＥＩＪＯＦＰ は **増減実績計上ファイル**で
+        #     売上のファイルではない（製番 3-21113 で 1,973件・996,635,824 に
+        #     なり、受注鑑の売上 151,033,824 と桁が合わなかった）。
+        #     売上計上ファイルは **ＵＫＥＩＪＯＦＰ**。両方を別々に出す。
+        d['uriage_kazu'] = _kazu(con, 'UKEIJOFP', s)
         d['uriage'] = _q(con, cimdb.kagiri_sql(
             'SELECT %s AS HI, COUNT(*) AS KEN, SUM(%s) AS GAKU'
-            ' FROM ZKEIJOFP WHERE %s = ? GROUP BY %s ORDER BY %s DESC'
+            ' FROM UKEIJOFP WHERE %s = ? GROUP BY %s ORDER BY %s DESC'
             % (Q('JKHIZK'), Q('JKGAKU'), Q('SEIBAN'), Q('JKHIZK'),
                Q('JKHIZK')), 10), (s,))
-        for r in d['uriage']:
+        d['zougen_kazu'] = _kazu(con, 'ZKEIJOFP', s)
+        d['zougen'] = _q(con, cimdb.kagiri_sql(
+            'SELECT %s AS HI, COUNT(*) AS KEN, SUM(%s) AS GAKU'
+            ' FROM ZKEIJOFP WHERE %s = ? GROUP BY %s ORDER BY %s DESC'
+            % (Q('JKHIZK'), Q('ZGAKU'), Q('SEIBAN'), Q('JKHIZK'),
+               Q('JKHIZK')), 10), (s,))
+        for r in d['uriage'] + d['zougen']:
             r['hi_h'] = repo.dt(r.get('HI'))
         d['yomenai'] = list(_SHIPPAI)
         return d

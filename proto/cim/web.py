@@ -17,6 +17,7 @@ from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
 from . import chouhyou, jokyo
 from . import seiban as seibanmod
 from . import tantou, nouki, shiire, sekkei, unit, shikakari, henkou
+from . import uriage
 from .db import connect
 
 app = Flask(__name__)
@@ -290,6 +291,11 @@ def _dasu_na(p):
 @app.route('/sekkei')
 def sekkei_susumi():
     return render_template('sekkei.html', d=sekkei.susumi(), **_nav(None))
+
+
+@app.route('/uriage')
+def uriage_page():
+    return render_template('uriage.html', d=uriage.ichiran(), **_nav(None))
 
 
 @app.route('/shikakari')

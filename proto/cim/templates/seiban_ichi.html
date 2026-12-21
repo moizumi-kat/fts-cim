@@ -146,7 +146,16 @@
 
 {# ── 売上 ───────────────────────────────── #}
 <div class="card">
-  <div class="sec">売上　計上 {{ '{:,}'.format(d.uriage_kazu) }} 件</div>
+  <div class="sec">売上</div>
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">売上金額</div><div class="kvv">
+      {% if d.jutyu %}<b>{{ '{:,}'.format(d.jutyu.URIKIN|int) if d.jutyu.URIKIN else 0 }}</b>
+        （{{ d.jutyu.URIKSU or 0 }}回）<span style="color:var(--sub)">受注鑑</span>
+      {% else %}（受注鑑にありません）{% endif %}</div></div>
+    <div class="kvr"><div class="kvl">売上計上</div><div class="kvv">{{ '{:,}'.format(d.uriage_kazu) }} 件</div></div>
+    <div class="kvr"><div class="kvl">増減実績計上</div><div class="kvv">{{ '{:,}'.format(d.zougen_kazu) }} 件</div></div>
+  </div>
+  <div class="sec2">売上計上（ＵＫＥＩＪＯＦＰ）</div>
   {% if d.uriage %}
   <div class="scroll"><table>
     <tr><th>実績計上日付</th><th class="r">件数</th><th class="r">受注予定金額の計</th></tr>
@@ -155,7 +164,22 @@
       <td class="r">{{ '{:,}'.format(r.GAKU|int) if r.GAKU else '' }}</td></tr>
     {% endfor %}
   </table></div>
-  <p class="note">計上日ごとにまとめた新しい順 {{ d.uriage|length }} 件（ＺＫＥＩＪＯＦＰ）。</p>
   {% else %}<div class="empty">売上計上がありません。</div>{% endif %}
+
+  <div class="sec2">増減実績計上（ＺＫＥＩＪＯＦＰ）</div>
+  {% if d.zougen %}
+  <div class="scroll"><table>
+    <tr><th>実績計上日付</th><th class="r">件数</th><th class="r">増減金額の計</th></tr>
+    {% for r in d.zougen %}
+    <tr><td>{{ r.hi_h }}</td><td class="r">{{ '{:,}'.format(r.KEN) }}</td>
+      <td class="r">{{ '{:,}'.format(r.GAKU|int) if r.GAKU else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">増減実績計上がありません。</div>{% endif %}
+  <p class="note">どちらも計上日ごとにまとめた新しい順 10 件までです。<br>
+    <b>2026-12-21 に直しました。</b>ここは増減実績計上ファイル（ＺＫＥＩＪＯＦＰ）を
+    「売上 計上」として出していましたが、<b>これは売上のファイルではありません</b>
+    （この製番で件数も金額も桁が合いませんでした）。売上計上ファイルは
+    ＵＫＥＩＪＯＦＰ です。会社ぜんたいは <a href="/uriage">売上</a> にあります。</p>
 </div>
 {% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}売上（受注と売上）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>売上（受注と売上）</h2>
+  <div class="path">受注鑑（ＡＪＵＧＦＰ {{ '{:,}'.format(d.kei.ken) }}製番・重複ゼロ）から見た、
+    受注予定と売上の立ち方。受注先の名前は取引先マスタ、部所名は組織マスタから引いています。</div>
+  <div class="scroll"><table>
+    <tr><th>　</th><th class="r">製番</th><th class="r">金額</th></tr>
+    <tr class="grand"><td>受注予定金額</td><td class="r">{{ '{:,}'.format(d.kei.ken) }}</td>
+        <td class="r">{{ '{:,}'.format(d.kei.yotei) }}</td></tr>
+    <tr class="tot"><td>売上が立っている</td><td class="r">{{ '{:,}'.format(d.kei.uriari) }}</td>
+        <td class="r">{{ '{:,}'.format(d.kei.uri) }}</td></tr>
+    <tr><td>まだ立っていない</td><td class="r">{{ '{:,}'.format(d.kei.urinashi) }}</td>
+        <td class="r"><a href="/nouki">納期の見通し</a>へ</td></tr>
+    <tr><td>標準原価（受注鑑の欄）</td><td class="r"></td>
+        <td class="r">{{ '{:,}'.format(d.kei.hyojn) }}</td></tr>
+  </table></div>
+  <p class="note">受注予定金額と売上金額の差は、まだ売上が立っていない製番のぶんと、
+    受注後の増減のぶんが混ざります。<b>どちらがいくらかは、この2つの欄だけでは分けられません。</b></p>
+</div>
+
+<div class="card">
+  <div class="sec">★ 入金・回収の画面は作れませんでした（欄が空でした）</div>
+  <div class="scroll"><table>
+    <tr><th>欄</th><th class="r">件数</th><th>中身</th></tr>
+    <tr><td>受注鑑回収用ファイル（ＪＹＵＣＵＧＦＰ）</td>
+        <td class="r">{{ '{:,}'.format(d.nyukin.ken) }}</td><td>製番ごと1行</td></tr>
+    <tr><td>　うち 入金日が入っている</td><td class="r">{{ d.nyukin.hi }}</td>
+        <td>{% if d.nyukin.hi %}　{% else %}<b>全件 0</b>{% endif %}</td></tr>
+    <tr><td>　うち 入金フラグが立っている</td><td class="r">{{ d.nyukin.flg }}</td>
+        <td>{% if d.nyukin.flg %}　{% else %}<b>全件 空白</b>{% endif %}</td></tr>
+    <tr><td>入金情報ファイル（ＮＹＫＩＮＦＰ）</td><td class="r">0</td><td>空</td></tr>
+    <tr><td>入金情報更新ログ（ＮＹＫＬＦＰ）</td><td class="r">{{ d.nyukin.log }}</td>
+        <td>2020〜2021年ぶんの入金日が「正常」で並ぶだけ。作成日は全件 2026-09-01
+            ＝ <b>一度きりの一括更新の記録</b></td></tr>
+  </table></div>
+  <p class="note">日々の回収状況は入っていないので、<b>「入金・回収」の画面は作っていません</b>。
+    この表は画面を開くたびに数え直しているので、入金が入り始めれば数字が変わります。</p>
+
+  <div class="sec2">回収用ファイルは受注鑑より遅れています</div>
+  <p class="note">同じ製番の売上金額をくらべると <b>{{ d.kaishu.chigau }}製番で食い違い</b>
+    （いちばん大きい差 {{ '{:,}'.format(d.kaishu.sa) }}）。{{ d.kaishu.nai }}製番は回収用にありません。
+    回収用は別のタイミングで作った控えなので、この画面は<b>受注鑑のほうを正</b>として使っています。</p>
+</div>
+
+<div class="card">
+  <div class="sec">部所ごと（売上の大きい順）</div>
+  <div class="scroll"><table>
+    <tr><th>部所</th><th>名前（組織マスタ）</th><th class="r">製番</th><th class="r">売上あり</th>
+        <th class="r">受注予定金額</th><th class="r">売上金額</th></tr>
+    {% for r in d.busyo %}
+    <tr><td><code>{{ r.cd }}</code></td><td>{{ r.nm or '（組織マスタに無い）' }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.uriari) }}</td>
+      <td class="r">{{ '{:,}'.format(r.yotei) }}</td>
+      <td class="r">{{ '{:,}'.format(r.uri) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">人ごとの内訳は <a href="/tantou">担当者カルテ</a> にあります。</p>
+</div>
+
+<div class="card">
+  <div class="sec">受注先ごと（売上の大きい順・{{ d.saki|length }} 社）</div>
+  <div class="scroll"><table>
+    <tr><th>コード</th><th>受注先（取引先マスタ）</th><th class="r">製番</th>
+        <th class="r">受注予定金額</th><th class="r">売上金額</th></tr>
+    {% for r in d.saki %}
+    <tr><td><code>{{ r.cd }}</code></td><td>{{ r.nm or '（取引先マスタに無い）' }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.yotei) }}</td>
+      <td class="r">{{ '{:,}'.format(r.uri) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">上から {{ d.kagiri }} 社までを出しています。</p>
+</div>
+
+<div class="card">
+  <div class="sec">売上回数ごと</div>
+  <div class="scroll"><table>
+    <tr><th>売上回数</th>{% for r in d.kaisu %}<th class="r">{{ r.k }}</th>{% endfor %}</tr>
+    <tr><td>製番</td>{% for r in d.kaisu %}<td class="r">{{ '{:,}'.format(r.ken) }}</td>{% endfor %}</tr>
+  </table></div>
+  <p class="note">0回 ＝ まだ売上が立っていない製番です（<a href="/nouki">納期の見通し</a>）。
+    1つの製番を何回かに分けて売り上げているのが分かります。</p>
+</div>
+
+<div class="card">
+  <div class="sec">製番ごと（売上の大きい順・{{ d.seiban|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th>受注先</th><th>部所</th>
+        <th class="r">受注予定金額</th><th class="r">売上金額</th><th class="r">売上回数</th><th>最終納期</th></tr>
+    {% for r in d.seiban %}
+    <tr>
+      <td><a href="/seiban/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td>{{ r.saki }}</td>
+      <td>{{ r.busyo }}</td>
+      <td class="r">{{ '{:,}'.format(r.yotei) }}</td>
+      <td class="r">{{ '{:,}'.format(r.uri) }}</td>
+      <td class="r">{{ r.kaisu }}</td>
+      <td>{{ r.nouki }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">上から {{ d.kagiri }} 件までを出しています。</p>
+</div>
+{% endblock %}
