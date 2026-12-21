@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}設計工数（標準と実績）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>設計工数（標準と実績）</h2>
+  <div class="path">製番別設計実績ファイル（ＣＳＴＬＦＰ {{ '{:,}'.format(d.zen.ken) }}製番）。
+    打図・承図・製図のそれぞれに<b>標準工数</b>と<b>新規実績工数・変更実績工数</b>が入っています。</div>
+  <p class="note">標準工数は仕事を始めるときに置いた値、実績工数は実際にかかった時間です。
+    まだ終わっていない製番は実績が積み上がり切っていないので、<b>売上が立っている製番（＝終わっているもの）</b>
+    と分けて出します。</p>
+</div>
+
+<div class="card">
+  <div class="sec">売上が立っている製番（{{ '{:,}'.format(d.uriari.ken) }}製番）</div>
+  <div class="scroll"><table>
+    <tr><th>　</th><th class="r">標準工数</th><th class="r">新規実績</th><th class="r">変更実績</th>
+        <th class="r">実績 計</th><th class="r">標準に対して</th></tr>
+    {% for g in d.uriari.gyo %}
+    <tr><td>{{ g.nm }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.hyojun) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.shinki) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.henko) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.jisseki) }}</td>
+      <td class="r">{{ '{:.1f}%'.format(g.wari) if g.wari is not none else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">実績が標準より小さく出ています。標準工数が見込みより大きく置かれているのか、
+    設計の一部を外に出していて社内の工数に乗らないのか、別の理由なのかは
+    <b>このデータだけでは分かりません</b>。数字だけを出しています。</p>
+
+  <div class="sec">まだ売上が立っていない製番（{{ '{:,}'.format(d.urinashi.ken) }}製番・まだ途中）</div>
+  <div class="scroll"><table>
+    <tr><th>　</th><th class="r">標準工数</th><th class="r">新規実績</th><th class="r">変更実績</th>
+        <th class="r">実績 計</th><th class="r">標準に対して</th></tr>
+    {% for g in d.urinashi.gyo %}
+    <tr><td>{{ g.nm }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.hyojun) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.shinki) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.henko) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(g.jisseki) }}</td>
+      <td class="r">{{ '{:.1f}%'.format(g.wari) if g.wari is not none else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">★この表と作業実績ファイルを突き合わせました（裏取り）</div>
+  <div class="path">ＣＳＴＬＦＰ の実績欄が、作業実績ファイル（ＣＪＩＳＦＰ）のどの作業の合計なのかは
+    どこにも書いてありません。そこで<b>全製番で足し合わせて確かめました</b>。
+    この表は画面を開くたびに実データで数え直しています。</div>
+  <div class="meta">
+    <span class="tag">くらべた数 {{ '{:,}'.format(d.awase_kei) }}（{{ '{:,}'.format(d.zen.ken) }}製番 × 6欄）</span>
+    {% if d.awase_chigau %}<span class="tag w">食い違い {{ d.awase_chigau }}</span>
+    {% else %}<span class="tag g">食い違い なし</span>{% endif %}
+  </div>
+  <div class="scroll"><table>
+    <tr><th>ＣＳＴＬＦＰ の欄</th><th>作業実績ファイルの作業</th>
+        <th class="r">ＣＳＴＬＦＰ 計</th><th class="r">ＣＪＩＳＦＰ 計</th><th class="r">食い違う製番</th></tr>
+    {% for a in d.awase %}
+    <tr>
+      <td>{{ a.nm }}<br><code>{{ a.col }}</code></td>
+      <td>{% for s in a.sagyo %}{{ s }}{% if not loop.last %}＋{% endif %}{% endfor %}</td>
+      <td class="r">{{ '{:,.1f}'.format(a.cstl) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(a.cjis) }}</td>
+      <td class="r">{% if a.chigau %}<b>{{ a.chigau }}</b>{% else %}0{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% if d.awase_chigau %}
+  <div class="sec2">食い違った製番</div>
+  <div class="scroll"><table>
+    <tr><th>欄</th><th>製番</th><th class="r">ＣＳＴＬＦＰ</th><th class="r">作業実績の合計</th><th class="r">差</th></tr>
+    {% for a in d.awase %}{% for x in a.kuwashiku %}
+    <tr><td>{{ a.nm }}</td>
+      <td><a href="/seiban/{{ x.seiban }}"><code>{{ x.seiban_h }}</code></a></td>
+      <td class="r">{{ '{:,.1f}'.format(x.t) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(x.j) }}</td>
+      <td class="r">{{ '{:+,.1f}'.format(x.j - x.t) }}</td></tr>
+    {% endfor %}{% endfor %}
+  </table></div>
+  <p class="note">どちらが正しいかは分からないので<b>直していません</b>。
+    残りの {{ '{:,}'.format(d.awase_kei - d.awase_chigau) }} はぴたりと一致します。</p>
+  {% else %}
+  <p class="note">{{ '{:,}'.format(d.awase_kei) }} ぜんぶがぴたりと一致しました。</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">製番ごと（売上が立っている製番・実績工数の多い順・{{ d.seiban|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th class="r">標準工数</th><th class="r">実績工数</th>
+        <th class="r">標準に対して</th></tr>
+    {% for r in d.seiban %}
+    <tr><td><a href="/seiban/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.hyojun) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.jisseki) }}</td>
+      <td class="r">{{ '{:.1f}%'.format(r.wari) if r.wari is not none else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">打図・承図・製図の3つを合わせた数です。上から {{ d.kagiri }} 件までを出しています。</p>
+</div>
+{% endblock %}

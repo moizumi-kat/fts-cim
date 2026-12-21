@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}設計・製造の進み具合{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>設計・製造の進み具合</h2>
+  <div class="path">作業実績ファイル（ＣＪＩＳＦＰ {{ '{:,}'.format(d.kazu.zen) }}件）を
+    会社ぜんたいで見ます。製番1つぶんの工程進捗は
+    <a href="/seiban">製番カルテ</a>と営業日報照会の「工程進捗」にあります。</div>
+
+  <div class="sec">まず、数をどう分けたか</div>
+  <div class="scroll"><table>
+    <tr><th>　</th><th class="r">件数</th><th>中身</th></tr>
+    <tr class="grand"><td>作業実績ファイル ぜんぶ</td><td class="r">{{ '{:,}'.format(d.kazu.zen) }}</td><td></td></tr>
+    <tr><td>　項目ごとの図面状況の行</td><td class="r">{{ '{:,}'.format(d.kazu.zumen_gyo) }}</td>
+        <td>作業コード 0000。製番＋項目にちょうど1本で、<b>作業の行ではありません</b></td></tr>
+    <tr><td>　　うち 取消になった項目</td><td class="r">{{ '{:,}'.format(d.kazu.torikeshi) }}</td>
+        <td><b>取消区分は項目に付きます</b>（取消区分 1 の行は全部この 0000 の行でした）</td></tr>
+    <tr class="tot"><td>　作業の行</td><td class="r">{{ '{:,}'.format(d.kazu.sagyo) }}</td><td></td></tr>
+    <tr><td>　　取消になった項目の作業</td><td class="r">{{ '{:,}'.format(d.kazu.tori_sagyo) }}</td>
+        <td>行そのものには取消の印が付きません。<b>残っている作業からは外します</b></td></tr>
+    <tr class="tot"><td>　　生きている項目の作業</td><td class="r">{{ '{:,}'.format(d.kazu.iki_sagyo) }}</td><td></td></tr>
+    <tr><td>　　　完了実績日が入っている</td><td class="r">{{ '{:,}'.format(d.kazu.kanryo) }}</td><td></td></tr>
+    <tr><td>　　　まだ完了していない</td><td class="r">{{ '{:,}'.format(d.kazu.mikan) }}</td><td></td></tr>
+    <tr><td>　　　　うち 指示がまだ出ていない</td><td class="r">{{ '{:,}'.format(d.kazu.shiji_nashi) }}</td>
+        <td>指示日が空。行だけ先に立っているもの</td></tr>
+    <tr><td>　　　　うち 指示が出ている</td><td class="r">{{ '{:,}'.format(d.kazu.shiji_ari) }}</td><td></td></tr>
+    <tr><td>　　　　　うち 製番の売上が立っている</td><td class="r">{{ '{:,}'.format(d.kazu.nokori_uriari) }}</td>
+        <td>仕事は終わっていて、記録が閉じていないだけと見られます</td></tr>
+    <tr class="grand"><td>　　　　　うち まだ売上が立っていない ＝ <b>残っている作業</b></td>
+        <td class="r">{{ '{:,}'.format(d.kazu.nokori) }}</td>
+        <td>下の「残っている作業」はこれです</td></tr>
+  </table></div>
+  <p class="note">「完了実績日が入っていない＝残っている」とそのまま出すと
+    {{ '{:,}'.format(d.kazu.mikan) }}件になりますが、その多くは指示がまだ出ていない行か、
+    製番の売上が既に立っている（＝終わっている）ものでした。納期の画面と同じ分け方をしています。<br>
+    <b>取消区分の数え方を途中で直しました。</b>はじめ「0000 の行」と「取消の行」を
+    別々に引いて数えていましたが、実測すると取消区分 1 の行
+    {{ '{:,}'.format(d.kazu.torikeshi) }}件は<b>全部が 0000 の行</b>でした
+    ＝ 取消は「項目が取消」という印で、作業の行には付きません。二重に引いていたので直しました。</p>
+</div>
+
+<div class="card">
+  <div class="sec">図面はどこまで来ているか（項目ごと・まだ売上が立っていない製番）</div>
+  <div class="meta">
+    <span class="tag">項目 {{ '{:,}'.format(d.zumen_kei) }}</span>
+    <span class="tag">売上が立っている製番の項目 {{ '{:,}'.format(d.zumen_uriari) }}（ここには出していません）</span>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>区分</th><th>図面状況</th><th class="r">項目数</th><th style="width:30%">　</th></tr>
+    {% for r in d.zumen %}
+    <tr>
+      <td><code>{{ r.cd or '（空）' }}</code></td>
+      <td>{{ r.nm or ('名称マスタに無い区分' if r.shiranai else '作図指示なし（区分が空欄）') }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td><div class="bar"><i style="width:{{ (100.0 * r.ken / d.zumen_kei)|round(1) if d.zumen_kei else 0 }}%"></i></div></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">区分は名称マスタ（区分46）の順に並べています。
+    00 作図指示無 → 10 打合図作図指示受 → 20 作成中 → 30 提出中 →
+    40 承認図面作図指示受 → 50 作成中 → 60 提出中 → 70 返却済 →
+    71 製作図面作図指示受 → 80 出図処理中 → 99 出図済。
+    <b>0 件の段も省かずに出しています</b>（どこが空いているかが分かるように）。<br>
+    20 作成中・50 作成中・70 返却済・80 出図処理中 は、売上の有無にかかわらず
+    <b>82,285 件ぜんぶの中に1件もありません</b>。通り過ぎるだけでこの欄には残らないのか、
+    別の持ち方をしているのかは、このデータだけでは分かりません。</p>
+</div>
+
+<div class="card">
+  <div class="sec">残っている作業（指示が出ていて、まだ売上が立っていない製番・{{ d.nokori_sagyo|length }} 種類）</div>
+  <div class="scroll"><table>
+    <tr><th>作業</th><th>作業名（作業マスタ）</th><th class="r">残り</th></tr>
+    {% for r in d.nokori_sagyo %}
+    <tr><td><code>{{ r.cd }}</code></td><td>{{ r.nm or '（作業マスタに無い）' }}</td>
+        <td class="r">{{ '{:,}'.format(r.ken) }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">残っている作業を製番ごとに（完了予定日の古い順・{{ d.nokori|length }} 件）</div>
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th class="r">残り</th><th>いちばん早い完了予定</th>
+        <th>最初の指示日</th><th>最終納期</th></tr>
+    {% for r in d.nokori %}
+    <tr>
+      <td><a href="/seiban/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td>{{ r.yotei or '（予定日なし）' }}</td>
+      <td>{{ r.shiji }}</td>
+      <td>{{ r.nouki }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">多い順ではなく<b>完了予定日の古い順</b>です。完了予定日が入っていない製番はうしろに付けています。
+    遅れているのか、実績の入力が済んでいないだけなのかは、このデータだけでは分かりません。
+    上から {{ d.kagiri }} 件までを出しています。</p>
+</div>
+
+<div class="card">
+  <div class="sec">作業（工程）ごとの実績 ＝ ぜんぶの期間</div>
+  <div class="scroll"><table>
+    <tr><th>作業</th><th>作業名（作業マスタ）</th><th class="r">件数</th>
+        <th class="r">完了</th><th class="r">実績工数</th><th class="r">1件あたり</th><th>最後の完了</th></tr>
+    {% for r in d.sagyo %}
+    <tr>
+      <td><code>{{ r.cd }}</code></td>
+      <td>{{ r.nm or '（作業マスタに無い）' }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,}'.format(r.kan) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu) if r.kosu else '' }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu / r.kan) if r.kosu and r.kan else '' }}</td>
+      <td>{{ r.owari }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">工数が空の作業は、工数を入れない作業です
+    （作図指示・検査出荷など、作業そのものではなく「出した」「出荷した」という記録）。
+    職場ごとの内訳は <a href="/shokuba">職場別の作業実績</a>、
+    設計の標準と実績は <a href="/kosu">設計工数（標準と実績）</a> にあります。<br>
+    この表には<b>取消になった項目の作業 {{ '{:,}'.format(d.kazu.tori_sagyo) }}件も入れています</b>
+    （上の「残っている作業」からは外しています）。実際に手が動いた記録だからです
+    ＝ そのうち完了実績日が入っているものが {{ '{:,}'.format(d.kazu.tori_kanryo) }}件あります。</p>
+</div>
+{% endblock %}

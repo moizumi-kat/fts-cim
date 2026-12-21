@@ -37,7 +37,10 @@ h2{font-size:17px;margin:0 0 2px}
 table{border-collapse:collapse;width:100%;font-size:12px}
 th,td{border:1px solid var(--line);padding:3px 7px;text-align:left;vertical-align:top}
 th{background:#eef2f6;font-weight:600;white-space:nowrap}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n,th.n,td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+/* .r は 2026-12 に足した画面で使っている。規則が無く左寄せのままだったので足した。 */
+.bar{height:7px;background:var(--accent2);border-radius:4px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--accent)}
 tr.tot td{background:#f2f5f8;font-weight:600}
 tr.grand td{background:#e6eef5;font-weight:700}
 .scroll{overflow-x:auto}

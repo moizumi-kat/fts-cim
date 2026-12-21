@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ d.nm or d.cd }}{% endblock %}
+{% block main %}
+<div class="card">
+  <div class="crumb"><a href="/shokuba">職場別の作業実績</a> ＞ <code>{{ d.cd }}</code></div>
+  <h2>{{ d.nm or ('職場 ' ~ d.cd) }}</h2>
+  <div class="kvg">
+    <div class="kvr"><div class="kvl">完了した作業</div><div class="kvv"><b>{{ '{:,}'.format(d.kei.ken) }}</b>件</div></div>
+    <div class="kvr"><div class="kvl">実績工数</div><div class="kvv">
+      {% if d.kei.kosu %}{{ '{:,.1f}'.format(d.kei.kosu) }}（1件あたり {{ '{:,.1f}'.format(d.kei.kosu / d.kei.ken) }}）
+      {% else %}工数の記録なし{% endif %}</div></div>
+    <div class="kvr"><div class="kvl">期間</div><div class="kvv">{{ d.kei.hajime }} 〜 {{ d.kei.owari }}</div></div>
+  </div>
+  {% if not d.kei.kosu %}
+  <p class="note">この職場の実績工数は 0 のままです。外注先は工数を入れない運用と見られますが、
+    確かめていないので「工数の記録なし」とだけ書いています。</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">どの作業をしているか（{{ d.sagyo|length }} 種類）</div>
+  <div class="scroll"><table>
+    <tr><th>作業</th><th>作業名（作業マスタ）</th><th class="r">件数</th>
+        <th class="r">実績工数</th><th class="r">1件あたり</th></tr>
+    {% for r in d.sagyo %}
+    <tr><td><code>{{ r.cd }}</code></td><td>{{ r.nm or '（作業マスタに無い）' }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu) if r.kosu else '' }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu / r.ken) if r.kosu else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="sec">年ごと（完了実績日の年・{{ d.nen|length }} 年分）</div>
+  <div class="scroll"><table>
+    <tr><th>年</th><th class="r">完了した作業</th><th class="r">実績工数</th></tr>
+    {% for r in d.nen %}
+    <tr><td>{{ r.nen }}</td><td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu) if r.kosu else '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">取り込んだデータは 2026年9月8日までです。2026年は年の途中までの数字です。</p>
+</div>
+
+<div class="card">
+  <div class="sec">製番ごと（最後の完了が新しい順・{{ d.seiban|length }} 件）</div>
+  {% if d.seiban %}
+  <div class="scroll"><table>
+    <tr><th>製番</th><th>件名</th><th class="r">件数</th><th class="r">実績工数</th><th>最後の完了</th></tr>
+    {% for r in d.seiban %}
+    <tr><td><a href="/seiban/{{ r.seiban }}"><code>{{ r.seiban_h }}</code></a></td>
+      <td>{{ r.kenmei }}</td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu) if r.kosu else '' }}</td>
+      <td>{{ r.owari }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">上から {{ d.kagiri }} 件までを出しています。</p>
+  {% else %}<div class="empty">製番がありません。</div>{% endif %}
+</div>
+{% endblock %}

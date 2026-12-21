@@ -73,23 +73,32 @@
     <tr><td>製図</td><td class="r">{{ z.SEIHKO or '' }}</td><td class="r">{{ z.SEIJK1 or '' }}</td><td class="r">{{ z.SEIJK2 or '' }}</td></tr>
   </table></div>
   {% else %}<div class="empty">作図工数（ＣＳＴＬＦＰ）にこの製番がありません。</div>{% endif %}
+  <p class="note">会社ぜんたいの標準と実績は <a href="/kosu">設計工数（標準と実績）</a> にあります。</p>
 </div>
 
 {# ── 製造 ───────────────────────────────── #}
 <div class="card">
   <div class="sec">製造　作業実績（{{ '{:,}'.format(d.sagyo_kazu) }} 件）／ユニット {{ '{:,}'.format(d.unit_kazu) }} 件</div>
+  <div class="meta">
+    <span class="tag">ＣＪＩＳＦＰ ぜんぶ {{ '{:,}'.format(d.zenbu_kazu) }}</span>
+    <span class="tag">うち 項目ごとの図面状況の行 {{ '{:,}'.format(d.zumen_gyo_kazu) }}（作業ではありません）</span>
+    {% if d.torikeshi_kazu %}<span class="tag w">　そのうち 取消になった項目 {{ '{:,}'.format(d.torikeshi_kazu) }}</span>{% endif %}
+  </div>
   {% if d.sagyo %}
   <div class="scroll"><table>
-    <tr><th>指示職場</th><th class="r">件数</th><th class="r">実績工数</th>
+    <tr><th>指示職場</th><th>職場（組織マスタ）</th><th class="r">件数</th><th class="r">実績工数</th>
         <th>着手実績（最初）</th><th>完了実績（最後）</th></tr>
     {% for r in d.sagyo %}
-    <tr><td>{{ (r.OFC or '').strip() or '（職場コードなし）' }}</td>
+    <tr><td>{{ r.ofc or '（なし）' }}</td><td>{{ r.ofc_nm }}</td>
       <td class="r">{{ '{:,}'.format(r.KEN) }}</td>
       <td class="r">{{ '{:,.1f}'.format(r.KOSU|float) if r.KOSU else '' }}</td>
       <td>{{ r.hajime_h }}</td><td>{{ r.owari_h }}</td></tr>
     {% endfor %}
   </table></div>
-  <p class="note">指示職場ごとにまとめています（ＣＪＩＳＦＰ）。</p>
+  <p class="note">指示職場ごとにまとめています（ＣＪＩＳＦＰ）。職場コード4桁は
+    組織マスタの部所2桁＋係2桁です。会社ぜんたいは
+    <a href="/shokuba">職場別の作業実績</a>（こちらは<b>実績職場</b>）と
+    <a href="/sekkei">設計・製造の進み具合</a>にあります。</p>
   {% else %}<div class="empty">作業実績がありません。</div>{% endif %}
 </div>
 

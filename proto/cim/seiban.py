@@ -21,6 +21,7 @@
 """
 from . import db as cimdb
 from . import repo
+from . import sekkei
 
 Q = cimdb.Q
 
@@ -132,16 +133,37 @@ def karute(seiban):
                          % Q('SEIBAN'), (s,))
 
         # ── 製造：作業実績（職場ごとにまとめる）
-        d['sagyo_kazu'] = _kazu(con, 'CJISFP', s)
+        #   ★作業コード 0000 の行は**作業ではない**。項目ごとにちょうど1本
+        #     あって、その項目の図面状況区分を持つだけ（2026-12-21 実測。
+        #     0000 の行 82,285件 ＝ 製番項目の数と一致）。
+        #     数にも職場別にも混ぜない。取消（取消区分1）も分けて数える。
+        d['zenbu_kazu'] = _kazu(con, 'CJISFP', s)
+        d['zumen_gyo_kazu'] = int((_q1(
+            con, "SELECT COUNT(*) AS n FROM CJISFP WHERE %s = ?"
+            " AND %s = '0000'" % (Q('SEIBAN'), Q('WORKCD')), (s,))
+            or {}).get('n') or 0)
+        d['torikeshi_kazu'] = int((_q1(
+            con, "SELECT COUNT(*) AS n FROM CJISFP WHERE %s = ?"
+            " AND %s = '1'" % (Q('SEIBAN'), Q('KUBUN')), (s,))
+            or {}).get('n') or 0)
+        #   ★取消区分 1 の行は**全部が 0000 の行**（2026-12-21 実測。
+        #     14,032件が一致）。取消は「項目が取消」という印なので、
+        #     0000 の数から**さらに引くと二重引き**になる。
+        d['sagyo_kazu'] = d['zenbu_kazu'] - d['zumen_gyo_kazu']
         d['sagyo'] = _q(con, cimdb.kagiri_sql(
             'SELECT %s AS OFC, COUNT(*) AS KEN, SUM(%s) AS KOSU,'
-            ' MIN(%s) AS HAJIME, MAX(%s) AS OWARI'
-            ' FROM CJISFP WHERE %s = ? GROUP BY %s ORDER BY COUNT(*) DESC'
+            ' MIN(NULLIF(%s, 0)) AS HAJIME, MAX(%s) AS OWARI'
+            " FROM CJISFP WHERE %s = ? AND %s <> '0000'"
+            ' GROUP BY %s ORDER BY COUNT(*) DESC'
             % (Q('SJIOFC'), Q('JSKOSU'), Q('TJSKBI'), Q('KJSKBI'),
-               Q('SEIBAN'), Q('SJIOFC')), 15), (s,))
+               Q('SEIBAN'), Q('WORKCD'), Q('SJIOFC')), 15), (s,))
+        # 職場コード4桁＝組織マスタの部所2桁＋係2桁（sekkei.shokuba_mei）
+        shoku = sekkei.shokuba_mei(con)
         for r in d['sagyo']:
             r['hajime_h'] = repo.dt(r.get('HAJIME'))
             r['owari_h'] = repo.dt(r.get('OWARI'))
+            r['ofc'] = (r.get('OFC') or '').strip()
+            r['ofc_nm'] = shoku.get(r['ofc'], '')
         d['unit_kazu'] = _kazu(con, 'CUNIFP', s)
 
         # ── 購買：手配・入庫・支払

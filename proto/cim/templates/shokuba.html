@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}職場別の作業実績{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>職場別の作業実績</h2>
+  <div class="path">完了した作業を<b>実績職場の側から</b>見ます。件数の多い順に
+    {{ d.gyo|length }} 職場。職場名をクリックすると中身が出ます。</div>
+  <div class="meta">
+    <span class="tag">完了した作業 {{ '{:,}'.format(d.kei.ken) }}件</span>
+    <span class="tag">実績工数 {{ '{:,.1f}'.format(d.kei.kosu) }}</span>
+    <span class="tag w">実績職場が空欄 {{ '{:,}'.format(d.shokuba_nashi) }}件</span>
+  </div>
+  <p class="note">職場コード4桁は<b>組織マスタの 部所コード2桁＋係コード2桁</b>です
+    （6200＝設計部２課、7210＝配電盤職場、8100＝古川工業㈱…）。外注先も職場コードで入ります。<br>
+    実績職場が空欄の {{ '{:,}'.format(d.shokuba_nashi) }}件は、作図指示（1112/1122/1222/1402/1413…）と
+    検査・出荷（2700/2701）・技術対応（1622）の行です
+    ＝ 作業そのものではなく「指示を出した」「出荷した」という記録なので、職場別には出せません
+    （この {{ '{:,}'.format(d.shokuba_nashi) }}件がその作業だけで過不足なく説明できることは実測で確かめました）。</p>
+</div>
+
+<div class="card">
+  <div class="sec">職場（完了した作業の件数が多い順）</div>
+  <div class="scroll"><table>
+    <tr><th>コード</th><th>職場（組織マスタ）</th><th class="r">完了した作業</th>
+        <th class="r">実績工数</th><th class="r">1件あたり</th><th>いちばん古い完了</th><th>最後の完了</th></tr>
+    {% for r in d.gyo %}
+    <tr>
+      <td><code>{{ r.cd }}</code></td>
+      <td><a href="/shokuba/{{ r.cd }}">{{ r.nm or '（組織マスタに無いコード）' }}</a></td>
+      <td class="r">{{ '{:,}'.format(r.ken) }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu) if r.kosu else '工数の記録なし' }}</td>
+      <td class="r">{{ '{:,.1f}'.format(r.kosu / r.ken) if r.kosu else '' }}</td>
+      <td>{{ r.hajime }}</td>
+      <td>{{ r.owari }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">上から {{ d.kagiri }} 職場までを出しています。</p>
+</div>
+{% endblock %}
