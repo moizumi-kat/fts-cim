@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}納期の見通し{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>納期の見通し</h2>
+  <div class="path">受注鑑にある受注を<b>売上が立っているか</b>で分け、
+    まだ立っていないものを<b>最終納期の月</b>で並べています（{{ d.kyou_h }} 現在）。
+    月をクリックするとその月の製番が出ます。</div>
+  <div class="scroll" style="margin-top:10px"><table>
+    <tr><th></th><th class="r">件数</th><th class="r">受注予定金額</th></tr>
+    <tr><td>受注鑑ぜんぶ</td><td class="r">{{ '{:,}'.format(d.zen.ken) }}</td>
+        <td class="r">{{ '{:,}'.format(d.zen.gaku) }}</td></tr>
+    <tr><td>　うち <b>売上が立っている</b></td><td class="r">{{ '{:,}'.format(d.uriari.ken) }}</td>
+        <td class="r">{{ '{:,}'.format(d.uriari.gaku) }}</td></tr>
+    <tr><td>　うち <b>まだ売上が立っていない</b></td>
+        <td class="r"><b>{{ '{:,}'.format(d.uri_nashi.ken) }}</b></td>
+        <td class="r"><b>{{ '{:,}'.format(d.uri_nashi.gaku) }}</b></td></tr>
+  </table></div>
+  <p class="note">※ はじめ「最終納期が今日より前のもの」をそのまま出していましたが、
+    5,241件のうち <b>5,057件は売上が立っていました</b>（＝遅れではなく終わったもの）。
+    それでは実態と違って見えるので、売上の有無で分けています。</p>
+</div>
+
+<div class="card">
+  <div class="sec">まだ売上が立っていないもの　これからの納期（{{ d.kore|length }} か月／{{ '{:,}'.format(d.kore_kei.ken) }} 件）</div>
+  {% if d.kore %}
+  <div class="scroll"><table>
+    <tr><th>納期の月</th><th class="r">件数</th><th class="r">受注予定金額</th><th></th></tr>
+    {% for r in d.kore %}
+    <tr><td><a href="/nouki/{{ r.ym }}?u=nashi">{{ r.ym_h }}</a></td>
+      <td class="r">{{ '{:,}'.format(r.KEN) }}</td>
+      <td class="r">{{ '{:,}'.format(r.gaku) }}</td>
+      <td><div style="background:#cfe2f2;height:10px;border-radius:2px;
+           width:{{ r.KEN * 300 // (d.kore|map(attribute='KEN')|max) }}px"></div></td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">これからの納期がありません。</div>{% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">まだ売上が立っていなくて、納期が過ぎているもの（{{ '{:,}'.format(d.sugi_kei.ken) }} 件）</div>
+  <p class="note">「納期が過ぎている」は<b>最終納期が今日より前</b>というだけの意味です。
+    遅れているのか、締めの処理が済んでいないだけなのかは、このデータだけでは分かりません。</p>
+  {% if d.sugi %}
+  <div class="scroll"><table>
+    <tr><th>納期の月</th><th class="r">件数</th><th class="r">受注予定金額</th></tr>
+    {% for r in d.sugi[:36] %}
+    <tr><td><a href="/nouki/{{ r.ym }}?u=nashi">{{ r.ym_h }}</a></td>
+      <td class="r">{{ '{:,}'.format(r.KEN) }}</td>
+      <td class="r">{{ '{:,}'.format(r.gaku) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% if d.sugi|length > 36 %}<p class="note">新しいほうから36か月ぶんを出しています（全 {{ d.sugi|length }} か月）。</p>{% endif %}
+  {% else %}<div class="empty">ありません。</div>{% endif %}
+  {% if d.nashi.ken %}
+  <p class="note">このほかに、<b>最終納期が入っていない</b>ものが {{ '{:,}'.format(d.nashi.ken) }} 件あります。</p>
+  {% endif %}
+</div>
+{% endblock %}
