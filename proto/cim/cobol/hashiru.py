@@ -1191,6 +1191,28 @@ class Pgm:
                     return k.split(sep, 1)[0] + '-'
         return None
 
+    def _hyo_settou(self, s):
+        """接頭辞 s で始まる、型のある項目を返す。**一度作って覚える**。
+
+           ■ なぜ覚えるか（2026-12-22 実測）
+             レコードを1件読むたびに `self.hyo` を頭から走査していた。
+             ＴＥＭＯＰＲＡＳ（工程24）では項目が約4,500、読むレコードが
+             82,285件なので `startswith` が **3億7千万回**呼ばれ、
+             これだけで帳票1本が50秒かかっていた。
+             `self.hyo` は `__init__` で作ったきり**変わらない**ので、
+             接頭辞ごとに一度だけ絞って覚えておけばよい。
+             並びは辞書の順のままなので、**結果は1件も変わらない**。
+        """
+        oboe = getattr(self, '_hyo_settou_oboe', None)
+        if oboe is None:
+            oboe = self._hyo_settou_oboe = {}
+        v = oboe.get(s)
+        if v is None:
+            v = oboe[s] = [(na, r, k, na[len(s):])
+                           for na, (r, k) in self.hyo.items()
+                           if k.kata and na.startswith(s)]
+        return v
+
     def _rec_ireru(self, f, fa):
         """読んだレコードを、COBOL の項目へ移す。
 
@@ -1214,10 +1236,7 @@ class Pgm:
             #   日付が届くようにしたうえで、本来のとおり全ファイルを写す。
             self._rec_ireru_01(f, fa)
             return
-        for na, (r, k) in self.hyo.items():
-            if not na.startswith(s) or not k.kata:
-                continue
-            retsu = na[len(s):]
+        for na, r, k, retsu in self._hyo_settou(s):
             if k.occurs:
                 for i in range(k.occurs):
                     c = self._retsu_na(retsu, i + 1, fa.rec)
@@ -1358,10 +1377,7 @@ class Pgm:
                 aru = {c[0] for c in fa.db.TABLES[fa.hyo]['cols']}
             except Exception:
                 aru = None
-        for na, (r, k) in self.hyo.items():
-            if not na.startswith(s) or not k.kata:
-                continue
-            retsu = na[len(s):]
+        for na, r, k, retsu in self._hyo_settou(s):
             if k.occurs:
                 for i in range(k.occurs):
                     for nm in ('%s_%d' % (retsu.ljust(6, '_')

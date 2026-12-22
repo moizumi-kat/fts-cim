@@ -17,7 +17,7 @@
   止まった場所と理由をそのまま返す。黙って空の画面を出すと、
   動いていないことに気づけない（方針1-3「迷ったら安全側」）。
 """
-import os, pathlib, types, threading, traceback, json
+import os, re, pathlib, types, threading, traceback, json
 
 from . import db as cimdb
 from .cobol import vld
@@ -161,8 +161,101 @@ def koutei_pgm(p):
 
 
 def genbun_aru(na):
-    """ＣＯＢＯＬ の原文（.COB）がそろっているか。ＣＬ だけの名前は False。"""
+    """**動かせるＣＯＢＯＬ の原文（.COB）**があるか。
+
+       ＣＬ だけの名前は False。ここを動かす側が使うので、
+       ＣＯＢＯＬ に限る（写して動かすのは .COB だけ）。
+       「原文が手元にあるか」を聞きたいときは `genbun_nanika_aru` を使う。
+    """
     return na in _IRE or _moto_fairu(na).exists()
+
+
+def cl_fairu(na):
+    """その名前の ＣＬ の原文を返す（無ければ None）。"""
+    n = (na or '').strip()
+    if not n:
+        return None
+    if n.upper().endswith('.CL'):
+        n = n[:-3]
+    f = _MOTO / ('%s.CL' % n)
+    return f if f.exists() else None
+
+
+def genbun_nanika_aru(na):
+    """**原文が手元にあるか**（ＣＯＢＯＬ でも ＣＬ でも）。
+
+       ■ ★ここを ＣＯＢＯＬ だけで見ていたのが誤報告の元（2026-12-22）
+         村上様へ「原文が無い」とお願いした80本のうち **50本は手元にあり、
+         50本とも拡張子が .CL** だった。`genbun_aru` が「.COB だけ」
+         という作りだったので、ＣＬ は原文として数えていなかった。
+         「無い」と言う前の判定は、**ＣＯＢＯＬ とＣＬ の両方**で見る。
+    """
+    return genbun_aru(na) or cl_fairu(na) is not None
+
+
+# ＣＬ が「何を実行するか」を書く命令。ＣＯＢＯＬ の CALL だけではない。
+#   ■ ★これも誤報告の元（2026-12-22）
+#     「工程表に呼び出し先の記載がありません」とした23工程は、
+#     起動ＣＬ に ＳＴＲＤＰＳＤ（ＤＰＳ実行体）・ＳＡＶＦＩＬＥ（退避）・
+#     ＳＴＲＦＡＸＷ（ＦＡＸ送信）などがちゃんと書いてあった。
+#     読み取りが ＣＡＬＬ しか見ていなかっただけ。
+_CL_MEIREI = (
+    ('STRDPSD', 'ＤＰＳの実行体を起動'),
+    ('CALL', 'ＣＯＢＯＬ を呼ぶ'),
+    ('STRPGM', 'プログラムを起動'),
+    ('CALLCL', 'ＣＬ を呼ぶ'),
+    ('STRCL', 'ＣＬ を起動'),
+    ('SAVFILE', 'ファイルを退避'),
+    ('RSTFILE', 'ファイルを復元'),
+    ('CLRFILE', 'ファイルをクリア'),
+    ('SETPF', 'ファイルを写す'),
+    ('SORTD', '並べ替え'),
+    ('STRFAXW', 'ＦＡＸ送信'),
+    ('STRFAXLK', 'ＦＡＸ送信'),
+    ('RLSSPLF', '印刷の解放'),
+    ('DACTLF', '論理ファイルを外す'),
+    ('ACTLF', '論理ファイルを付ける'),
+    ('NPROMPT', '人に尋ねる'),
+    ('RNMTMBR', 'メンバの名前替え'),
+)
+_CL_SKIP = {'VAR', 'PARA', 'SNDMSG', 'RETURN', 'WHEN', 'ELSE', 'CASE',
+            'INIT', 'END', 'PGM', 'GOTO', 'IF', 'THEN'}
+
+
+def cl_naniwo(cl):
+    """起動ＣＬ が**何を実行するか**を読み取る。[(命令, 説明, 相手), …]
+
+       ＳＴＥＰ１ 以降（本体）だけを見る。ＣＨＥＣＫ（異常時）は除く。
+    """
+    f = cl_fairu(cl)
+    if f is None:
+        return []
+    try:
+        s = f.read_text(encoding='utf-8', errors='replace')
+    except Exception:
+        return []
+    hon = s.split('STEP1:', 1)[-1] if 'STEP1:' in s else s
+    hon = hon.split('CHECK:', 1)[0]
+    shiru = {a: b for a, b in _CL_MEIREI}
+    out, mita = [], set()
+    for gyo in hon.splitlines():
+        m = re.match(r'^\s{2,}([A-Z][A-Z0-9]{2,})\b(.*)$', gyo)
+        if not m:
+            continue
+        mei, ato = m.group(1), m.group(2).strip()
+        if mei in _CL_SKIP or mei not in shiru:
+            continue
+        aite = ato.split(',')[0].strip()
+        for sakidori in ('OBJ-', 'PGM-', 'CL-', 'FILE-'):
+            if aite.upper().startswith(sakidori):
+                aite = aite[len(sakidori):]
+                break
+        key = (mei, aite)
+        if key in mita:
+            continue
+        mita.add(key)
+        out.append({'mei': mei, 'setsumei': shiru[mei], 'aite': aite})
+    return out
 
 
 def _cls(na):
