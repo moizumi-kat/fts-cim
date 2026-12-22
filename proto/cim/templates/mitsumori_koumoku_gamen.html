@@ -4,7 +4,8 @@
 <div class="card">
   <h2>見積登録（項目）　{{ atama.MITUNO }}</h2>
   <div class="path">A10060PO を実データで動かしています
-    ／ 作業ファイルへ写した件数 鑑 {{ r.utsushi.AWKGFP }}・項目 {{ r.utsushi.AWKKFP }}・明細 {{ r.utsushi.AWKMFP }}</div>
+    ／ 作業ファイルへ写した件数 鑑 {{ r.utsushi.AWKGFP }}・項目 {{ r.utsushi.AWKKFP }}・明細 {{ r.utsushi.AWKMFP }}
+    {% if te %}／ 打った手 {{ te }}{% endif %}</div>
 
   {% if r.mijissou %}
     <p style="color:#a60;font-size:13px;margin:8px 0"><b>まだ写していない段落です：</b>{{ r.mijissou }}</p>
@@ -12,15 +13,71 @@
     <p style="color:#a00;font-size:13px;margin:8px 0"><b>止まりました：</b>{{ r.tomatta }}</p>
   {% endif %}
 
+  {% if r.msg %}
+    <p style="color:#a00;font-size:13px;margin:8px 0"><b>画面のメッセージ：</b>{{ r.msg }}</p>
+  {% endif %}
+
+  {% if r.watashita %}
+    <p style="font-size:13px;margin:8px 0;background:#eef6ee;padding:8px;border-radius:4px">
+      <b>親（A10010PO）へ渡して抜けました。</b>
+      キーＩＤ <code>{{ r.watashita['キーＩＤ'] }}</code>
+      ／ 次の画面 <code>{{ r.watashita['戻り画面'] }}</code>
+      ／ 項番 <code>{{ r.watashita['項番'] }}</code>
+      ／ 項目処理区分 <code>{{ r.watashita['項目処理区分'] }}</code>
+      <br>現行はここで子画面（項目明細 A10070D1 など）へ移ります。
+    </p>
+  {% endif %}
+
   <div style="font-size:13px;line-height:2;margin-top:6px">
     <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}">項目の一覧（表から）</a>
     {% if koban %}<a class="hb main" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ koban }}/gamen">この項番の明細画面（A10070D1）</a>{% endif %}
     <a class="hb" href="/mitsumori/kagami?mituno={{ atama.MITUNO }}&ku=2&tan={{ atama.CRTBSY }}{{ atama.CRTKKR }}">この見積の鑑</a>
-    {% if koban %}<a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}/gamen">先頭へ</a>{% endif %}
+    <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}/gamen">はじめから</a>
   </div>
-  <p class="path" style="margin-top:8px">★<b>表示までです。</b>入力（追加・修正・削除・移動・挿入・複写）はこれから写します。
+</div>
+
+<div class="card">
+  <div class="sec">画面を操作する（現行と同じ処理区分）</div>
+  <form method="post" action="/mitsumori/koumoku/{{ atama.MITUNO }}/gamen">
+    <input type="hidden" name="koban" value="{{ koban }}">
+    <table class="t" style="font-size:13px">
+      <tr>
+        <th>処理区分</th>
+        <td>
+          <select name="k_明細処理区分">
+            <option value="">（打たない）</option>
+            <option value="1">1 追加</option>
+            <option value="2">2 修正</option>
+            <option value="3">3 削除</option>
+            <option value="4">4 移動</option>
+            <option value="5">5 挿入</option>
+            <option value="6">6 複写</option>
+            <option value="7">7 函体修正</option>
+            <option value="8">8 科目修正</option>
+          </select>
+        </td>
+        <th>項番開始</th><td><input name="k_項番開始" size="8" inputmode="numeric"></td>
+        <th>項番終了</th><td><input name="k_項番終了" size="8" inputmode="numeric"></td>
+        <th>指定項番</th><td><input name="k_指定項番" size="8" inputmode="numeric"></td>
+        <th>複写回数</th><td><input name="k_複写回数" size="5" inputmode="numeric"></td>
+      </tr>
+    </table>
+    <div style="margin-top:8px">
+      <button name="func" value="E000" class="hb main">実行（Enter）</button>
+      <button name="func" value="F005" class="hb">ＰＦ５：前項目</button>
+      <button name="func" value="F006" class="hb">ＰＦ６：次項目</button>
+      <button name="func" value="F091" class="hb">↑ 前頁</button>
+      <button name="func" value="F092" class="hb">↓ 次頁</button>
+      {% if te %}<button name="modoru" value="1" class="hb">1手もどす</button>{% endif %}
+    </div>
+    {% if r.pf %}<div class="path" style="margin-top:6px">{{ r.pf }}</div>{% endif %}
+  </form>
+  <p class="path" style="margin-top:8px">
+    現行の流れどおり、<b>処理区分を打って実行 → 項番を打って実行</b>の2手で効きます
+    （削除・移動・複写は、さらにもう1手の実行で確定します）。<br>
     作業ファイルへの写しは、現行では背景のジョブ（CA1Z0030.CL → A10030PB）がやっている分です。
-    書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</p>
+    <b>書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</b>
+  </p>
 </div>
 
 {% if r.gyo %}

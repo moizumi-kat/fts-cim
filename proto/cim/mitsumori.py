@@ -140,17 +140,20 @@ def yomikomi(con, mituno):
     return out
 
 
-def koumoku_gamen(mituno, ichi_koban=0):
+def koumoku_gamen(mituno, ichi_koban=0, te_ra=()):
     """項目画面（Ａ１００６０ＰＯ）を実データで動かし、画面を返す。
 
-       読込み（作業ファイルへの写し）→ 表示 まで。入力はこれから。
+       te_ra = [{'atai': {項目名: 値}, 'func': 'E000'}, …]（鑑と同じ形）
+       読込み（作業ファイルへの写し）→ 表示 → 入力（処理区分1〜8）。
        書き込みは必ず ROLLBACK する。
     """
     from .cobol.a10060po import A10060PO, 未実装
     from .cobol.a10010po import Linkage
+    from .cobol import gamen_a10060d1 as teigi
 
     kekka = {'na': 'A10060D1', 'gyo': [], 'rec': None, 'tomatta': None,
-             'mijissou': None, 'utsushi': None}
+             'mijissou': None, 'utsushi': None, 'group': None,
+             'msg': '', 'pf': '', 'owatta': False, 'watashita': None}
     con = cimdb.connect()
     try:
         try:
@@ -158,7 +161,7 @@ def koumoku_gamen(mituno, ichi_koban=0):
         except Exception:
             pass
         kekka['utsushi'] = yomikomi(con, mituno)
-        so = _Sousa([])
+        so = _Sousa(list(te_ra or ()), teigi=teigi)
         p = A10060PO(con=con, sousa=so, db=cimdb, kyou=None)
         link = Linkage()
         link.詰める('見積ナンバー', mituno)
@@ -166,12 +169,25 @@ def koumoku_gamen(mituno, ichi_koban=0):
         link.詰める('位置項番', ichi_koban)
         try:
             p.実行(link)
+            kekka['owatta'] = True
         except 未実装 as e:
             kekka['mijissou'] = str(e)
         except GamenDeta:
             pass
         except BaseException as e:               # noqa: BLE001
             kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
+        kekka['group'] = so.matsu_group or p.SAVE_GROUP
+        kekka['msg'] = p.画面.atai('メッセージ').strip()
+        kekka['pf'] = p.画面.atai('ＰＦキー').strip()
+        if kekka['owatta']:
+            # 親（A10010PO）へ渡して抜けた＝どの子画面へ行くかを見せる
+            kekka['watashita'] = {
+                'キーＩＤ': link.キーＩＤ.strip(),
+                '戻り画面': link.戻り画面.strip(),
+                '項番': link.項番,
+                '位置項番': link.位置項番,
+                '項目処理区分': link.項目処理区分.strip(),
+            }
         kekka['rec'] = p.画面.rec()
         try:
             g = jikkou.teigitai()
@@ -326,8 +342,13 @@ class _Sousa:
          現行と同じで、打っていない項目は画面に出ている値がそのまま残る。
     """
 
-    def __init__(self, te_ra=(), ushiro=None):
+    def __init__(self, te_ra=(), ushiro=None, teigi=None):
         self.te_ra = list(te_ra or ())
+        # ★どの画面の操作役かを憶える（2026-12-22）
+        #   以前は鑑（A10040D1・1,123バイト）に決め打ちだったため、
+        #   項目（A10060D1・8,960バイト）や明細（A10070D1）で入力を
+        #   再生すると、組み直したレコードが短すぎて落ちていた。
+        self.teigi = teigi
         # ★うしろで動く処理（A10030PB）を回す合図（2026-12-18）
         #   現行は、人が画面を見ているあいだにバックグラウンドが動く。
         #   ここ（画面の読み＝人の番）で1回まわすのが、いちばん近い。
@@ -350,24 +371,28 @@ class _Sousa:
             self.func = (te.get('func') or '') if isinstance(te, dict) else ''
             atai = te.get('atai') if isinstance(te, dict) else None
             self.yonda += 1
-            return rec_tsukuru(ima, atai), vld.NYURYOKU
+            return rec_tsukuru(ima, atai, self.teigi), vld.NYURYOKU
         # 入力が尽きた＝ここが人の番。画面を見せるために止める。
         self.matsu_group = group
         raise GamenDeta()
 
 
-def kara_gamen():
-    """空の画面レコード（入力を組み立てる土台）。"""
-    from .cobol import gamen_a10040d1 as teigi
+def kara_gamen(teigi=None):
+    """空の画面レコード（入力を組み立てる土台）。
+
+       teigi を省くと鑑（A10040D1）。項目・明細はそれぞれの定義を渡す。
+    """
+    if teigi is None:
+        from .cobol import gamen_a10040d1 as teigi
     return vld.Gamen(teigi)
 
 
-def rec_tsukuru(moto_rec, atai):
+def rec_tsukuru(moto_rec, atai, teigi=None):
     """いまの画面レコードに、人が打った値を入れて新しいレコードを作る。
 
        atai = {項目名: 文字列}
     """
-    g = kara_gamen()
+    g = kara_gamen(teigi)
     if moto_rec:
         g.rec_ireru(moto_rec)
     for na, v in (atai or {}).items():

@@ -561,23 +561,42 @@ def mitsumori_koumoku(mituno):
                            meisai_zen=zen, **_nav(None))
 
 
-@app.route('/mitsumori/koumoku/<mituno>/gamen')
+@app.route('/mitsumori/koumoku/<mituno>/gamen', methods=['GET', 'POST'])
 def mitsumori_koumoku_gamen(mituno):
-    """項目画面（Ａ１００６０ＰＯ）を実データで動かす。**表示まで**。
+    """項目画面（Ａ１００６０ＰＯ）を実データで動かす。表示＋入力。
 
        作業ファイルへ写して（背景ジョブ Ａ１００３０ＰＢ にあたる分）から
-       動かす。書き込みは必ず ROLLBACK。
+       動かす。打った手は鑑と同じく session に積んで再生する。
+       書き込みは必ず ROLLBACK。
     """
     atama = mitsumori.kagami_atama(mituno)
     if not atama:
         abort(404)
+    kagi = 'koumoku_te_' + mituno
+    te_ra = session.get(kagi) or []
     try:
-        ichi = int(request.args.get('koban') or 0)
+        ichi = int(request.args.get('koban') or request.form.get('koban') or 0)
     except ValueError:
         ichi = 0
-    r = mitsumori.koumoku_gamen(mituno, ichi)
+    if request.method == 'GET':
+        if request.args.get('tsuzuki') != '1':
+            te_ra = []                           # はじめから
+    else:
+        if request.form.get('modoru') == '1':
+            te_ra = te_ra[:-1]                   # 1手戻す
+        else:
+            atai = {}
+            for na in ('明細処理区分', '項番開始', '項番終了',
+                       '指定項番', '複写回数'):
+                v = (request.form.get('k_' + na) or '').strip()
+                if v != '':
+                    atai[na] = v
+            te_ra = list(te_ra) + [{'atai': atai,
+                                    'func': request.form.get('func') or 'E000'}]
+    session[kagi] = te_ra
+    r = mitsumori.koumoku_gamen(mituno, ichi, te_ra)
     return render_template('mitsumori_koumoku_gamen.html', atama=atama, r=r,
-                           koban=ichi, **_nav(None))
+                           koban=ichi, te=len(te_ra), **_nav(None))
 
 
 @app.route('/mitsumori/meisai/<mituno>')
