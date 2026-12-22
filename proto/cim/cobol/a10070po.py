@@ -39,15 +39,20 @@
 
      工数は 0.9 を足して切り捨て（＝0.1以上の端数は切り上げ）。
 
-   ■ いまどこまで出来ているか
-       **表示まで**（初期処理・明細項目設定処理・画面項目設定処理）。
-       入力（第２５項目群処理の追加／修正／削除／移動／挿入、部品の
-       積み上げ直し＝見積単価設定処理）はこれから。出来ていない段落は
-       未実装 を投げる（黙って素通りさせない）。
+   ■ いまどこまで出来ているか（2026-12-22）
+       表示に加えて、**入力も写した**。
+         第１／第１５／第２項目群 … 項目区分・製品区分・単位・数量の受付
+         第２５項目群 … 追加／修正／削除／移動／挿入（行番の指定）
+         第３項目群  … **部品コードの受付**（セット展開・部品・コメント・ダクト）
+         第４項目群  … 見積単価・工数の受付
+         第５項目群  … 項目の確定と、数量ぶんの項目づくり
+         第６項目群  … 削除・移動の確定（金額ゼロ化・積み上げ直し）
+       ファイルの読み書きは鑑（a10040po）と同じ `fairu.Fairu`。
 
-       ＊見積単価設定処理（4413行）は、現行でも INPUT-FLG = "ON"
-         （＝人が入力して戻ってきたとき）しか通らない。初回表示では
-         項目ファイルの見積単価・見積金額をそのまま出すのが現行の動き。
+       ＊見積単価設定処理（4413行）の呼ばれかたは**2か所で逆**。現行どおり。
+           明細項目設定処理（4266行）… INPUT-FLG =  "ON" のとき
+           部品積み上げ処理（4405行）… INPUT-FLG ≠ "ON" のとき
+         ＝人が単価を打ち替えたら、その値を活かす（計算し直さない）。
 """
 from decimal import Decimal
 
@@ -154,10 +159,16 @@ class A10070PO:
         self.MOVE_CNT = 0
         self.NEW_GYOBAN = 0
         self.LST_GYOBAN = 0
-        self.WK_CNT = 0
+        self.WK_CNT = 0               # 行番の刻み（WK-CNT・自動行番判定処理）
+        self.WK_KCNT = 0              # 項番の刻み（WK-KCNT・自動項番判定処理）
+        self.WK_LOOP = 1              # 数量ぶんの項目を作る回数
         self.IDX1 = 0
         self.W030_FLG = ''
         self.端末ＩＤ = 'PY'
+        self.WK_SETSURYO = 1          # セット親の数量（セット親検索処理が入れる）
+        self.STR_SETCD = ''
+        self.END_SETCD = ''
+        self.退避行番 = 0
         # ファイル（FILE-CONTROL・43行〜／bin/gen_fairu.py が起こした表）
         self.ファイル = {}
         if con is not None and db is not None:
@@ -207,8 +218,11 @@ class A10070PO:
         self.項番 = int(_su(getattr(self.link, '項番', 0)))
         self.頁番号 = int(_su(getattr(self.link, '頁番号', 0)))
 
-        # 掛率マスタの読込み（AKAKML1-RND-READ・522行）は
-        # 見積単価設定処理でしか使わないので、表示だけの今は引かない。
+        # 掛率マスタの読込み（AKAKML1-RND-READ・522行／キーは固定の "1"）
+        self.M060 = {}
+        ka = self.ファイル.get('AKAKML1')
+        if ka is not None and ka.yomu('1') == fairu.SEIJOU:
+            self.M060 = {k: ka[k] for k in ('ROUMU', 'IKANHR', 'RIEKIR')}
 
         # 鑑ファイルの読込み（525行）
         Q = self.db.Q
@@ -296,9 +310,10 @@ class A10070PO:
 
         # 歩掛率と積算単価は 部品積み上げ の末尾でやる（4196／4240／4380行）
 
-        # 見積単価の算出（4262行）は INPUT-FLG = "ON" のときだけ。
+        # 見積単価の算出（4266行）は INPUT-FLG = "ON" のときだけ
+        #   （部品積み上げ の末尾は逆に「ON でないとき」＝4405行。現行どおり）
         if self.INPUT_FLG == 'ON':
-            raise 未実装('見積単価設定処理', 4413)
+            self.見積単価設定処理()
         # 見積単価，見積金額の表示（4266行）
         self.gs('見積単価', self.WK_MITAN[self.WK_KAKKBN])
         self.gs('見積金額', self.WK_KMKIN[self.WK_KAKKBN])
@@ -356,6 +371,9 @@ class A10070PO:
                 self.WK_KOSU1 += _su(d.get('KUKOSU')) * suryo
                 self.WK_KOSU3 += _su(d.get('SEKOSU')) * suryo
         self._sekisan_tanka()
+        # 見積単価の算出（4405行）人が単価を打ち替えていないときだけ
+        if self.INPUT_FLG != 'ON':
+            self.見積単価設定処理()
 
     def _sekisan_tanka(self):
         """歩掛率をかけて積算単価を出す（現物 4196／4240／4380行）。"""
@@ -385,6 +403,65 @@ class A10070PO:
             i = self.WK_KAKKBN
             self.gs('積算単価', self.WK_SETAN2[i] + self.WK_DCTKI[i]
                     + _su(w020.get('HAKIN%d_1' % i)))
+
+    # ================================================================
+    #  見積単価設定処理（4413行）
+    #    積算単価に、項目の掛率と鑑の掛率をかけて見積単価を出す。
+    #    価格区分ごとに式が違う（古川標準／工業会／ＳＢ／営団／住宅公団）。
+    #    営団（4）だけは労務費・管理費・利益率を積み上げる別建て。
+    #
+    #    ■ 裏取り（2026-12-22・見積 52760140 項番700・価格区分2）
+    #      計算した見積単価と、項目ファイルに入っている値を突き合わせた。
+    #        古川標準 317,646,000 ／ 工業会 744,753,000 ／ ＳＢ 301,368,000
+    #        ／ 住宅公団 778,771,000  … **4つとも一致**
+    #      営団だけは初回表示で 0 になる。これは**現行もそう**で、
+    #      部品積み上げ処理（4090行）は 工数 を画面へ出す 4182行より
+    #      先に走るため、営団の式が使う 工数 がまだ空だから。
+    #      工数1090 を入れて手で計算すると
+    #        労務 3,270,000 → 管理 490,500 → 原価 3,760,500
+    #        → 利益 188,025 → 3,948,000
+    #      となり、項目ファイルの MITAN4_1 ＝ 3,948,000 と一致する。
+    #      ＝式は合っている。第４項目群（工数を打つ画面）を通れば出る。
+    # ================================================================
+    def 見積単価設定処理(self):
+        w020 = self.W020 or {}
+        seikbn = str(w020.get('SEIKBN_1') or '').strip()
+        if not seikbn:
+            return                                  # WHEN NOT SPACE の外
+        # 鑑の掛率をどれで引くか（4417行）01/02/03 はそのまま、他は4
+        i_kake = int(seikbn) if seikbn in ('01', '02', '03') else 4
+        kakrit = _su((self.W010 or {}).get('KAKRIT_%d' % i_kake))
+        komrit = _su(w020.get('KOMRIT_1'))
+
+        def moto(i):
+            return (self.WK_SETAN2[i] + self.WK_DCTKI[i]
+                    + _su(w020.get('HAKIN%d_1' % i)))
+
+        # 【古川標準】【工業会】【ＳＢ（雪印）】【住宅公団】は同じ形（4428行〜）
+        for i in (1, 2, 3, 5):
+            kin = arith.rounded(moto(i) * komrit * kakrit / 1000, 0)
+            self.WK_MITAN[i] = kin * 1000
+        # 【営団】（4462行）材料費→労務費→製造費→管理費→原価→利益
+        zairyo = arith.rounded(moto(4) * komrit * kakrit, 0)
+        roumu = _su(self.g('工数')) * _su(self.M060.get('ROUMU'))
+        seizo = zairyo + roumu
+        kanrihi = arith.rounded(seizo * _su(self.M060.get('IKANHR')) / 100, 0)
+        genka = seizo + kanrihi
+        rieki = arith.rounded(genka * _su(self.M060.get('RIEKIR')) / 100, 0)
+        self.WK_MITAN[4] = arith.trunc((genka + rieki) / 1000, 0) * 1000
+
+        # 見積金額の算出（4512行）基・面一式の 01/02/03 は数量を掛けない
+        if seikbn in ('01', '02', '03'):
+            for i in range(1, 7):
+                self.WK_KMKIN[i] = self.WK_MITAN[i]
+        else:
+            su = _su(w020.get('SURYO__1'))
+            for i in range(1, 7):
+                self.WK_KMKIN[i] = self.WK_MITAN[i] * su
+        # 見積単価，見積金額の表示（4537行）
+        if 1 <= self.WK_KAKKBN <= 6:
+            self.gs('見積単価', self.WK_MITAN[self.WK_KAKKBN])
+            self.gs('見積金額', self.WK_KMKIN[self.WK_KAKKBN])
 
     def _namae(self, kbn, cd):
         """名称マスタ（ANAMMP）から略称を引く。無ければ空白。"""
@@ -746,9 +823,15 @@ class A10070PO:
             self.gs('部品コード', setcd)
             self.gs('部品数量', suryo)
         elif setcd and partcd:
-            # セットの中の部品＝親のセット数で割って出す（1250行）
+            # セットの中の部品（1250行）
+            #   画面には**その行自身の数量**を出し、親のセット数は
+            #   セット親検索処理 で WK-SETSURYO に取っておく（修正のとき
+            #   「親の倍数か」を見るのに要る＝ERR14）。
             self.gs('部品コード', partcd)
             self.gs('部品数量', suryo if suryo else 1)
+            self.END_SETCD = setcd
+            self.gs('指定行番', gyo)
+            self.セット親検索処理()
         else:
             self.gs('部品コード', partcd)
             self.gs('部品数量', suryo)
@@ -899,7 +982,9 @@ class A10070PO:
         idx5 = 1
         wk = hajime - 1
         while idx5 <= self.MOVE_CNT:
-            if m.hajime(self.見積ナンバー, self.項番, wk) != fairu.SEIJOU:
+            # START-GRT（KEY > ）＝いま見た行の次から（2897行）
+            if m.hajime(self.見積ナンバー, self.項番, wk,
+                        ijou=False) != fairu.SEIJOU:
                 break
             if m.tsugi() != fairu.SEIJOU:
                 break
@@ -921,15 +1006,584 @@ class A10070PO:
     # ================================================================
     #  第３項目群処理・第４項目群処理・第５項目群処理（これから）
     # ================================================================
+    # ================================================================
+    #  第３項目群処理（1825行）＝ 部品コードを受け付ける
+    #    部品コードの先頭1桁で行き先が決まる（1955行）
+    #      "1"〜"3" … セットマスタ（ＡＳＥＴＭＰ）。親1行＋中の部品を展開
+    #      "4"〜"9" … 部品マスタ（ＡＢＵＨＭＰ）。1行だけ
+    #    先頭2桁が "95" はコメント行（金額を持たない）、"90" はダクト。
+    # ================================================================
     def 第３項目群処理(self):
-        """部品コードを受け付ける（1825行）。部品マスタ・セットマスタ照合。"""
-        raise 未実装('第３項目群処理（部品コードの受付）', 1825)
+        self.CHECK_FLG = ''
+        self.SAVE_GROUP = 'GRPC03'
+        self.link.詰める('行き画面', 'GRPC03')
+        f = self.DSP_FUNC
+        if f == 'E000':
+            if int(_su(self.g('部品数量'))) == 0:
+                self.gs('部品数量', 1)
+            ku = int(_su(self.g('明細処理区分')))
+            if ku in (1, 5):
+                if ku == 5:
+                    self.IDX9 = 1
+                self.第３項目群処理_チェック１()
+            elif ku == 2:
+                self.第３項目群処理_チェック２()
+                self.画面再表示処理(int(_su(self.g('行番号表示(1)'))))
+            if self.ERR_FLG == 0:
+                self._lastgb_nobasu()
+                self.部品積み上げ()
+                if ku == 1:
+                    self.SAVE_GROUP = 'GRPC03'
+                    self.NEW_GYOBAN = 0
+                    mei = self.g('明細区分')
+                    self.第２５項目群処理_追加()
+                    self.gs('部品コード', '')
+                    self.gs('部品名', '')
+                    self.gs('部品数量', 0)
+                    self.gs('明細区分', mei)
+                elif ku in (2, 5):
+                    self.SAVE_GROUP = 'GRPC02'
+                    mei = self.g('明細区分')
+                    self.NEW_GYOBAN = 0
+                    for na in ('明細処理区分', '行番開始', '行番終了',
+                               '指定行番', '部品数量'):
+                        self.gs(na, 0)
+                    self.gs('部品コード', '')
+                    self.gs('部品名', '')
+                    self.gs('明細区分', mei)
+            else:
+                self.SAVE_GROUP = 'GRPC03'
+        elif f == 'F005':
+            self.gs('部品コード', '')
+            self.gs('部品名', '')
+            self.gs('部品数量', 0)
+            self.gs('明細区分', 1)
+            self.SAVE_GROUP = 'GRPC25'
+        elif f == 'F006':
+            self._tsugi_koumoku()
+        else:
+            self.ERR_FLG = 1
 
+    # ── チェック１（追加・挿入）1949行 ──────────────
+    def 第３項目群処理_チェック１(self):
+        self.CHECK_FLG = ''
+        self.LST_GYOBAN = self.NEW_GYOBAN
+        cd = str(self.g('部品コード') or '').strip()
+        mei = str(self.g('明細区分') or '').strip()
+        atama1, atama2 = cd[:1], cd[:2]
+        if atama1 in ('1', '2', '3') and mei == '1':
+            self._set_tenkai(cd, mei)
+        elif (atama1 in ('4', '5', '6', '7', '8') and mei == '1') \
+                or atama1 == '9':
+            self._buhin_toroku(cd, mei, atama2)
+        else:
+            self._err(3, '部品コード')
+
+    def _set_tenkai(self, cd, mei):
+        """セットマスタを引いて、親1行＋中の部品を並べる（1959-2066行）。"""
+        st = self.ファイル['ASETML1']
+        if st.yomu(cd) != fairu.SEIJOU:
+            self._err(3, '部品コード')
+            return
+        suryo = int(_su(self.g('部品数量')))
+        # セット内部品数の算出（1976行）
+        naka = []
+        for i in range(1, 31):
+            pc = str(st['PARTCD_%d' % i] or '').strip()
+            if not pc:
+                break
+            naka.append((pc, _su(st['SURYO__%d' % i])))
+        idx3 = len(naka) + 1
+        # 行番判定（1986行）セット内部品数ぶん入るか
+        self.自動行番判定処理(idx3, self.NEW_GYOBAN, self._tsugi_gyoban())
+        if self.IDX1 != 999:
+            self.SAVE_GROUP = 'GRPC02'
+            self._err(9, '指定行番')
+            return
+        m = self.ファイル['AWKMFL1']
+        # セット内親レコードの登録（1993行）
+        self._awkm_sara(m)
+        m['MESKBN_1'] = mei
+        m['SETCD__1'] = st['SETCD']
+        m['NAME___1'] = st['SETNAM']
+        m['SURYO__1'] = suryo
+        m['DELFLG'] = ' '
+        self.W030_FLG = 'ON'
+        self.明細ファイル更新処理()
+        # セット内部品の登録（1998行）
+        setkin = Decimal(0)
+        bu = self.ファイル['ABUHML1']
+        kak = self.WK_KAKKBN
+        for pc, su in naka:
+            self.NEW_GYOBAN += self.WK_CNT
+            self.LST_GYOBAN = self.NEW_GYOBAN
+            self._awkm_sara(m)
+            aru = (bu.yomu(pc) == fairu.SEIJOU)
+            m['MESKBN_1'] = mei
+            m['SETCD__1'] = st['SETCD']
+            m['PARTCD_1'] = pc
+            m['NAME___1'] = bu['PARTNA'] if aru else ''
+            for i in range(1, 7):
+                m['TANKA%d_1' % i] = bu['MITKAK_%d' % i] if aru else 0
+            m['MENSEK'] = bu['MENSEK'] if aru else 0
+            m['JYURYO'] = bu['JYURYO'] if aru else 0
+            m['SURYO__1'] = su * suryo
+            m['KUKOSU'] = bu['KUKOSU'] if aru else 0
+            m['SEKOSU'] = bu['SEKOSU'] if aru else 0
+            for i in range(1, 7):
+                m['KINGA%d_1' % i] = _su(m['TANKA%d_1' % i]) * _su(m['SURYO__1'])
+            m['DELFLG'] = ' '
+            if 1 <= kak <= 6:
+                setkin += _su(m['KINGA%d_1' % kak])
+            self.W030_FLG = 'ON'
+            self.明細ファイル更新処理()
+            self.退避行番 = self.NEW_GYOBAN
+        self.W030_FLG = ''
+        # 画面の再表示と、積算単価のセット（2060行）
+        self.明細画面表示処理()
+        self.gs('単価', 0)
+        self.gs('金額', setkin)
+
+    def _buhin_toroku(self, cd, mei, atama2):
+        """部品マスタを引いて1行だけ登録する（2072-2230行）。"""
+        bu = self.ファイル['ABUHML1']
+        if bu.yomu(cd) != fairu.SEIJOU:
+            self._err(3, '部品コード')
+            return
+        m = self.ファイル['AWKMFL1']
+        suryo = int(_su(self.g('部品数量')))
+        if cd == '95000' and mei == '0':
+            # コメントの処理（2078行）＝打った部品名をそのまま持つ
+            self._awkm_sara(m)
+            m['PARTCD_1'] = cd
+            m['MESKBN_1'] = mei
+            m['NAME___1'] = self.g('部品名')
+            m['DELFLG'] = ' '
+            self.W030_FLG = 'ON'
+            self.明細ファイル更新処理()
+            self.W030_FLG = ''
+            self.退避行番 = self.NEW_GYOBAN
+            self.明細画面表示処理()
+            return
+        if atama2 == '95' and mei == '0':
+            # コメント（マスタの名前を使う・2104行）
+            self._awkm_sara(m)
+            m['PARTCD_1'] = bu['PARTCD']
+            m['MESKBN_1'] = mei
+            m['NAME___1'] = bu['PARTNA']
+            self.gs('部品名', bu['PARTNA'])
+            m['DELFLG'] = ' '
+            self.W030_FLG = 'ON'
+            self.明細ファイル更新処理()
+            self.W030_FLG = ''
+            self.退避行番 = self.NEW_GYOBAN
+            self.明細画面表示処理()
+            return
+        if atama2 == '95' and mei == '1':
+            self._err(3, '部品コード')
+            return
+        # 数量の決めかた（挿入でセットの中に入れるときは親のセット数ぶん）
+        self._awkm_sara(m)
+        if (int(_su(self.g('明細処理区分'))) == 5
+                and getattr(self, 'STR_SETCD', '') == getattr(self, 'END_SETCD', None)
+                and getattr(self, 'STR_SETCD', '')):
+            self.セット親検索処理()
+            m['SURYO__1'] = suryo * self.WK_SETSURYO
+            m['SETCD__1'] = self.END_SETCD
+        else:
+            m['SURYO__1'] = suryo
+        m['PARTCD_1'] = bu['PARTCD']
+        m['MESKBN_1'] = mei
+        sei = str(self.g('製品区分') or '').strip()
+        if atama2 == '90' and mei == '1':
+            # ダクト類は子画面（GRPD01）で寸法を入れてもらう（2147行）
+            if sei not in ('01', '02', '03'):
+                self._err(15, '部品コード')
+                return
+            m['NAME___1'] = bu['PARTNA']
+            m['DELFLG'] = ' '
+            self.W030_FLG = 'ON'
+            self.明細ファイル更新処理()
+            self.W030_FLG = ''
+            self.link.詰める('戻り画面', 'GRPD01')
+            self.link.詰める('行番', self.NEW_GYOBAN)
+            self.link.詰める('頁番号', int(_su(self.g('行番号表示(%d)' % self.IDX9))))
+            self.link.詰める('キーＩＤ', 'E000')
+            self.link.詰める('リターンコード', '1000')
+            self.link.詰める('画面情報',
+                            self.画面.rec().decode('cp932', 'replace'))
+            self.END_FLG = 'ON'
+            return
+        if mei != '1':
+            self._err(3, '部品コード')
+            return
+        # 一般部品の処理（2170行）
+        m['NAME___1'] = bu['PARTNA']
+        self.gs('部品名', bu['PARTNA'])
+        m['MENSEK'] = bu['MENSEK']
+        m['JYURYO'] = bu['JYURYO']
+        m['KUKOSU'] = bu['KUKOSU']
+        m['SEKOSU'] = bu['SEKOSU']
+        for i in range(1, 7):
+            m['TANKA%d_1' % i] = bu['MITKAK_%d' % i]
+            m['KINGA%d_1' % i] = _su(bu['MITKAK_%d' % i]) * _su(m['SURYO__1'])
+        m['DELFLG'] = ' '
+        kak = self.WK_KAKKBN
+        tanka = _su(bu['MITKAK_%d' % kak]) if 1 <= kak <= 6 else Decimal(0)
+        self.gs('単価', tanka)
+        self.gs('金額', tanka * _su(m['SURYO__1']))
+        self.W030_FLG = 'ON'
+        self.明細ファイル更新処理()
+        self.W030_FLG = ''
+        self.退避行番 = self.NEW_GYOBAN
+        self.明細画面表示処理()
+
+    # ── チェック２（修正）2275行 ─────────────────
+    def 第３項目群処理_チェック２(self):
+        m = self.ファイル['AWKMFL1']
+        gyo = int(_su(self.g('指定行番')))
+        if m.yomu(self.見積ナンバー, self.項番, gyo) != fairu.SEIJOU:
+            self._err(2, '指定行番')
+            return
+        setcd = str(m['SETCD__1'] or '').strip()
+        partcd = str(m['PARTCD_1'] or '').strip()
+        suryo = int(_su(self.g('部品数量')))
+        if setcd and not partcd:
+            self._set_oya_shusei(setcd, suryo, gyo)
+        elif setcd and partcd:
+            self._set_ko_shusei(suryo)
+        else:
+            self._buhin_shusei(suryo)
+
+    def _set_oya_shusei(self, setcd, suryo, gyo):
+        """セットの親を直す＝中の部品の数量も入れ直す（2281-2365行）。"""
+        st = self.ファイル['ASETML1']
+        aru = (st.yomu(setcd) == fairu.SEIJOU)
+        m = self.ファイル['AWKMFL1']
+        m['SURYO__1'] = suryo
+        self.WK_SETSURYO = suryo
+        m['DELFLG'] = ' '
+        self.W030_FLG = ''
+        self.明細ファイル更新処理()
+        if not aru:
+            return
+        naka = {}
+        for i in range(1, 31):
+            pc = str(st['PARTCD_%d' % i] or '').strip()
+            if not pc:
+                break
+            naka[pc] = _su(st['SURYO__%d' % i])
+        # セット内部品の修正（2298行）
+        # START-GRT（KEY > ）＝親の行は飛ばして、中の部品から読む（2300行）
+        if m.hajime(self.見積ナンバー, self.項番, gyo,
+                    ijou=False) != fairu.SEIJOU:
+            return
+        if m.tsugi() != fairu.SEIJOU:
+            return
+        while (str(m['MITUNO'] or '').strip() == self.見積ナンバー
+               and int(_su(m['MITKOB'])) == self.項番
+               and str(m['SETCD__1'] or '').strip() == setcd
+               and str(m['PARTCD_1'] or '').strip()):
+            pc = str(m['PARTCD_1'] or '').strip()
+            m['SURYO__1'] = (naka[pc] * suryo) if pc in naka else suryo
+            for i in range(1, 7):
+                m['KINGA%d_1' % i] = (_su(m['TANKA%d_1' % i])
+                                      * _su(m['SURYO__1']))
+            m['DELFLG'] = ' '
+            self.明細ファイル更新処理()
+            if m.tsugi() != fairu.SEIJOU:
+                break
+
+    def _set_ko_shusei(self, suryo):
+        """セットの中の部品を直す。親のセット数の倍数でないと誤り（2368行）。"""
+        oya = self.WK_SETSURYO or 1
+        if suryo < oya or (suryo % oya) != 0:
+            self._err(14, '部品数量')
+            return
+        m = self.ファイル['AWKMFL1']
+        m['SURYO__1'] = suryo
+        for i in range(1, 7):
+            m['KINGA%d_1' % i] = _su(m['TANKA%d_1' % i]) * suryo
+        m['DELFLG'] = ' '
+        self.W030_FLG = ''
+        self.明細ファイル更新処理()
+        self._tanka_kingaku_hyoji(m)
+
+    def _buhin_shusei(self, suryo):
+        """ふつうの部品を直す（2425行）。ダクトは子画面へ。"""
+        m = self.ファイル['AWKMFL1']
+        cd = str(self.g('部品コード') or '').strip()
+        m['SURYO__1'] = suryo
+        if cd[:2] == '90':
+            sei = str(self.g('製品区分') or '').strip()
+            if sei not in ('01', '02', '03'):
+                self._err(15, '部品コード')
+                return
+            self.W030_FLG = ''
+            self.明細ファイル更新処理()
+            self.link.詰める('戻り画面', 'GRPD01')
+            self.link.詰める('行番', int(_su(self.g('指定行番'))))
+            self.link.詰める('頁番号', int(_su(self.g('行番号表示(1)'))))
+            self.link.詰める('キーＩＤ', 'E000')
+            self.link.詰める('リターンコード', '1000')
+            self.link.詰める('画面情報',
+                            self.画面.rec().decode('cp932', 'replace'))
+            self.END_FLG = 'ON'
+            return
+        for i in range(1, 7):
+            m['KINGA%d_1' % i] = _su(m['TANKA%d_1' % i]) * suryo
+        self._tanka_kingaku_hyoji(m)
+        m['DELFLG'] = ' '
+        self.W030_FLG = ''
+        self.明細ファイル更新処理()
+
+    def _tanka_kingaku_hyoji(self, m):
+        """単価・金額の表示（価格区分の欄を出す・2402行）。"""
+        kak = self.WK_KAKKBN
+        if 1 <= kak <= 6:
+            self.gs('単価', m['TANKA%d_1' % kak])
+            self.gs('金額', m['KINGA%d_1' % kak])
+
+    # ── セット親検索処理（2240行）────────────────
+    def セット親検索処理(self):
+        """指定行番から上へさかのぼって、セットの親の数量を見つける。"""
+        self.WK_SETSURYO = 1
+        gyo = int(_su(self.g('指定行番')))
+        saki = str(getattr(self, 'END_SETCD', '') or '').strip()
+        r = self._hiku('SELECT %s, %s, %s FROM %s WHERE %s=? AND %s=? AND %s<?'
+                       ' ORDER BY %s DESC'
+                       % (self.db.Q('GYOBAN'), self.db.Q('SETCD__1'),
+                          self.db.Q('SURYO__1'), self.db.Q('AWKMFP'),
+                          self.db.Q('MITUNO'), self.db.Q('MITKOB'),
+                          self.db.Q('GYOBAN'), self.db.Q('GYOBAN')),
+                       (self.見積ナンバー, self.項番, gyo))
+        for x in r:
+            d = dict(x)
+            if str(d.get('SETCD__1') or '').strip() == saki:
+                self.WK_SETSURYO = int(_su(d.get('SURYO__1'))) or 1
+                return
+            self.WK_SETSURYO = 1
+
+    # ── 明細画面表示処理（3944行）──────────────────
+    def 明細画面表示処理(self):
+        """直前に書いた行が画面の中に入るように、10行さかのぼって出す。"""
+        sue = int(getattr(self, '退避行番', 0) or 0)
+        mae = self._hiku('SELECT %s FROM %s WHERE %s=? AND %s=? AND %s<=?'
+                         ' ORDER BY %s DESC'
+                         % (self.db.Q('GYOBAN'), self.db.Q('AWKMFP'),
+                            self.db.Q('MITUNO'), self.db.Q('MITKOB'),
+                            self.db.Q('GYOBAN'), self.db.Q('GYOBAN')),
+                         (self.見積ナンバー, self.項番, sue))
+        mae = [int(_su(dict(r)['GYOBAN'])) for r in mae]
+        kara = mae[min(len(mae), self.GYOSU) - 1] if mae else 0
+        self.画面再表示処理(kara)
+
+    def _awkm_sara(self, m):
+        """INITIALIZE W030-AWKMFD ＝ レコードをまっさらにする。"""
+        for na in self.db.retsu_mei(self.con, 'AWKMFP'):
+            if na in ('MITUNO', 'MITKOB', 'GYOBAN'):
+                continue
+            try:
+                m[na] = 0 if na.startswith(('SURYO', 'TANKA', 'KINGA',
+                                            'MENSEK', 'JYURYO', 'KUKOSU',
+                                            'SEKOSU', 'UPDCNT', 'DW', 'DH',
+                                            'DD')) else ''
+            except Exception:                           # noqa: BLE001
+                pass
+
+    def _tsugi_gyoban(self):
+        """いまの NEW-GYOBAN より後ろにある行番（無ければ 99998）。"""
+        r = self._hiku1('SELECT %s FROM %s WHERE %s=? AND %s=? AND %s>?'
+                        ' ORDER BY %s'
+                        % (self.db.Q('GYOBAN'), self.db.Q('AWKMFP'),
+                           self.db.Q('MITUNO'), self.db.Q('MITKOB'),
+                           self.db.Q('GYOBAN'), self.db.Q('GYOBAN')),
+                        (self.見積ナンバー, self.項番, self.NEW_GYOBAN))
+        return int(_su(r['GYOBAN'])) if r else 99998
+
+    # ================================================================
+    #  第４項目群処理（2505行）＝ 見積単価・工数を受け付ける
+    # ================================================================
     def 第４項目群処理(self):
-        raise 未実装('第４項目群処理', 2505)
+        self.SAVE_GROUP = 'GRPC04'
+        self.link.詰める('行き画面', 'GRPC04')
+        f = self.DSP_FUNC
+        if f == 'E000':
+            self.第４項目群処理_チェック()
+            self.SAVE_GROUP = 'GRPC05'
+        elif f == 'F005':
+            self.link.詰める('キーＩＤ', 'F005')
+            self.link.詰める('画面情報',
+                            self.画面.rec().decode('cp932', 'replace'))
+            self.link.詰める('リターンコード', '0000')
+            self.END_FLG = 'ON'
+            kak = str(self.W010.get('KAKKBN') or '').strip()
+            sei = str(self.g('製品区分') or '').strip()
+            if kak == '6':
+                self.link.詰める('戻り画面', 'GRPE01')
+            elif sei in ('01', '02', '03'):
+                if self.WK_BHNCNT == 0 and self.WK_DCTCNT > 0:
+                    self.SAVE_GROUP = 'GRPC02'
+                    self.END_FLG = ''
+                else:
+                    self.link.詰める('戻り画面', 'GRPD01')
+            else:
+                self.SAVE_GROUP = 'GRPC02'
+                self.END_FLG = ''
+        else:
+            self.ERR_FLG = 1
 
+    def 第４項目群処理_チェック(self):
+        """（2559行）打たれた見積単価を取り込み、見積金額を出す。
+
+           人が単価を打ち替えたら INPUT-FLG を "ON" にする。これが立つと
+           次の積み上げで「見積単価は人の値を使う」（部品積み上げの註）。
+        """
+        self.WK_KOSU4 = _su(self.g('工数'))
+        tani = str(self.g('単位区分') or '').strip()
+        tanka = _su(self.g('見積単価'))
+        suryo = _su(self.g('数量'))
+        # 画面用の見積金額（2562行）基一式・面一式は数量を掛けない
+        self.gs('見積金額', tanka if tani in ('2', '4') else tanka * suryo)
+        # 入力見積単価の判定（2573行）
+        self.INPUT_FLG = ''
+        kak = self.WK_KAKKBN
+        if 1 <= kak <= 5:
+            if tanka != self.WK_MITAN[kak]:
+                self.INPUT_FLG = 'ON'
+            self.WK_MITAN[kak] = tanka
+        # ファイル用の見積金額（2603行）
+        sei = str(self.g('製品区分') or '').strip()
+        if sei in ('01', '02', '03') or tani in ('2', '4'):
+            for i in range(1, 7):
+                self.WK_KMKIN[i] = self.WK_MITAN[i]
+        else:
+            for i in range(1, 7):
+                self.WK_KMKIN[i] = self.WK_MITAN[i] * suryo
+
+    # ================================================================
+    #  第５項目群処理（2675行）＝ 項目を確定し、数量ぶんの項目を作る
+    # ================================================================
     def 第５項目群処理(self):
-        raise 未実装('第５項目群処理', 2675)
+        self.SAVE_GROUP = 'GRPC05'
+        self.link.詰める('行き画面', 'GRPC05')
+        f = self.DSP_FUNC
+        if f == 'E000':
+            self.第５項目群処理_チェック()
+            sei = str(self.g('製品区分') or '').strip()
+            tani = str(self.g('単位区分') or '').strip()
+            if sei in ('01', '02', '03') and tani not in ('2', '4') \
+                    and self.WK_LOOP > 1:
+                # 数量ぶんの項目を作る（2703行）
+                self.第５項目群処理_項番チェック()
+                self.自動項番判定処理(self.WK_LOOP, self.STR_MITKOB,
+                                      self.END_MITKOB)
+                self.項目明細ファイル作成処理()
+            else:
+                self.第５項目群処理_項番チェック()
+                self.自動項番判定処理(1, self.STR_MITKOB, self.END_MITKOB)
+            self.項番 += self.WK_KCNT
+            self.link.詰める('項番', self.項番)
+            if str(getattr(self.link, '項目処理区分', '') or '').strip() == '1':
+                # 続けてもう1つ項目を作る（2717行）＝画面をまっさらにする
+                self.画面.seigyo_shokika()
+                for n in range(1, 4):
+                    self.画面.gun_shoukyo(n)
+                self.gs('項番表示', self.項番)
+                self.WK_KAKKBN = (int(str(self.W010.get('KAKKBN') or '1').strip())
+                                  if str(self.W010.get('KAKKBN') or '1').strip().isdigit()
+                                  else 1)
+                self.IDX9 = 1
+                self.gs('積算単価', 0)
+                self.SAVE_GROUP = 'GRPC01'
+            else:
+                self.link.詰める('戻り画面', 'GRPB01')
+                self.link.詰める('キーＩＤ', 'E000')
+                self.link.詰める('画面情報',
+                                self.画面.rec().decode('cp932', 'replace'))
+                self.link.詰める('リターンコード', '0000')
+                self.END_FLG = 'ON'
+        elif f == 'F005':
+            ku = str(self.g('項目区分') or '').strip()
+            self.SAVE_GROUP = 'GRPC04' if ku in ('1', '2') else 'GRPC15'
+            self.gs('明細区分', 1)
+        else:
+            self.ERR_FLG = 1
+
+    def 第５項目群処理_チェック(self):
+        """（2757行）数量を WK-LOOP へ移し、項目ファイルを書いて最終項番を伸ばす。"""
+        if str(self.g('項目区分') or '').strip() not in ('1', '2'):
+            # コメント・小計行は積算を持たない（2762行）
+            self.WK_SETAN = [Decimal(0)] * 7
+            self.WK_SETAN2 = [Decimal(0)] * 7
+            self.WK_DCTKI = [Decimal(0)] * 7
+            self.WK_MITAN = [Decimal(0)] * 7
+            self.WK_KMKIN = [Decimal(0)] * 7
+            self.WK_KOSU1 = self.WK_KOSU2 = self.WK_KOSU3 = Decimal(0)
+            self.WK_JYURYO1 = self.WK_JYURYO2 = Decimal(0)
+        sei = str(self.g('製品区分') or '').strip()
+        tani = str(self.g('単位区分') or '').strip()
+        if sei in ('01', '02', '03') and tani not in ('2', '4'):
+            self.WK_LOOP = int(_su(self.g('数量')))
+            self.gs('数量', 1)
+        else:
+            self.WK_LOOP = 1
+        self.項目ファイル更新処理()
+        # 最終項番の格納（2800行）
+        gm = self.ファイル['AWKGFL1']
+        if gm.yomu(self.見積ナンバー) == fairu.SEIJOU:
+            if self.項番 > int(_su(gm['LASTKB'])):
+                gm['LASTKB'] = self.項番
+                self.AWKGFL1_REWRITE_RTN()
+
+    def 項目明細ファイル作成処理(self):
+        """（3347行）同じ項目と明細を、数量ぶん別の項番へ写す。"""
+        moto = self.項番
+        k = self.ファイル['AWKKFL1']
+        m = self.ファイル['AWKMFL1']
+        kouban = self.項番
+        for _ in range(2, self.WK_LOOP + 1):
+            kouban += self.WK_KCNT
+            if k.yomu(self.見積ナンバー, moto) != fairu.SEIJOU:
+                break
+            k['MITKOB'] = kouban
+            self._notbl2_kesu(k, 'AWKKFP')
+            k['SEIBAN'] = ' '
+            k['JYUKOU'] = 0
+            k['STATUS'] = '0'
+            k['KOMKBN_1'] = '2'
+            if k.kaku() not in (fairu.SEIJOU, '22'):
+                raise Abend('AWKKFL1', 'WRITE', k.status)
+            # 明細も写す（3373行）
+            if m.hajime(self.見積ナンバー, moto, 0,
+                        ijou=False) == fairu.SEIJOU and m.tsugi() == fairu.SEIJOU:
+                while (str(m['MITUNO'] or '').strip() == self.見積ナンバー
+                       and int(_su(m['MITKOB'])) == moto):
+                    m['MITKOB'] = kouban
+                    self._notbl2_kesu(m, 'AWKMFP')
+                    if m.kaku() not in (fairu.SEIJOU, '22'):
+                        raise Abend('AWKMFL1', 'WRITE', m.status)
+                    if m.tsugi() != fairu.SEIJOU:
+                        break
+        # 最終項番の格納（3400行）
+        gm = self.ファイル['AWKGFL1']
+        if gm.yomu(self.見積ナンバー) == fairu.SEIJOU:
+            if kouban > int(_su(gm['LASTKB'])):
+                gm['LASTKB'] = kouban
+                self.AWKGFL1_REWRITE_RTN()
+
+    def _notbl2_kesu(self, f, hyo):
+        """INITIALIZE W0x0-NOTBL(2) ＝ 2つめの繰返し（_2）をクリアする。"""
+        try:
+            retsu = self.db.retsu_mei(self.con, hyo)
+        except Exception:                                  # noqa: BLE001
+            return
+        for na in retsu:
+            if na.endswith('_2'):
+                try:
+                    f[na] = 0
+                except Exception:                          # noqa: BLE001
+                    pass
 
     def 第５項目群処理_項番チェック(self):
         """（2805行）数量ぶんの項番が入るか、前後の項番を取る。"""
@@ -945,9 +1599,12 @@ class A10070PO:
     #  自動行番・自動項番の判定（2959／2984行）
     # ================================================================
     def 自動項番判定処理(self, cnt, hajime, owari):
+        """項番の刻みを決める（2959行）。結果は WK-KCNT。"""
         self._kizami(cnt, hajime, owari)
+        self.WK_KCNT = self.WK_CNT
 
     def 自動行番判定処理(self, cnt, hajime, owari):
+        """行番の刻みを決める（2984行）。結果は WK-CNT。"""
         self._kizami(cnt, hajime, owari)
 
     def _kizami(self, cnt, hajime, owari):

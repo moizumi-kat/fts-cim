@@ -611,9 +611,10 @@ def mitsumori_meisai(mituno, kouban=None):
                            zen=zen, kouban=kouban, **_nav(None))
 
 
-@app.route('/mitsumori/meisai/<mituno>/<kouban>/gamen')
+@app.route('/mitsumori/meisai/<mituno>/<kouban>/gamen',
+           methods=['GET', 'POST'])
 def mitsumori_meisai_gamen(mituno, kouban):
-    """明細画面（Ａ１００７０ＰＯ）を実データで動かす。**表示まで**。
+    """明細画面（Ａ１００７０ＰＯ）を実データで動かす。表示＋入力。
 
        ここが**積算の実体**で、明細（部品）を1件ずつ読んで
        積算単価・工数・重量を積み上げる。
@@ -627,12 +628,32 @@ def mitsumori_meisai_gamen(mituno, kouban):
     except ValueError:
         abort(404)
     try:
-        page = int(request.args.get('page') or 0)
+        page = int(request.args.get('page') or request.form.get('page') or 0)
     except ValueError:
         page = 0
-    r = mitsumori.meisai_gamen(mituno, kb, page)
+    kagi = 'meisai_te_%s_%s' % (mituno, kb)
+    te_ra = session.get(kagi) or []
+    if request.method == 'GET':
+        if request.args.get('tsuzuki') != '1':
+            te_ra = []
+    else:
+        if request.form.get('modoru') == '1':
+            te_ra = te_ra[:-1]
+        else:
+            atai = {}
+            for na in ('明細処理区分', '明細区分', '行番開始', '行番終了',
+                       '指定行番', '部品コード', '部品数量', '部品名',
+                       '見積単価', '工数', '項目区分', '製品区分',
+                       '単位区分', '数量', '掛率', '見積書用品名', '品名'):
+                v = (request.form.get('k_' + na) or '').strip()
+                if v != '':
+                    atai[na] = v
+            te_ra = list(te_ra) + [{'atai': atai,
+                                    'func': request.form.get('func') or 'E000'}]
+    session[kagi] = te_ra
+    r = mitsumori.meisai_gamen(mituno, kb, page, te_ra)
     return render_template('mitsumori_meisai_gamen.html', atama=atama, r=r,
-                           kouban=kb, page=page, **_nav(None))
+                           kouban=kb, page=page, te=len(te_ra), **_nav(None))
 
 
 @app.route('/mitsumori/kamoku/<mituno>/<kouban>')

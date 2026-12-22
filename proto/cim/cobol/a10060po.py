@@ -638,7 +638,8 @@ class A10060PO:
         wk = hajime - 1
         while idx5 <= self.MOVE_CNT:
             self.LST_KOUBAN = new_kouban
-            if f.hajime(self.見積ナンバー, wk) != fairu.SEIJOU:
+            # START-GRT（KEY > ）＝いま見た項番の次から（1474行）
+            if f.hajime(self.見積ナンバー, wk, ijou=False) != fairu.SEIJOU:
                 break
             if f.tsugi() != fairu.SEIJOU:
                 break
@@ -938,7 +939,9 @@ class A10060PO:
     def _meisai_kesu(self, kouban):
         """明細に削除フラグを立て、金額・数量をゼロにする（1620-1650行）。"""
         m = self.ファイル['AWKMFL1']
-        if m.hajime(self.見積ナンバー, kouban, 0) != fairu.SEIJOU:
+        # START-GRT（KEY > 行番0）＝この項番の明細を先頭から（1626行）
+        if m.hajime(self.見積ナンバー, kouban, 0,
+                    ijou=False) != fairu.SEIJOU:
             return
         if m.tsugi() != fairu.SEIJOU:
             return
@@ -955,7 +958,8 @@ class A10060PO:
     def _meisai_utsusu(self, moto, saki, notbl2=False):
         """明細を別の項番へ写す（1493／1700行）。"""
         m = self.ファイル['AWKMFL1']
-        if m.hajime(self.見積ナンバー, moto, 0) != fairu.SEIJOU:
+        if m.hajime(self.見積ナンバー, moto, 0,
+                    ijou=False) != fairu.SEIJOU:         # START-GRT
             return
         if m.tsugi() != fairu.SEIJOU:
             return
@@ -971,7 +975,8 @@ class A10060PO:
     def _meisai_sakujo(self, kouban):
         """移動元の明細を消す（1517行）。"""
         m = self.ファイル['AWKMFL1']
-        if m.hajime(self.見積ナンバー, kouban, 0) != fairu.SEIJOU:
+        if m.hajime(self.見積ナンバー, kouban, 0,
+                    ijou=False) != fairu.SEIJOU:         # START-GRT
             return
         if m.tsugi() != fairu.SEIJOU:
             return

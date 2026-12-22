@@ -49,13 +49,15 @@ def ichiran(q='', kagiri=50):
 
 
 # ── 見積の項目（ＡＪＢＫＦＰ）と明細（ＡＪＢＭＦＰ）──────────
-#   ■ なぜ表を直に読んでいるか（2026-12-13）
-#     項目登録 Ａ１００６０ＰＯ・項目明細 Ａ１００７０ＰＯ は、変換版は
-#     動くものの**画面レコードの組み立てが合っていない**（ＸＭＤＬＩＢ の
-#     コピー原文が未入手で、画面の記録域を起こせていない）。鑑と同じ
-#     手書きの手当てが要る。それが出来るまでのあいだ、**実データを
-#     見られる**ようにここで表から直に出す。
-#     ＊入力（登録）はできない。見るだけ。そのことを画面にも書く。
+#   ■ なぜ表を直に読んでいるか（2026-12-13 → 2026-12-22 に書き直し）
+#     もとは「ＸＭＤＬＩＢ のコピー原文が未入手で画面の記録域を起こせて
+#     いない」と書いてあったが、**これは誤り**だった。画面定義体は
+#     とうに手元にあり（genbutsu/20261107_画面定義とA10CPYPO/A10060D1.SMD、
+#     genbutsu/20261118_画面定義体と帳票定義体/）、註が古いだけだった。
+#     いまは Ａ１００６０ＰＯ・Ａ１００７０ＰＯ とも**入力まで動く**。
+#     この関数は、現行画面を通さずに**表の中身をそのまま見る**ための
+#     ものとして残してある（1行1件・全科目の金額を足した形）。
+#     現行どおりの画面・金額は「項目画面を動かす」の方を見ること。
 #
 #   ■ 繰返し
 #     ＡＪＢＫＦＰ は1行に項目が5つぶん（_1〜_5）、ＡＪＢＭＦＰ は2つぶん
@@ -205,10 +207,11 @@ def koumoku_gamen(mituno, ichi_koban=0, te_ra=()):
         con.close()
 
 
-def meisai_gamen(mituno, kouban, page=0):
+def meisai_gamen(mituno, kouban, page=0, te_ra=()):
     """明細画面（Ａ１００７０ＰＯ）を実データで動かし、画面を返す。
 
-       読込み（作業ファイルへの写し）→ 表示 まで。入力はこれから。
+       te_ra = [{'atai': {項目名: 値}, 'func': 'E000'}, …]（鑑と同じ形）
+       読込み（作業ファイルへの写し）→ 表示 → 入力（行の操作・部品の受付）。
        書き込みは必ず ROLLBACK する。
 
        ここが**積算の実体**で、明細（部品）を1件ずつ読んで
@@ -216,9 +219,11 @@ def meisai_gamen(mituno, kouban, page=0):
     """
     from .cobol.a10070po import A10070PO, 未実装
     from .cobol.a10010po import Linkage
+    from .cobol import gamen_a10070d1 as teigi
 
     kekka = {'na': 'A10070D1', 'gyo': [], 'rec': None, 'tomatta': None,
-             'mijissou': None, 'utsushi': None}
+             'mijissou': None, 'utsushi': None, 'group': None,
+             'msg': '', 'pf': '', 'owatta': False, 'watashita': None}
     con = cimdb.connect()
     try:
         try:
@@ -226,7 +231,7 @@ def meisai_gamen(mituno, kouban, page=0):
         except Exception:
             pass
         kekka['utsushi'] = yomikomi(con, mituno)
-        so = _Sousa([])
+        so = _Sousa(list(te_ra or ()), teigi=teigi)
         p = A10070PO(con=con, sousa=so, db=cimdb, kyou=None)
         link = Linkage()
         link.詰める('見積ナンバー', mituno)
@@ -235,12 +240,24 @@ def meisai_gamen(mituno, kouban, page=0):
         link.詰める('頁番号', int(page))
         try:
             p.実行(link)
+            kekka['owatta'] = True
         except 未実装 as e:
             kekka['mijissou'] = str(e)
         except GamenDeta:
             pass
         except BaseException as e:               # noqa: BLE001
             kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
+        kekka['group'] = so.matsu_group or p.SAVE_GROUP
+        kekka['msg'] = p.画面.atai('メッセージ').strip()
+        kekka['pf'] = p.画面.atai('ＰＦキー').strip()
+        if kekka['owatta']:
+            kekka['watashita'] = {
+                'キーＩＤ': link.キーＩＤ.strip(),
+                '戻り画面': link.戻り画面.strip(),
+                '項番': link.項番,
+                '行番': link.行番,
+                '項目明細処理区分': link.項目明細処理区分.strip(),
+            }
         kekka['rec'] = p.画面.rec()
         try:
             g = jikkou.teigitai()
