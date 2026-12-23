@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}原価（標準と実績）{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>原価（標準と実績）</h2>
+  <div class="path">原価ファイル（鑑 AGEGFP・項目 AGEKFP）／製番 {{ '{:,}'.format(zen) }} 件</div>
+
+  <form method="get" action="/genka" style="margin-top:8px">
+    <input name="q" value="{{ sagasu }}" placeholder="製番で絞り込み（例 2-21125）"
+           autocomplete="off" style="padding:5px 8px;font:inherit;width:220px">
+    <select name="narabi">
+      <option value="seiban" {{ 'selected' if narabi=='seiban' }}>製番順（新しい順）</option>
+      <option value="jisseki" {{ 'selected' if narabi=='jisseki' }}>実績の大きい順</option>
+      <option value="sa" {{ 'selected' if narabi=='sa' }}>標準との差が大きい順</option>
+    </select>
+    <button class="hb main">絞り込む</button>
+  </form>
+
+  <p class="path" style="margin-top:8px">
+    1行に同じ形の枠が4組あり、<b>(1)＝標準・(2)＝限度・(3)(4)＝実績</b>です
+    （現行の原文で確認：標準と限度は <code>B10020PB.COB</code> 1195-1196行、
+    実績は <code>GENKA5CS.COB</code> 2778行「実績額計算格納」で (3)(4) を足している）。
+    この画面の「実績」は <b>(3)＋(4)</b> です。
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">製番ごとの原価 {{ gyo|length }} 件</div>
+  <table class="t">
+    <tr>
+      <th>製番</th><th>件名</th><th class="r">項目</th>
+      <th class="r">標準 総原価</th><th class="r">限度 総原価</th>
+      <th class="r">実績 総原価</th><th class="r">差（実績−標準）</th><th class="r">実績／標準</th>
+    </tr>
+    {% for x in gyo %}
+    <tr>
+      <td><a href="/genka/{{ x.sb }}">{{ x.sb }}</a></td>
+      <td>{{ x.kenmei }}</td>
+      <td class="r">{{ x.ken }}</td>
+      <td class="r">{{ '{:,}'.format(x.hyojun) }}</td>
+      <td class="r">{{ '{:,}'.format(x.gendo) }}</td>
+      <td class="r">{{ '{:,}'.format(x.jisseki) }}</td>
+      <td class="r" style="color:{{ '#a00' if x.sa > 0 else '#060' }}">
+        {{ '{:+,}'.format(x.sa) }}</td>
+      <td class="r">{% if x.ritsu is not none %}{{ '%.1f'|format(x.ritsu) }}%{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="path" style="margin-top:8px">差が<b>赤</b>＝標準より実績が多い（かかりすぎ）、
+    <b>緑</b>＝標準より少ない。実績がまだ上がっていない製番は、差が大きな緑になります。</p>
+</div>
+{% endblock %}

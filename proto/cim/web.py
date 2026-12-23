@@ -14,6 +14,7 @@ import csv, io, datetime, hmac, secrets
 from flask import (Flask, render_template, request, redirect, url_for, abort,
                    Response, make_response, session)
 from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
+from . import genka
 from . import chouhyou, jokyo
 from . import seiban as seibanmod
 from . import tantou, nouki, shiire, sekkei, unit, shikakari, henkou
@@ -423,7 +424,8 @@ def seiban_karute(sb):
     d = seibanmod.karute(sb)
     if not d:
         abort(404)
-    return render_template('seiban_ichi.html', d=d, **_nav(None))
+    return render_template('seiban_ichi.html', d=d,
+                           genka_aru=genka.aru(sb), **_nav(None))
 
 
 # ------------------------------------------------------------------ 帳票を出す
@@ -481,6 +483,25 @@ def nagare_ichi(mituno):
 #   現行は「画面を書く→人が打つ→読む」の繰り返し。Web は要求ごとに
 #   切れるので、**打った手だけをセッションに憶えて毎回はじめから再生**する
 #   （詳しくは cim/mitsumori.py の註）。書き込みは必ず ROLLBACK。
+@app.route('/genka')
+def genka_ichiran():
+    """原価（標準と実績）の一覧。"""
+    q = (request.args.get('q') or '').strip()
+    narabi = (request.args.get('narabi') or 'seiban').strip()
+    gyo, zen = genka.ichiran(q, narabi)
+    return render_template('genka.html', gyo=gyo, zen=zen, sagasu=q,
+                           narabi=narabi, **_nav(None))
+
+
+@app.route('/genka/<seiban>')
+def genka_hitotsu(seiban):
+    """1製番の原価を、項目ごと・費目ごとに出す。"""
+    d = genka.hitotsu(seiban)
+    if not d:
+        abort(404)
+    return render_template('genka_1.html', d=d, **_nav(None))
+
+
 @app.route('/mitsumori')
 def mitsumori_ichiran():
     q = (request.args.get('q') or '').strip()

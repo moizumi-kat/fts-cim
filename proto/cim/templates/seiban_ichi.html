@@ -39,6 +39,7 @@
     <a class="hb" href="/go/S/{{ d.seiban }}">工程進捗</a>
     <a class="hb" href="/go/G/{{ d.seiban }}">実行予算</a>
     <a class="hb" href="/go/K/{{ d.seiban }}">打合せ</a>
+    {% if genka_aru %}<a class="hb" href="/genka/{{ d.seiban_h }}">原価（費目ごと）</a>{% endif %}
   </div>
 </div>
 

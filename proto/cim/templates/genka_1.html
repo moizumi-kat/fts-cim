@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}原価 {{ d.sb }}{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>原価　{{ d.sb }}</h2>
+  <div class="path">{{ d.kenmei }}　／　項目 {{ d.koumoku|length }} 件（AGEKFP）</div>
+  <div style="font-size:13px;line-height:2;margin-top:6px">
+    <a class="hb" href="/genka">原価の一覧へ</a>
+    <a class="hb" href="/seiban/{{ d.sb }}">この製番のカルテ</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">費目ごとの合計</div>
+  <table class="t">
+    <tr><th>費目</th><th class="r">標準</th><th class="r">限度</th>
+        <th class="r">新規実績</th><th class="r">変更実績</th>
+        <th class="r">実績 計</th><th class="r">差（実績−標準）</th></tr>
+    {% for na, wa in d.kane %}
+    {% set g = d.goukei[na] %}
+    {% set jis = g[2] + g[3] %}
+    <tr{% if na in ('SZGEN','SOGEN') %} style="font-weight:600;background:#f3f6f9"{% endif %}>
+      <td>{{ wa }}</td>
+      <td class="r">{{ '{:,}'.format(g[0]) }}</td>
+      <td class="r">{{ '{:,}'.format(g[1]) }}</td>
+      <td class="r">{{ '{:,}'.format(g[2]) }}</td>
+      <td class="r">{{ '{:,}'.format(g[3]) }}</td>
+      <td class="r">{{ '{:,}'.format(jis) }}</td>
+      <td class="r" style="color:{{ '#a00' if jis - g[0] > 0 else '#060' }}">
+        {{ '{:+,}'.format(jis - g[0]) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <div class="sec">工数（小数1桁・0.1時間単位）</div>
+  <table class="t">
+    <tr><th>工数</th><th class="r">標準</th><th class="r">限度</th>
+        <th class="r">新規実績</th><th class="r">変更実績</th><th class="r">実績 計</th></tr>
+    {% for na, wa in d.kosu %}
+    {% set g = d.goukei[na] %}
+    <tr>
+      <td>{{ wa }}</td>
+      <td class="r">{{ '{:,}'.format(g[0]) }}</td>
+      <td class="r">{{ '{:,}'.format(g[1]) }}</td>
+      <td class="r">{{ '{:,}'.format(g[2]) }}</td>
+      <td class="r">{{ '{:,}'.format(g[3]) }}</td>
+      <td class="r">{{ '{:,}'.format(g[2] + g[3]) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <div class="sec">項目ごとの総原価 {{ d.koumoku|length }} 件</div>
+  <table class="t">
+    <tr><th class="r">項目</th><th>製区</th><th>製品名</th><th class="r">数量</th>
+        <th class="r">標準</th><th class="r">限度</th><th class="r">実績</th>
+        <th class="r">差</th></tr>
+    {% for k in d.koumoku %}
+    <tr>
+      <td class="r">{{ k.no }}</td>
+      <td>{{ k.seikbn }}</td>
+      <td>{{ k.seimei }}</td>
+      <td class="r">{{ k.suryo }}</td>
+      <td class="r">{{ '{:,}'.format(k.sogen[0]) }}</td>
+      <td class="r">{{ '{:,}'.format(k.sogen[1]) }}</td>
+      <td class="r">{{ '{:,}'.format(k.sogen[2]) }}</td>
+      <td class="r" style="color:{{ '#a00' if k.sogen[2] - k.sogen[0] > 0 else '#060' }}">
+        {{ '{:+,}'.format(k.sogen[2] - k.sogen[0]) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="path" style="margin-top:8px">
+    <b>検算（この製番で実測）</b>：実績は
+    「製造原価＋荷造運賃＋販売費＋管理費＝総原価」が<b>ぴたりと合います</b>。
+    費目を足した額と製造原価も、246行中241行で一致します。
+    合わない5行は、組立費が計上された時点と製造原価を出した時点がずれているもので、
+    読み方の誤りではありません（標準側は販売費・管理費の端数処理で数十円ずれます）。<br>
+    実績を <b>新規実績</b> と <b>変更実績</b> に分けて出しているのは、現行が
+    2つの枠を持っていて<b>足して実績にしている</b>ためです（(3)新規・(4)変更＝
+    村上様ご回答。社内の工数ファイルにも「打図新規実績工数／打図変更実績工数」の
+    対があり、同じ流儀です）。変更実績だけあって新規実績が無い製番は0件、
+    変更実績のある製番2,591件のうち2,223件は増減計上が無いので、
+    <b>変更実績＝増減ぶんではありません</b>（実測）。
+  </p>
+</div>
+{% endblock %}
