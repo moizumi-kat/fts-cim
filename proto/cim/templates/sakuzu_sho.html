@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}作図指示書　{{ d.sakusno }}{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>作図指示書　{{ d.sakusno }}</h2>
+  <div class="path">{{ d.gyo|length }} 行／製番 {{ d.seiban|length }} 件／指示日 {{ d.sijdat|join('・') }}
+    {% if d.keshita %}／消した行 {{ d.keshita }}{% endif %}</div>
+  <div class="path">作業：{% for cd, na in d.work %}<code>{{ cd }}</code> {{ na }}{{ '／' if not loop.last }}{% endfor %}</div>
+  <div class="pf" style="margin-top:8px"><a class="hb" href="/sakuzu">作図指示の一覧へ</a></div>
+</div>
+
+<div class="card">
+  <div class="sec">この1枚で指示した行</div>
+  <div style="overflow-x:auto">
+  <table class="t">
+    <tr><th>製番</th><th class="r">項目</th><th>件名</th><th>作業</th><th>製品区分</th>
+      <th>指示日</th><th>出図要求日</th><th>指示書</th><th>見積書</th></tr>
+    {% for x in d.gyo %}
+    <tr {% if x.keshita %}class="hai"{% endif %}>
+      <td><a href="/sakuzu/{{ x.seiban_h }}">{{ x.seiban_h }}</a>{% if x.keshita %} <span class="ng">消</span>{% endif %}</td>
+      <td class="r">{{ x.komoku }}</td><td>{{ x.kenmei }}</td>
+      <td><code>{{ x.workcd }}</code> {{ x.work_ry }}</td>
+      <td>{{ x.seikbn_na }}</td><td>{{ x.sijdat }}</td><td>{{ x.dzydat }}</td>
+      <td>{{ '出力済' if x.fhakof else '' }}</td><td>{{ '出力済' if x.mhakof else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

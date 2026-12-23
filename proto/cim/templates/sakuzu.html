@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}作図指示{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>作図指示（作図指示ファイル）</h2>
+  <div class="path">CZSJFP／{{ '{:,}'.format(d.kazu.zen) }} 行（消していない {{ '{:,}'.format(d.kazu.ikiteru) }}・消した {{ d.kazu.keshita }}）・指示日 {{ d.kara }} 〜 {{ d.made }}</div>
+
+  <form method="get" action="/sakuzu" style="margin-top:8px">
+    <select name="workcd">
+      <option value="">作業＝すべて</option>
+      {% for w in d.work %}
+      <option value="{{ w.cd }}" {{ 'selected' if workcd==w.cd }}>{{ w.cd }} {{ w.na }}（{{ w.n }}）</option>
+      {% endfor %}
+    </select>
+    <select name="seikbn">
+      <option value="">製品区分＝すべて</option>
+      {% for h in d.hin %}
+      <option value="{{ h.cd }}" {{ 'selected' if seikbn==h.cd }}>{{ h.cd }} {{ h.na }}（{{ h.n }}）</option>
+      {% endfor %}
+    </select>
+    <select name="keshita">
+      <option value="" {{ 'selected' if d.keshita=='' }}>消していない行だけ</option>
+      <option value="dake" {{ 'selected' if d.keshita=='dake' }}>消した行だけ</option>
+      <option value="all" {{ 'selected' if d.keshita=='all' }}>全部</option>
+    </select>
+    <input name="q" value="{{ sagasu }}" placeholder="製番・指示番号" autocomplete="off"
+           style="padding:5px 8px;font:inherit;width:150px">
+    <select name="narabi">
+      <option value="shiji" {{ 'selected' if narabi=='shiji' }}>指示日の新しい順</option>
+      <option value="sakusno" {{ 'selected' if narabi=='sakusno' }}>指示番号順</option>
+      <option value="seiban" {{ 'selected' if narabi=='seiban' }}>製番順</option>
+    </select>
+    <button class="hb main">絞り込む</button>
+    <a class="hb" href="/sekkei">作図の進み具合へ</a>
+  </form>
+
+  <p class="path" style="margin-top:8px">
+    <b>作図指示ＮＯは「指示書1枚」</b>です。{{ '{:,}'.format(d.kazu.zen) }} 行に対して番号は
+    <b>{{ d.mai if not (workcd or seikbn or sagasu) else '320' }} 種</b>しかなく、1枚が
+    たくさんの製番・項目をまとめて指示しています。番号をクリックすると1枚ぶんが見られます。<br>
+    ここは<b>指示そのもの</b>を見るところです。作図がどこまで進んだか（着手・完了の実績）は
+    作業実績ファイルのほうなので <a href="/sekkei">設計・製造の進み具合</a> にあります。<br>
+    1枚の中で<b>指示日が割れることはあります</b>（実測38枚）。同じ番号でまとめて出す単位で、
+    同じ日に閉じる決まりではありません。いちばん大きい指示書は187行でした。
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">うちわけ（ファイルぜんたい）</div>
+  <div style="display:flex;gap:24px;flex-wrap:wrap">
+    <table class="t" style="min-width:320px">
+      <tr><th>作業コード</th><th>作業名称</th><th class="r">行数</th></tr>
+      {% for w in d.work %}
+      <tr><td><code>{{ w.cd }}</code></td><td>{{ w.na }}</td><td class="r">{{ '{:,}'.format(w.n) }}</td></tr>
+      {% endfor %}
+    </table>
+    <table class="t" style="min-width:280px">
+      <tr><th>製品区分</th><th>名称</th><th class="r">行数</th></tr>
+      {% for h in d.hin %}
+      <tr><td><code>{{ h.cd }}</code></td><td>{{ h.na }}</td><td class="r">{{ '{:,}'.format(h.n) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <p class="path">作業名称は作業マスタ <code>CSAGMP</code>（39件）、製品区分は製品区分マスタ
+    <code>CSHKMP</code>（12件）から引いています。</p>
+</div>
+
+<div class="card">
+  <div class="sec">{{ '{:,}'.format(d.zen) }} 行のうち先頭 {{ d.gyo|length }} 行（指示書 {{ d.mai }} 枚）</div>
+  <div style="overflow-x:auto">
+  <table class="t">
+    <tr><th>指示番号</th><th>指示日</th><th>製番</th><th class="r">項目</th><th>件名</th>
+      <th>作業</th><th>製品区分</th><th>出図要求日</th><th>指示書</th><th>見積書</th></tr>
+    {% for x in d.gyo %}
+    <tr {% if x.keshita %}class="hai"{% endif %}>
+      <td><a href="/sakuzu/sho/{{ x.sakusno }}">{{ x.sakusno }}</a>{% if x.keshita %} <span class="ng">消</span>{% endif %}</td>
+      <td>{{ x.sijdat }}</td>
+      <td><a href="/sakuzu/{{ x.seiban_h }}">{{ x.seiban_h }}</a></td>
+      <td class="r">{{ x.komoku }}</td>
+      <td>{{ x.kenmei }}</td>
+      <td><code>{{ x.workcd }}</code> {{ x.work_ry }}</td>
+      <td>{{ x.seikbn_na }}</td>
+      <td>{{ x.dzydat }}</td>
+      <td>{{ '出力済' if x.fhakof else '' }}</td>
+      <td>{{ '出力済' if x.mhakof else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

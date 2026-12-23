@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}作図指示　{{ d.seiban_h }}{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>作図指示　{{ d.seiban_h }}</h2>
+  <div class="path">{{ d.kenmei }}</div>
+  <div class="pf" style="margin-top:8px">
+    <a class="hb" href="/sakuzu">作図指示の一覧へ</a>
+    <a class="hb" href="/seiban/{{ d.seiban_h }}">この製番のカルテ</a>
+    <a class="hb" href="/go/S/{{ d.seiban_h }}">工程進捗（実績）</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">作図指示（<code>CZSJFP</code>） {{ d.gyo|length }} 行</div>
+  {% if d.gyo %}
+  <div style="overflow-x:auto">
+  <table class="t">
+    <tr><th>指示番号</th><th>指示日</th><th class="r">項目</th><th>作業</th>
+      <th>製品区分</th><th>出図要求日</th><th>指示書</th><th>見積書</th></tr>
+    {% for x in d.gyo %}
+    <tr {% if x.keshita %}class="hai"{% endif %}>
+      <td><a href="/sakuzu/sho/{{ x.sakusno }}">{{ x.sakusno }}</a>{% if x.keshita %} <span class="ng">消</span>{% endif %}</td>
+      <td>{{ x.sijdat }}</td><td class="r">{{ x.komoku }}</td>
+      <td><code>{{ x.workcd }}</code> {{ x.work_na }}</td>
+      <td>{{ x.seikbn_na }}</td><td>{{ x.dzydat }}</td>
+      <td>{{ '出力済' if x.fhakof else '' }}</td><td>{{ '出力済' if x.mhakof else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}<div class="empty">この製番は作図指示ファイルにありません。</div>{% endif %}
+</div>
+
+{% if d.jyo %}
+<div class="card">
+  <div class="sec">作図指示状況（<code>SAKUZUYF</code>） {{ d.jyo|length }} 行</div>
+  <table class="t">
+    <tr><th>作業</th><th>製品区分</th><th>指示番号</th><th>指示日</th>
+      <th>完成品納期</th><th class="r">受注金額</th></tr>
+    {% for x in d.jyo %}
+    <tr><td><code>{{ x.workcd }}</code> {{ x.work_na }}</td><td>{{ x.seikbn_na }}</td>
+      <td>{{ x.shijin }}</td><td>{{ x.shijib }}</td><td>{{ x.kannok }}</td>
+      <td class="r">{{ '{:,}'.format(x.kingak) }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="path">このファイルに載るのは、作図指示のうち<b>消していない行</b>で
+    <b>製品区分が 01 配電盤・02 制御盤・03 分電盤</b>のものだけです
+    （<code>SAKUZ1CF.COB</code> 196-203行）。製番＋作業＋製品区分＋指示番号でまとめ、
+    受注金額を足し込んでいます。</p>
+</div>
+{% endif %}
+
+{% if d.ren %}
+<div class="card">
+  <div class="sec">ＰＣへ渡す中身（<code>SAKZPCSF</code> 作図指示連携ファイル） {{ d.ren|length }} 行</div>
+  <div style="overflow-x:auto">
+  <table class="t">
+    <tr><th class="r">項目</th>{% for mi, v in d.ren[0].kou %}<th>{{ mi }}</th>{% endfor %}</tr>
+    {% for x in d.ren %}
+    <tr><td class="r">{{ x.komoku }}</td>
+      {% for mi, v in x.kou %}<td>{{ v }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="path">
+    件名は受注鑑、仕様名は仕様マスタ、営業担当者名は組織マスタ、作業略名称は作業マスタ、
+    製品名・数量・受注金額・塗色（外面／内面／扉裏／その他）は受注明細から来ています
+    （<code>SAKZU1CF.COB</code> 400-460行）。
+    <b>設計工数は原価の (1)＝標準</b>を作業コードで選んだもの（同 466-481行）：
+    1112/1113/1122/1123→社内打合図工数、1212/1213/1222/1223→社内承認図工数、
+    1402/1403→社内製作図工数。<br>
+    <b>先出納期だけ年の上2桁が落ちます</b>。作業領域が <code>77 CH-NOUKI PIC 9(06)</code>
+    （同 141行）なので下6桁＝ＹＹＭＭＤＤになるためで、実データでも値のある908行すべてが6桁でした。
+    画面では世紀を補って出し、元の6桁も併記しています。
+    なお、ここの先出納期は<b>ＢＯＸ・ＣＨ・ダクトの3つ</b>の早いほうで、
+    納期物件管理ファイルの先出納期（<b>ＢＯＸとＣＨの2つ</b>）とは中身が違います。<br>
+    このファイルは<b>ＰＣへ渡したときの写し</b>です。点検（<code>点検/chk_sakuzu.py</code>）で
+    13項目を元から引き直して3,171行と突き合わせたところ、
+    <b>受注を指示日のあとで直していない行はすべてぴたり一致</b>（食い違い0）で、
+    違った66行は<b>全部が「受注の更新日 ≧ 指示日」</b>＝渡したあとで受注を直したものでした。
+  </p>
+</div>
+{% endif %}
+{% endblock %}

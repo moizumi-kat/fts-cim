@@ -16,6 +16,7 @@ from flask import (Flask, render_template, request, redirect, url_for, abort,
 from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
 from . import genka
 from . import noki as nokimod
+from . import sakuzu as sakuzumod
 from . import chouhyou, jokyo
 from . import seiban as seibanmod
 from . import tantou, nouki, shiire, sekkei, unit, shikakari, henkou
@@ -427,7 +428,8 @@ def seiban_karute(sb):
         abort(404)
     return render_template('seiban_ichi.html', d=d,
                            genka_aru=genka.aru(sb),
-                           noki_aru=nokimod.aru(sb), **_nav(None))
+                           noki_aru=nokimod.aru(sb),
+                           sakuzu_aru=sakuzumod.aru(sb), **_nav(None))
 
 
 # ------------------------------------------------------------------ 帳票を出す
@@ -485,6 +487,37 @@ def nagare_ichi(mituno):
 #   現行は「画面を書く→人が打つ→読む」の繰り返し。Web は要求ごとに
 #   切れるので、**打った手だけをセッションに憶えて毎回はじめから再生**する
 #   （詳しくは cim/mitsumori.py の註）。書き込みは必ず ROLLBACK。
+@app.route('/sakuzu')
+def sakuzu_ichiran():
+    """作図指示ファイルの一覧。"""
+    workcd = (request.args.get('workcd') or '').strip()
+    seikbn = (request.args.get('seikbn') or '').strip()
+    q = (request.args.get('q') or '').strip()
+    keshita = (request.args.get('keshita') or '').strip()
+    narabi = (request.args.get('narabi') or 'shiji').strip()
+    d = sakuzumod.ichiran(workcd, seikbn, q, keshita, narabi)
+    return render_template('sakuzu.html', d=d, workcd=workcd, seikbn=seikbn,
+                           sagasu=q, narabi=narabi, **_nav(None))
+
+
+@app.route('/sakuzu/sho/<sakusno>')
+def sakuzu_shijisho(sakusno):
+    """作図指示ＮＯ（指示書1枚）ぶん。"""
+    d = sakuzumod.shijisho(sakusno)
+    if not d:
+        abort(404)
+    return render_template('sakuzu_sho.html', d=d, **_nav(None))
+
+
+@app.route('/sakuzu/<seiban>')
+def sakuzu_hitotsu(seiban):
+    """1製番の作図指示。"""
+    d = sakuzumod.hitotsu(seiban)
+    if not d:
+        abort(404)
+    return render_template('sakuzu_1.html', d=d, **_nav(None))
+
+
 @app.route('/noki')
 def noki_ichiran():
     """納期物件管理（５日締／２０締）の一覧。"""
