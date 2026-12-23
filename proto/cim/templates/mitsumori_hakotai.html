@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}凾体画面 A10080D1{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>見積登録（凾体）　{{ atama.MITUNO }}　項番 {{ kouban }}</h2>
+  <div class="path">A10080PO を実データで動かしています
+    ／ 作業ファイルへ写した件数 鑑 {{ r.utsushi.AWKGFP }}・項目 {{ r.utsushi.AWKKFP }}・明細 {{ r.utsushi.AWKMFP }}
+    {% if te %}／ 打った手 {{ te }}{% endif %}</div>
+
+  {% if r.wake %}
+    <div class="banner ng" style="margin-top:8px"><b>現行なら異常終了します：</b>{{ r.wake }}</div>
+  {% elif r.mijissou %}
+    <div class="banner" style="margin-top:8px"><b>まだ写していない段落です：</b>{{ r.mijissou }}</div>
+  {% elif r.tomatta %}
+    <div class="banner ng" style="margin-top:8px"><b>止まりました：</b>{{ r.tomatta }}</div>
+  {% endif %}
+
+  <div style="font-size:13px;line-height:2;margin-top:6px">
+    <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}/gamen?koban={{ kouban }}">項目画面へ</a>
+    <a class="hb" href="/mitsumori/meisai/{{ atama.MITUNO }}/{{ kouban }}/gamen">明細画面へ</a>
+    <a class="hb" href="/mitsumori/kamoku/{{ atama.MITUNO }}/{{ kouban }}">科目調整へ</a>
+    <a class="hb" href="/mitsumori/koumoku/{{ atama.MITUNO }}">項目の一覧</a>
+  </div>
+
+  <p class="path" style="margin-top:8px">★この画面は<b>凾体（はこ）の値段</b>を出します。
+    中分類コードと寸法（Ｗ・Ｈ・Ｄ）を入れると
+    <b>六面体面積＝(Ｗ×Ｈ＋Ｗ×Ｄ＋Ｈ×Ｄ)×2</b> を出し、その面積に近い行を寸法マスタから拾って
+    重量・工数を取り、<b>平米掛率×六面体面積×補正係数×平米単価÷1,000,000×仕様掛率</b>で
+    価格区分1〜6のぶんを計算します。
+    製品区分が「01 配電盤」以外のときは<b>入れた寸法ぶんと標準ぶんの差額</b>になります。</p>
+  <p class="path">★<b>入力まで写しました。</b>現行と同じ4つの番
+    （中分類 → 寸法 → 確認 → 更新）で進みます。
+    書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</p>
+</div>
+
+<div class="card">
+  <div class="sec">画面を操作する（いまは <b>{{ r.ban }}</b> の番）</div>
+  {% if r.msg %}<div class="banner ng" style="margin-bottom:8px">{{ r.msg }}</div>{% endif %}
+  <form method="post" action="/mitsumori/hakotai/{{ atama.MITUNO }}/{{ kouban }}?gyo={{ gyo }}&amp;ret={{ ret }}">
+    <table class="t" style="font-size:13px">
+      <tr>
+        <th>見出し</th><td>{{ r.kou['Ｄ見出し'] }}</td>
+        <th>中分類コード</th>
+        <td><input name="k_Ｄ中分類コード" size="8" placeholder="{{ r.kou['Ｄ中分類コード'] }}"></td>
+        <th>寸法Ｗ</th>
+        <td><input name="k_Ｄ寸法Ｗ" size="7" inputmode="numeric" placeholder="{{ r.kou['Ｄ寸法Ｗ'] }}"></td>
+        <th>寸法Ｈ</th>
+        <td><input name="k_Ｄ寸法Ｈ" size="7" inputmode="numeric" placeholder="{{ r.kou['Ｄ寸法Ｈ'] }}"></td>
+        <th>寸法Ｄ</th>
+        <td><input name="k_Ｄ寸法Ｄ" size="7" inputmode="numeric" placeholder="{{ r.kou['Ｄ寸法Ｄ'] }}"></td>
+      </tr>
+      <tr>
+        <th>六面体面積</th><td class="r">{{ r.kou['Ｄ六面体面積'] }}</td>
+        <th>重量</th><td class="r">{{ r.kou['Ｄ重量'] }}</td>
+        <th>凾体価格</th><td class="r" colspan="5"><b>{{ r.kou['Ｄ凾体価格'] }}</b></td>
+      </tr>
+    </table>
+    <div style="margin-top:8px">
+      <button name="func" value="E000" class="hb main">実行（Enter）</button>
+      <button name="func" value="F005" class="hb">ＰＦ５：前へ</button>
+      {% if te %}<button name="modoru" value="1" class="hb">1手もどす</button>
+      <button name="hajime" value="1" class="hb">はじめから</button>{% endif %}
+    </div>
+  </form>
+  <p class="path" style="margin-top:8px">
+    打たなかった欄は<b>いま画面に出ている値のまま</b>です（薄い字が今の値）。
+    中分類 →（寸法）→（確認）→ 更新 と、<b>実行を3回</b>で確定します。
+  </p>
+</div>
+
+{% if r.kakaku and r.kakaku|sum != 0 %}
+<div class="card">
+  <div class="sec">計算した凾体価格（価格区分1〜6）</div>
+  <table class="t">
+    <tr>{% for i in range(1, 7) %}<th class="r">区分{{ i }}</th>{% endfor %}</tr>
+    <tr>{% for v in r.kakaku %}<td class="r">{{ '{:,}'.format(v) }}</td>{% endfor %}</tr>
+  </table>
+  <p class="path">区分2は工業会、区分3・6は差額を取らずそのまま。
+    鑑の価格区分に当たるものが上の「凾体価格」です。</p>
+</div>
+{% endif %}
+
+{% if r.owatta %}
+<div class="card">
+  <div class="banner ok">
+    <b>親（A10010PO）へ渡して抜けました。</b>
+    キーＩＤ <code>{{ r.watashita['キーＩＤ'] }}</code>
+    ／ 次の画面 <code>{{ r.watashita['戻り画面'] }}</code>
+    ／ 取引 <code>{{ r.torihiki }}</code>
+    {% if r.torihiki == 'CANCEL' %}（ＰＦ５＝取消）{% else %}（ＥＮＴＥＲ＝確定）{% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if r.gyo %}
+<div class="card">
+  <div class="sec">画面 {{ r.na }}（定義体どおりの位置・実データの値）</div>
+  {% with gyo = r.gyo %}{% include '_gamen.html' %}{% endwith %}
+</div>
+{% endif %}
+{% endblock %}

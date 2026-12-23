@@ -275,6 +275,79 @@ def meisai_gamen(mituno, kouban, page=0, te_ra=()):
         con.close()
 
 
+def hakotai_gamen(mituno, kouban, gyoban=0, ret='0000', shori='',
+                  te_ra=()):
+    """凾体画面（Ａ１００８０ＰＯ）を実データで動かし、画面を返す。
+
+       中分類 → 寸法 → 確認 → 更新 の4つの番がある。
+       リターンコード '1000' はダクト類（明細の行を直す）、
+       '0000' は凾体（項目を直す）。書き込みは必ず ROLLBACK する。
+    """
+    from .cobol.a10080po import A10080PO, 未実装, 現物なし, 中分類, 寸法, 確認, 更新
+    from .cobol.a10010po import Linkage
+    from .cobol import gamen_a10080d1 as 凾体定義
+
+    kekka = {'na': 'A10080D1', 'gyo': [], 'rec': None, 'tomatta': None,
+             'mijissou': None, 'utsushi': None, 'wake': None}
+    con = cimdb.connect()
+    try:
+        try:
+            cimdb.tr_hajime(con)
+        except Exception:
+            pass
+        kekka['utsushi'] = yomikomi(con, mituno)
+        so = _Sousa(te_ra, teigi=凾体定義)
+        p = A10080PO(con=con, sousa=so, db=cimdb)
+        link = Linkage()
+        link.詰める('見積ナンバー', mituno)
+        link.詰める('項番', int(kouban))
+        link.詰める('行番', int(gyoban or 0))
+        link.詰める('リターンコード', ret or '0000')
+        link.詰める('端末ＩＤ', 'GAMEN')
+        if shori:
+            link.詰める('項目処理区分', shori)
+        try:
+            p.実行(link)
+        except 未実装 as e:
+            kekka['mijissou'] = str(e)
+        except 現物なし as e:
+            kekka['wake'] = str(e)
+        except GamenDeta:
+            pass
+        except BaseException as e:               # noqa: BLE001
+            kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
+        kekka['rec'] = p.画面.rec()
+        ban = {中分類: '中分類', 寸法: '寸法', 確認: '確認', 更新: '更新'}
+        kekka['ban'] = ban.get(p.SW_CTL, p.SW_CTL)
+        kekka['msg'] = str(p.画面.atai('Ｄガイダンス') or '').strip()
+        kekka['owatta'] = (p.SW_MAIN == 9)
+        kekka['torihiki'] = getattr(p, '取引', '')
+        kou = {}
+        for na in ('Ｄ見出し', 'Ｄ中分類コード', 'Ｄ寸法Ｗ', 'Ｄ寸法Ｈ', 'Ｄ寸法Ｄ',
+                   'Ｄ六面体面積', 'Ｄ重量', 'Ｄ凾体価格'):
+            kou[na] = str(p.画面.atai(na) or '').strip()
+        kekka['kou'] = kou
+        kekka['kakaku'] = [int(x) for x in p.WK_AWKKF_HAKIN[1:7]]
+        if kekka['owatta']:
+            kekka['watashita'] = {
+                na: getattr(link, Linkage._na(na), '')
+                for na in ('キーＩＤ', '戻り画面', '項番')}
+        try:
+            g = jikkou.teigitai()
+            if 'A10080D1' in g:
+                kekka['gyo'] = jikkou.gamen_hyo(g['A10080D1'], kekka['rec'])
+        except Exception as e:
+            kekka['tomatta'] = kekka['tomatta'] or (
+                '画面定義体が読めません: %s: %s' % (type(e).__name__, e))
+        return kekka
+    finally:
+        try:
+            con.rollback()
+        except Exception:
+            pass
+        con.close()
+
+
 def kamoku_gamen(mituno, kouban, te_ra=()):
     """科目調整画面（Ａ１００９０ＰＯ）を実データで動かし、画面を返す。
 

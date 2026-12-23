@@ -743,6 +743,47 @@ def mitsumori_meisai_gamen(mituno, kouban):
                            kouban=kb, page=page, te=len(te_ra), **_nav(None))
 
 
+HAKOTAI_IRE = ['Ｄ中分類コード', 'Ｄ寸法Ｗ', 'Ｄ寸法Ｈ', 'Ｄ寸法Ｄ', 'Ｄ確認']
+
+
+@app.route('/mitsumori/hakotai/<mituno>/<kouban>', methods=['GET', 'POST'])
+def mitsumori_hakotai(mituno, kouban):
+    """凾体画面（Ａ１００８０ＰＯ）を実データで動かす。
+
+       中分類 → 寸法 → 確認 → 更新 の4つの番を、人の手を積んでなぞり直す。
+       作業ファイルへ写してから動かし、書き込みは必ず ROLLBACK。
+    """
+    atama = mitsumori.kagami_atama(mituno)
+    if not atama:
+        abort(404)
+    try:
+        kb = int(kouban)
+    except ValueError:
+        abort(404)
+    gyo = request.values.get('gyo') or '0'
+    ret = (request.values.get('ret') or '0000').strip()
+    kagi = 'hakotai_te_%s_%s_%s' % (mituno, kb, gyo)
+    te_ra = session.get(kagi) or []
+    if request.method == 'POST':
+        if request.form.get('modoru'):
+            te_ra = list(te_ra)[:-1]
+        elif request.form.get('hajime'):
+            te_ra = []
+        else:
+            atai = {}
+            for na in HAKOTAI_IRE:
+                v = (request.form.get('k_' + na) or '').strip()
+                if v != '':
+                    atai[na] = v
+            te_ra = list(te_ra) + [{'atai': atai,
+                                    'func': request.form.get('func') or 'E000'}]
+    session[kagi] = te_ra
+    r = mitsumori.hakotai_gamen(mituno, kb, gyo, ret, te_ra=te_ra)
+    return render_template('mitsumori_hakotai.html', atama=atama, r=r,
+                           kouban=kb, gyo=gyo, ret=ret, te=len(te_ra),
+                           **_nav(None))
+
+
 KAMOKU_IRE = (['科目名称１(%d)' % i for i in range(1, 5)]
               + ['科目名称２(%d)' % i for i in range(1, 6)]
               + ['科目金額１(%d)' % i for i in range(1, 5)]
