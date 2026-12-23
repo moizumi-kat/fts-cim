@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}納期・出荷　{{ d.seiban_h }}{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>納期・出荷　{{ d.seiban_h }}</h2>
+  <div class="path">{{ d.kenmei }}</div>
+  <div class="pf" style="margin-top:8px">
+    <a class="hb" href="/noki">納期の一覧へ</a>
+    <a class="hb" href="/seiban/{{ d.seiban_h }}">この製番のカルテ</a>
+    <a class="hb" href="/syukka?q={{ d.seiban_h }}">出荷の一覧でこの製番</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">納期物件管理 {{ d.noki|length }} 行</div>
+  {% if d.noki %}
+  <div style="overflow-x:auto">
+  <table class="t">
+    <tr><th>締</th><th class="r">項目</th><th>工程状況</th><th class="r">受注金額</th>
+      {% for mi in d.midashi %}<th>{{ mi }}</th>{% endfor %}</tr>
+    {% for x in d.noki %}
+    <tr>
+      <td>{{ x.shime }}</td>
+      <td class="r">{{ x.komoku }}</td>
+      <td><code>{{ '%02d'|format(x.jyotai) }}</code> {{ x.jyotai_na }}</td>
+      <td class="r">{{ '{:,}'.format(x.jyukin) }}</td>
+      {% for mi, v in x.hi %}<td>{{ v }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}<div class="empty">この製番は納期物件管理ファイルにありません。</div>{% endif %}
+</div>
+
+{% if d.jt %}
+<div class="card">
+  <div class="sec">納期管理実績（<code>NOKIJTSF</code>） {{ d.jt|length }} 行</div>
+  <table class="t">
+    <tr><th class="r">項目</th><th>売上日</th><th class="r">売上金額</th>
+      <th>出図指示日</th><th class="r">出図指示金額</th>
+      <th>出図日</th><th class="r">出図金額</th></tr>
+    {% for x in d.jt %}
+    <tr><td class="r">{{ x.komoku }}</td><td>{{ x.uridat }}</td>
+      <td class="r">{{ '{:,}'.format(x.urikin) }}</td>
+      <td>{{ x.shijih }}</td><td class="r">{{ '{:,}'.format(x.shikin) }}</td>
+      <td>{{ x.syutub }}</td><td class="r">{{ '{:,}'.format(x.syukin) }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if d.idou %}
+<div class="card">
+  <div class="sec">納期移動（<code>NOKIIDSF</code>） {{ d.idou|length }} 行
+    ／うち明細 {{ d.idou|selectattr('dan','equalto','明細')|list|length }} 行</div>
+  <div style="overflow-x:auto">
+  <table class="t">
+    <tr><th>段</th><th>発生年月</th><th>管理変更前</th><th>部所</th><th class="r">担当</th>
+      {% for mi in d.idou_midashi %}<th class="r">{{ mi }}</th>{% endfor %}
+      <th class="r">計</th></tr>
+    {% for x in d.idou %}
+    <tr {% if x.dan != '明細' %}class="hai"{% endif %}>
+      <td>{{ x.dan }}</td><td>{{ x.hasetk }}</td><td>{{ x.henmae }}</td>
+      <td><code>{{ '%02d'|format(x.busyo) }}</code> {{ x.busyo_na }}</td>
+      <td class="r">{{ '%02d'|format(x.tantou) }}</td>
+      {% for w in x.waku %}
+      <td class="r">{% if w.kin %}{{ '{:+,}'.format(w.kin) }}<br><span class="path">{{ w.tsuki }}</span>{% endif %}</td>
+      {% endfor %}
+      <td class="r">{{ x.kei }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="path"><b>同じ動きが3行に入っています</b>（実測で確かめました）。
+    所属99＝全社計、担当99＝その部所の小計、残りが明細です。全部を足すと3重になるので、
+    金額を足すときは<b>明細だけ</b>にしてください。
+    1行の6つの枠は「どの月からどの月へ動いたか」で、<b>合計は必ず 0</b>です
+    （13,455行すべてで 0 でした）。</p>
+</div>
+{% endif %}
+
+{% if d.shiji or d.torikeshi %}
+<div class="card">
+  <div class="sec">出荷指示（<code>CSSJFP</code> {{ d.shiji|length }} 行／取消 <code>CTSJFP</code> {{ d.torikeshi|length }} 行）</div>
+  <div style="overflow-x:auto">
+  <table class="t">
+    <tr><th>区別</th><th>出荷予定日</th><th class="r">項目</th><th>出荷区分</th>
+      <th>組立職場</th><th class="r">数量</th><th>搬入日</th><th class="r">搬入時間</th>
+      <th>立合日</th><th>ユニット</th><th>指示書</th><th>実績入力</th></tr>
+    {% for x in d.shiji %}
+    <tr><td>指示</td><td>{{ x.skydat }}</td><td class="r">{{ x.komoku }}</td>
+      <td>{{ x.skkbn }}</td><td>{{ x.kmsyok }}</td><td class="r">{{ x.suryo }}</td>
+      <td>{{ x.handat }}</td><td class="r">{{ x.hantim }}</td><td>{{ x.tacdat }}</td>
+      <td>{{ x.unit|join('・') }}</td><td>{{ x.shakof }}</td><td>{{ x.jnyuf }}</td></tr>
+    {% endfor %}
+    {% for x in d.torikeshi %}
+    <tr class="hai"><td>取消</td><td>{{ x.skydat }}</td><td class="r">{{ x.komoku }}</td>
+      <td>{{ x.skkbn }}</td><td>{{ x.kmsyok }}</td><td class="r">{{ x.suryo }}</td>
+      <td>{{ x.handat }}</td><td class="r">{{ x.hantim }}</td><td>{{ x.tacdat }}</td>
+      <td>{{ x.unit|join('・') }}</td><td>{{ x.shakof }}</td><td>{{ x.jnyuf }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endif %}
+
+{% if d.jisseki %}
+<div class="card">
+  <div class="sec">出荷実績（<code>CJSHFP</code>） {{ d.jisseki|length }} 行</div>
+  <table class="t">
+    <tr><th class="r">伝票Ｎｏ</th><th>出荷実績日</th><th>届け先</th><th>住所</th>
+      <th>ＴＥＬ</th><th class="r">荷造個数</th><th>搬入方法</th><th class="r">項目件数</th></tr>
+    {% for x in d.jisseki %}
+    <tr>
+      <td class="r">{{ x.denpno }}</td>
+      <td>{{ x.skjdat }}{% if x.ayashii %} <span class="ng">⚠日付を確かめてください</span>{% endif %}</td>
+      <td>{{ x.name }}</td><td>{{ x.adrs }}</td><td>{{ x.tel }}</td>
+      <td class="r">{{ x.nkosu }}</td><td>{{ x.hanhh }}</td><td class="r">{{ x.kensu }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

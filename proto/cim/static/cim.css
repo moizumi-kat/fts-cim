@@ -89,10 +89,14 @@ button.go:hover{background:#17496e}
  text-align:center;background:var(--ok);color:#fff;border-radius:3px;margin-right:4px;vertical-align:1px}
 .it.sel .mk{background:#fff;color:var(--accent)}
 #hbar{position:fixed;right:18px;bottom:18px;display:flex;gap:8px;z-index:20}
-a.hb{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:7px 14px;
+a.hb,button.hb{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:7px 14px;
  color:var(--accent);text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-a.hb.main{background:var(--accent);color:#fff;border-color:var(--accent)}
-a.hb:hover{filter:brightness(1.08)}
+a.hb.main,button.hb.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+a.hb:hover,button.hb:hover{filter:brightness(1.08)}
+button.hb{font-family:inherit;cursor:pointer}
+/* 計上対象外・小計など「足さない行」はグレーの斜体（Excel の負荷明細と同じ扱い） */
+tr.hai td{color:var(--dim);font-style:italic}
+.ng{color:#8a2b20}
 textarea,select,input[type=text],input[type=date]{font:inherit;border:1px solid #9fb0c0;border-radius:3px;padding:2px 5px}
 #side input[name=bumon]{border:1px solid #9fb0c0}
 @media (max-width:760px){#wrap{flex-direction:column}#side{width:100%;min-width:0;max-height:38vh}}
