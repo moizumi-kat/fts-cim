@@ -22,8 +22,12 @@ def all():
         p = json.load(open(PATH, encoding='utf-8'))
         p.sort(key=lambda x: (x['o1'], x['o2']))
         from .master import MASTER as _M          # ＣＡＳＥＴ仕様書から起こしたマスタ管理
+        # ＣＡＳＥＴ仕様書から起こしたもののうち、専用の画面を作ったもの
+        _CASET = {370: '/calendar', 371: '/calendar'}
         for x in p:
             x['url'] = IMPLEMENTED.get(x['nm'], '')
+            if not x['url'] and x['no'] in _CASET:
+                x['url'] = _CASET[x['no']]
             if not x['url'] and x['no'] in _M:
                 x['url'] = '/master/%d' % x['no']
         _cache['p'] = p

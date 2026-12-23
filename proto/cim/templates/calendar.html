@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}カレンダーマスタ{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>カレンダーマスタ</h2>
+  <div class="path">ＣＣＡＬＭＰ カレンダマスタ／ＣＡＳＥＴ仕様書から起こした分
+    （工程371 カレンダマスタメンテ <code>M20050KO</code>・工程370 作成/削除 <code>M20040KB</code>）</div>
+
+  {% if kekka %}
+  <div class="banner{{ '' if kekka.ok is not defined or kekka.ok else ' ng' }}" style="margin-top:8px">
+    {{ kekka.nani }}
+    {% if kekka.warui %}（誤りの日：{{ kekka.warui|join('・') }}）{% endif %}
+    <br><b>お試しなので取り消しました（ROLLBACK）。現データは変わっていません。</b>
+  </div>
+  {% endif %}
+
+  <form method="get" action="/calendar" style="margin-top:8px">
+    <select name="nen">
+      {% for y in toshi %}<option value="{{ y }}" {{ 'selected' if y==nen }}>{{ y }}年</option>{% endfor %}
+    </select>
+    <select name="tsuki">
+      {% for m in range(1, 13) %}<option value="{{ m }}" {{ 'selected' if m==tsuki }}>{{ m }}月</option>{% endfor %}
+    </select>
+    <button class="hb main">この月を見る</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="sec">{{ nen }}年{{ tsuki }}月
+    {% if d %}（{{ d.kazu }}日・稼働 {{ d.kadou }}日）{% endif %}</div>
+  {% if d %}
+  <form method="post" action="/calendar?nen={{ nen }}&amp;tsuki={{ tsuki }}">
+    <table class="t" style="text-align:center">
+      <tr>{% for na in youbi_na %}<th style="text-align:center">{{ na }}</th>{% endfor %}</tr>
+      {% for shu in d.shu %}
+      <tr>
+        {% for hi in shu %}
+        <td>
+          {% if hi %}
+            <div style="font-weight:600">{{ hi.hi }}</div>
+            <input name="f_{{ hi.hi }}" value="{{ hi.kadouf }}" size="1"
+                   inputmode="numeric" style="width:2.2em;text-align:center">
+            <div class="path" style="font-size:11px">通算 {{ hi.kadouh }}</div>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:8px">
+      <button class="hb main">稼働フラグを直す（お試し）</button>
+    </div>
+  </form>
+  <p class="path" style="margin-top:8px">
+    稼働フラグは <b>1＝休日・0＝稼働</b>（画面レイアウト M20050D1 のとおり）。
+    0・1 以外を入れると現行と同じく「稼動フラグにエラーがあります」で止まります。<br>
+    「通算」は<b>稼働通算日</b>＝稼働フラグが 0 の日だけを数えた通し番号です
+    （年をまたいで続きます。実データ 12,418件で確かめました）。
+  </p>
+  {% else %}<div class="empty">この年月はカレンダマスタにありません。</div>{% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">1年分の作成・削除（<code>M20040KB</code>）</div>
+  <form method="post" action="/calendar?nen={{ nen }}&amp;tsuki={{ tsuki }}">
+    <input type="hidden" name="tsukuru" value="1">
+    処理年度 <input name="nendo" size="6" inputmode="numeric" value="{{ nen }}">
+    <select name="kubun">
+      <option value="1">1：作成</option>
+      <option value="2">2：削除</option>
+    </select>
+    <button class="hb">動かす（お試し）</button>
+  </form>
+  <p class="path" style="margin-top:8px">
+    作成は、曜日・旬月・稼働通算日を計算して1年分を作ります。
+    <b>休日になるのは日曜日だけ</b>（仕様書のとおり）で、土曜などはそのあと
+    上の画面で人が直します。通算日は<b>前の年から続けて</b>振ります。<br>
+    <b>どちらもお試しです。</b>動かしたあと必ず取り消す（ROLLBACK）ので、
+    現データは変わりません。
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">仕様書のどこから起こしたか</div>
+  <table class="t">
+    <tr><th>決めたこと</th><th>出どころ</th></tr>
+    <tr><td>処理年度4桁・処理区分 1:作成 2:削除</td><td><code>M20040KB</code> C1SS11 プログラム概要定義</td></tr>
+    <tr><td>作成の手順①〜⑤</td><td>同 C1PS13 プログラム処理定義 1/2</td></tr>
+    <tr><td>曜日計算ＳＵＢ・通算日取得ＳＵＢ</td><td>同 C1PS13 2/2（流れ図）</td></tr>
+    <tr><td>年月は必須・マスタに存在すること／稼働フラグは0,1のみ</td><td><code>M20050KO</code> C1PS14 画面項目仕様</td></tr>
+    <tr><td>メッセージ 0510／0530／0540 ほか</td><td>同 C1PS18 画面メッセージ定義</td></tr>
+    <tr><td>画面の進み方（年月→稼働フラグ→確認）</td><td>同 B2UI16 画面遷移図</td></tr>
+  </table>
+  <p class="path">
+    <b>仕様書のかすれは実データで決めました。</b>曜日計算の「月&lt;3のとき ワーク月←月＋？」が
+    読み取れなかったので、12,418件で総当たりしたところ
+    <b>月＋10 で 12,418/12,418 一致</b>（＋1／＋11／＋12 はいずれも 10,404件どまり）。<br>
+    ★村上様へご確認：仕様書では休日は日曜のみですが、実データは土曜717日なども休日です
+    （画面で直したもの）。そのうえで稼働通算日は今のフラグで数え直すとぴたり合います。
+    フラグを直したとき通算日を振り直しているかは仕様書から読み取れないため、
+    ここでは<b>作成でだけ振り、画面では触らない</b>ようにしています。
+  </p>
+</div>
+{% endblock %}

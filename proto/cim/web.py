@@ -17,11 +17,13 @@ from . import repo, koutei, hearing, jikkou, master, config, mitsumori, nagare
 from . import genka
 from . import noki as nokimod
 from . import sakuzu as sakuzumod
+from . import calendar as calmod
 from . import chouhyou, jokyo
 from . import seiban as seibanmod
 from . import tantou, nouki, shiire, sekkei, unit, shikakari, henkou
 from . import uriage, zaiko, kentou
 from .db import connect
+from . import db as cimdb
 
 app = Flask(__name__)
 # 値が無い項目は空欄で出す（現行の画面と同じ）。None と表示しない。
@@ -487,6 +489,57 @@ def nagare_ichi(mituno):
 #   現行は「画面を書く→人が打つ→読む」の繰り返し。Web は要求ごとに
 #   切れるので、**打った手だけをセッションに憶えて毎回はじめから再生**する
 #   （詳しくは cim/mitsumori.py の註）。書き込みは必ず ROLLBACK。
+@app.route('/calendar', methods=['GET', 'POST'])
+def calendar_page():
+    """カレンダーマスタ（ＣＡＳＥＴ仕様書から起こした分）。
+
+       工程371 カレンダマスタメンテ（M20050KO）＝月ごとに稼働フラグを直す
+       工程370 カレンダマスタ作成・削除（M20040KB）＝1年分を作る／消す
+       どちらも**書き込みは必ず ROLLBACK**（お試し）。現データは変わらない。
+    """
+    con = connect()
+    try:
+        toshi = calmod.aru_toshi(con)
+        kyou = datetime.date.today()
+        nen = int(request.values.get('nen') or
+                  (kyou.year if kyou.year in toshi else (toshi[-1] if toshi else kyou.year)))
+        tsuki = int(request.values.get('tsuki') or kyou.month)
+        kekka = None
+        if request.method == 'POST':
+            cimdb.tr_hajime(con)
+            try:
+                if request.form.get('tsukuru'):
+                    kekka = calmod.M20040KB(
+                        con, request.form.get('nendo') or nen,
+                        request.form.get('kubun') or '1', wsid='GAMEN')
+                    kekka['nani'] = ('%d年を作りました（%d件）'
+                                     % (kekka['nendo'], kekka.get('tsukutta', 0))
+                                     if kekka['kubun'] == '1' else
+                                     '%d年を消しました（%d件）'
+                                     % (kekka['nendo'], kekka.get('keshita', 0)))
+                else:
+                    hata = {}
+                    for k, v in request.form.items():
+                        if k.startswith('f_'):
+                            hata[int(k[2:])] = v
+                    r = calmod.tsuki_kousin(con, nen, tsuki, hata, wsid='GAMEN')
+                    kekka = {'nani': r['msg'] if not r['ok'] else
+                             '%d年%d月の稼働フラグを %d日ぶん直しました'
+                             % (nen, tsuki, r['naoshita']),
+                             'ok': r['ok'], 'warui': r['warui']}
+                kekka['miru'] = calmod.tsuki_yomu(con, nen, tsuki)
+            except ValueError as e:
+                kekka = {'nani': str(e), 'ok': False, 'warui': []}
+            finally:
+                con.rollback()          # お試しなので必ず取り消す
+        d = (kekka or {}).get('miru') or calmod.tsuki_yomu(con, nen, tsuki)
+        return render_template('calendar.html', d=d, nen=nen, tsuki=tsuki,
+                               toshi=toshi, kekka=kekka,
+                               youbi_na=calmod.YOUBI_NA, **_nav(None))
+    finally:
+        con.close()
+
+
 @app.route('/sakuzu')
 def sakuzu_ichiran():
     """作図指示ファイルの一覧。"""
