@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ j.nm }}{% endblock %}
+{% block main %}
+<div class="card">
+  <h2>{{ j.nm }}</h2>
+  <div class="path">工程{{ no }}／<code>{{ j.pgm }}</code>（ＣＡＳＥＴ・ＣＯＢＯＬ の原文なし）</div>
+  <p class="path" style="margin-top:8px">
+    <b>処理の概要（仕様書より）：</b>{{ j.setsu }}<br>
+    <span class="path">出どころ：{{ j.moto }}</span>
+  </p>
+
+  {% if kekka %}
+  <div class="banner{{ '' if kekka.ok else ' ng' }}" style="margin-top:8px">
+    {{ kekka.nani }}
+    <br><b>お試しなので取り消しました（ROLLBACK）。現データは変わっていません。</b>
+  </div>
+  {% endif %}
+</div>
+
+{% if j.pgm == 'M12000KB' %}
+<div class="card">
+  <div class="sec">運用条件ファイル（ＡＪＫＮＭＰ）</div>
+  {% if d.ima %}
+  <table class="t">
+    <tr><th>条件区分</th><th class="r">処理年度</th><th class="r">処理月度</th>
+      <th class="r">処理年度１</th><th class="r">処理月度１</th><th class="r">更新日</th></tr>
+    <tr><td>{{ d.ima.JKNKBN }}</td><td class="r">{{ d.ima.YY }}</td><td class="r">{{ d.ima.MM }}</td>
+      <td class="r">{{ d.ima.YY1 }}</td><td class="r">{{ d.ima.MM1 }}</td><td class="r">{{ d.ima.UPDDAY }}</td></tr>
+  </table>
+  <form method="post" action="/caset/{{ no }}" style="margin-top:8px">
+    <button class="hb main">月次更新を動かす（お試し）</button>
+  </form>
+  {% if kekka and kekka.mae %}
+  <table class="t" style="margin-top:8px">
+    <tr><th></th><th class="r">処理年度</th><th class="r">処理月度</th></tr>
+    <tr><td>更新前</td><td class="r">{{ kekka.mae.nen }}</td><td class="r">{{ kekka.mae.tsuki }}</td></tr>
+    <tr><td>更新後</td><td class="r"><b>{{ kekka.ato.nen }}</b></td><td class="r"><b>{{ kekka.ato.tsuki }}</b></td></tr>
+  </table>
+  <p class="path">仕様書の表示メッセージと同じ（更新前／更新後の処理年度・処理月度を出す）。</p>
+  {% endif %}
+  {% else %}<div class="empty">運用条件ファイルにデータがありません。</div>{% endif %}
+</div>
+{% endif %}
+
+{% if j.pgm == 'M30611KP' %}
+<div class="card">
+  <div class="sec">{{ d.midashi }}（<code>{{ d.na }}</code>）
+    {{ d.kazu }}行／{{ d.pages|length }}頁</div>
+  {% if d.pages %}
+  {% for p in d.pages %}
+  <div style="margin-top:10px">
+    <div class="path">頁 {{ loop.index }}／仕入先 <code>{{ p.sirecd }}</code> {{ p.sirena }}</div>
+    <table class="t">
+      <tr>{% for mi in d.retsu %}<th{{ ' class=r' if mi.startswith('値引') }}>{{ mi }}</th>{% endfor %}</tr>
+      {% for x in p.gyo %}
+      <tr><td>{{ x.sirena }}</td><td>{{ x.mekana }}</td><td>{{ x.hinmei }}</td>
+        <td class="r">{{ x.nebikr }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty">品名値引テーブルマスタ（ＦＨＮＥＦＰ）に<b>データが1件もありません</b>。
+    そのため一覧表は空になります（取引先マスタのほうは {{ '{:,}'.format(d.tori) }} 件あります）。</div>
+  {% endif %}
+  <p class="path" style="margin-top:8px">
+    出力順は<b>①仕入先 ②メーカ ③品名</b>、<b>仕入先ごとに改頁</b>（帳票レイアウト B2UI12 のとおり）。
+    仕入先名・メーカ名は取引先マスタの<b>取引略名</b>（帳票の型が N(05) ＝略名）から取っています。
+  </p>
+</div>
+{% endif %}
+{% endblock %}

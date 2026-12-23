@@ -18,6 +18,7 @@ from . import genka
 from . import noki as nokimod
 from . import sakuzu as sakuzumod
 from . import calendar as calmod
+from . import caset as casetmod
 from . import chouhyou, jokyo
 from . import seiban as seibanmod
 from . import tantou, nouki, shiire, sekkei, unit, shikakari, henkou
@@ -489,6 +490,35 @@ def nagare_ichi(mituno):
 #   現行は「画面を書く→人が打つ→読む」の繰り返し。Web は要求ごとに
 #   切れるので、**打った手だけをセッションに憶えて毎回はじめから再生**する
 #   （詳しくは cim/mitsumori.py の註）。書き込みは必ず ROLLBACK。
+@app.route('/caset/<int:no>', methods=['GET', 'POST'])
+def caset_page(no):
+    """ＣＡＳＥＴ仕様書から起こした分（マスタメンテ・カレンダー以外）。
+
+       どれも**書き込みは必ず ROLLBACK**（お試し）。現データは変わらない。
+    """
+    j = casetmod.KOUTEI.get(no)
+    if not j:
+        abort(404)
+    con = connect()
+    try:
+        d, kekka = None, None
+        if j['pgm'] == 'M12000KB':
+            d = {'ima': casetmod.unyo_yomu(con)}
+            if request.method == 'POST':
+                cimdb.tr_hajime(con)
+                try:
+                    kekka = casetmod.M12000KB(con, wsid='GAMEN')
+                    kekka['ato_rec'] = casetmod.unyo_yomu(con)
+                finally:
+                    con.rollback()          # お試しなので必ず取り消す
+        elif j['pgm'] == 'M30611KP':
+            d = casetmod.M30611KP(con)
+        return render_template('caset.html', j=j, no=no, d=d, kekka=kekka,
+                               **_nav(no))
+    finally:
+        con.close()
+
+
 @app.route('/calendar', methods=['GET', 'POST'])
 def calendar_page():
     """カレンダーマスタ（ＣＡＳＥＴ仕様書から起こした分）。

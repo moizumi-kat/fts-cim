@@ -24,6 +24,9 @@ def all():
         from .master import MASTER as _M          # ＣＡＳＥＴ仕様書から起こしたマスタ管理
         # ＣＡＳＥＴ仕様書から起こしたもののうち、専用の画面を作ったもの
         _CASET = {370: '/calendar', 371: '/calendar'}
+        from .caset import KOUTEI as _CK      # ＣＡＳＥＴのそのほか
+        for _n in _CK:
+            _CASET[_n] = '/caset/%d' % _n
         for x in p:
             x['url'] = IMPLEMENTED.get(x['nm'], '')
             if not x['url'] and x['no'] in _CASET:
