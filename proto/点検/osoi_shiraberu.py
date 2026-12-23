@@ -17,6 +17,18 @@ for _b in (ここ.parent / 'bin', ここ.parent / 'fts-cim-repo' / 'bin'):
         sys.path.insert(0, str(_b))
 sys.path.insert(0, str(ここ / '点検'))
 # zenbu_ugokasu は sys.argv[1] を本数として読むので、先に伏せておく
+def _cob_michi(na):
+    """ＣＯＢＯＬ原文のファイルを決める。
+
+       置き場は cim/jikkou.py と同じ考え方で候補から探し、
+       **呼び名と原文の名前が違うもの**（MITU010O の原文は MITU010S.COB。
+       末尾 Ｏ／Ｓ の付け替えが社内の慣わしで146本ある）は
+       jikkou._moto_fairu と同じ対応表で引き直す。
+    """
+    from cim import jikkou
+    return jikkou._moto_fairu(na)
+
+
 NA = sys.argv[1] if len(sys.argv) > 1 else ''
 BYOU = int(sys.argv[2]) if len(sys.argv) > 2 else 120
 sys.argv = [sys.argv[0]]
@@ -46,7 +58,7 @@ def main():
     cimdb.q1, cimdb.ex = q1, ex
 
     honbun, _d = kumitate.kumu(
-        str(ここ.parent / 'cim' / 'utf8' / (na + '.COB')))
+        str(_cob_michi(na)))
     m = types.ModuleType(na)
     exec(compile(honbun, na, 'exec'), m.__dict__)
     cls = next(v for k, v in m.__dict__.items()

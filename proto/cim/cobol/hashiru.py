@@ -616,15 +616,20 @@ class Pgm:
 
     def S(self, na, v, kai=0, oya=None, kiri=None, marume=False):
         r, k = self._hiku(na, oya)
-        if isinstance(v, str) and v.startswith('\x00ALL'):
-            moji = v[4:] or ' '
-            v = (moji * (k.naga // max(1, len(moji.encode('cp932'))) + 1))
-        if v is SPACE or v == SPACE:
-            v = 0 if k.kata == '9' else ' ' * k.naga
-        elif v == TAKAI:
-            v = b'\xff' * k.naga
-        elif v == HIKUI:
-            v = b'\x00' * k.naga
+        # ■ 印（SPACE／HIGH／LOW／ALL）は**先頭が \x00 の文字列**だけ（15-17行）。
+        #   数や bytes と比べても必ず外れるので、文字列のときだけ見る。
+        #   S は1本の帳票で565万回呼ばれるので、この3回の比較が効く
+        #   （2026-12-23 実測。答えは変わらない＝外れる比較を省くだけ）。
+        if isinstance(v, str) and v[:1] == '\x00':
+            if v.startswith('\x00ALL'):
+                moji = v[4:] or ' '
+                v = (moji * (k.naga // max(1, len(moji.encode('cp932'))) + 1))
+            elif v == SPACE:
+                v = 0 if k.kata == '9' else ' ' * k.naga
+            elif v == TAKAI:
+                v = b'\xff' * k.naga
+            elif v == HIKUI:
+                v = b'\x00' * k.naga
         if marume and k.kata == '9' and not isinstance(v, (str, bytes)):
             q = Decimal(1).scaleb(-k.shou)
             v = D(v).quantize(q, rounding=ROUND_HALF_UP)
@@ -1236,18 +1241,34 @@ class Pgm:
             #   日付が届くようにしたうえで、本来のとおり全ファイルを写す。
             self._rec_ireru_01(f, fa)
             return
+        # ■ ここは**いちばん回る所**（2026-12-23 実測）
+        #   職場別組立実績一覧表（工程77）では 1件読むたびに44項目を入れ直し、
+        #   S が565万回呼ばれていた。S は MOVE 全般の受け口なので
+        #   印（SPACE／HIGH／LOW／ALL）・丸め・部分参照（kiri）も見るが、
+        #   **ここへ来る値はファイルから読んだ中身だけ**で、そのどれにも
+        #   当たらない。しかも _hyo_settou が (r, k) を既に持っているので、
+        #   S を通さず記憶域へ直接入れられる（S の最後の1行と同じ）。
+        #   印の形をした文字列が万一入っていたら S に任せる＝結果は変わらない。
         for na, r, k, retsu in self._hyo_settou(s):
             if k.occurs:
                 for i in range(k.occurs):
                     c = self._retsu_na(retsu, i + 1, fa.rec)
                     if c:
                         try:
-                            self.S(na, fa.rec[c], kai=i)
+                            v = fa.rec[c]
+                            if isinstance(v, str) and v[:1] == '\x00':
+                                self.S(na, v, kai=i)
+                            else:
+                                r.ireru(k.na, v, i)
                         except Exception:
                             pass
             elif retsu in fa.rec:
                 try:
-                    self.S(na, fa.rec[retsu])
+                    v = fa.rec[retsu]
+                    if isinstance(v, str) and v[:1] == '\x00':
+                        self.S(na, v)
+                    else:
+                        r.ireru(k.na, v, 0)
                 except Exception:
                     pass
 

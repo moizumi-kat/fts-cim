@@ -104,6 +104,17 @@ class Ryoiki:
 
     # ── 数の出し入れ ────────────────────────────
     def _kazu(self, k, b):
+        kagi = (k.keta, k.shou, k.comp, k.fugo, bytes(b))
+        d = Ryoiki._KZ_OBOE.get(kagi)
+        if d is not None:
+            return d
+        d = self._kazu_tsukuru(k, b)
+        if len(Ryoiki._KZ_OBOE) >= Ryoiki._OBOE_KAGIRI:
+            Ryoiki._KZ_OBOE.clear()
+        Ryoiki._KZ_OBOE[kagi] = d
+        return d
+
+    def _kazu_tsukuru(self, k, b):
         if k.comp == '3':
             ke = []
             for c in b:
@@ -124,7 +135,36 @@ class Ryoiki:
             d = d.scaleb(-k.shou)
         return -d if mainasu else d
 
+    # ■ 数とバイトの行き来は**同じ答えを何百万回も作り直していた**（2026-12-23 実測）
+    #   職場別組立実績一覧表（工程77）を測ると、74秒のうち
+    #     _kazu_byte  396万回 … 9.6秒
+    #     _kazu       185万回 … 2.9秒
+    #   で、レコードを1件読むたびに全項目を入れ直すのでこうなる。
+    #   どちらも **項目の形（桁・小数・COMP・符号）と値だけで答えが決まる**
+    #   純粋な変換なので、覚えておけば2度目からは引くだけで済む。
+    #   ＊答えは1ビットも変わらない（同じ入力に同じ出力を返すだけ）。
+    #   ＊際限なく増えないよう、たまると捨てて作り直す。
+    _KB_OBOE = {}
+    _KZ_OBOE = {}
+    #   ＊上限の決め方（2026-12-23 実測）
+    #     300,000 にして帳票を24本続けて動かしたらメモリを使い切って落ちた。
+    #     150,000 なら、いちばん重い帳票（工程77・2年分）を動かしても
+    #     プロセス全体で 198MB（覚えは 148,081／34,192件）で収まり、
+    #     速さも 300,000 のときとほとんど変わらなかった。
+    _OBOE_KAGIRI = 150000
+
     def _kazu_byte(self, k, v):
+        kagi = (k.keta, k.shou, k.comp, k.fugo, type(v).__name__, str(v))
+        b = Ryoiki._KB_OBOE.get(kagi)
+        if b is not None:
+            return b
+        b = self._kazu_byte_tsukuru(k, v)
+        if len(Ryoiki._KB_OBOE) >= Ryoiki._OBOE_KAGIRI:
+            Ryoiki._KB_OBOE.clear()
+        Ryoiki._KB_OBOE[kagi] = b
+        return b
+
+    def _kazu_byte_tsukuru(self, k, v):
         if v is None:
             v = 0
         if isinstance(v, (bytes, bytearray)):

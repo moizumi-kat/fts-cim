@@ -1,23 +1,5 @@
 # 863本を動かしてみて止まったところ（全件）
 # 区分	プログラム	止まった場所と理由
-時間切れ	B16100PB	START-PROCESS が 10秒で終わらない
-時間切れ	B16300PB	START-PROCESS が 10秒で終わらない
-時間切れ	BUTSY1CF	主処理 が 10秒で終わらない
-時間切れ	F10920PB	INIT-SEC が 10秒で終わらない
-時間切れ	JYUCH2CD	主処理 が 10秒で終わらない
-時間切れ	JYUCH2CF	主処理 が 10秒で終わらない
-時間切れ	KARIU01S	主処理 が 10秒で終わらない
-時間切れ	KARIU11S	主処理 が 10秒で終わらない
-時間切れ	KOUJOU1S	主処理 が 10秒で終わらない
-時間切れ	KUMIKF4S	メイン が 10秒で終わらない
-時間切れ	KUMKAN1S	主処理 が 10秒で終わらない
-時間切れ	MITSY1CF	主処理 が 10秒で終わらない
-時間切れ	NIPHN1CF	主処理 が 10秒で終わらない
-時間切れ	NNOKI71S	主処理 が 10秒で終わらない
-時間切れ	NOKIK51S	主処理 が 10秒で終わらない
-時間切れ	SIZSY1CS	主処理 が 10秒で終わらない
-時間切れ	SYAMA1CF	主処理 が 10秒で終わらない
-時間切れ	TENSO1CF	主処理 が 10秒で終わらない
 変換できない	A10CPYPO	ValueError: PROCEDURE DIVISION がありません
 変換できない	A1VLD001	ValueError: PROCEDURE DIVISION がありません
 変換できない	A1VLD002	ValueError: PROCEDURE DIVISION がありません
@@ -32,10 +14,21 @@
 変換できない	SZUGAMEN	ValueError: PROCEDURE DIVISION がありません
 変換できない	URIGAMEN	ValueError: PROCEDURE DIVISION がありません
 変換できない	YAMAMED1	ValueError: PROCEDURE DIVISION がありません
-OperationalError	BUHINM2S	MAIN … no such column: 10
-OperationalError	GAITYU3S	MAIN … no such column: 1
-OperationalError	SIYOUP1S	MAIN … no such column: 2
-OperationalError	TORIHM1S	MAIN … no such column: 1
-OperationalError	TORIHM2S	MAIN … no such column: 1
+時間切れ	B16100PB	START-PROCESS が 10秒で終わらない
+時間切れ	B16300PB	START-PROCESS が 10秒で終わらない
+時間切れ	BUTSY1CF	主処理 が 10秒で終わらない
+時間切れ	F10920PB	INIT-SEC が 10秒で終わらない
+時間切れ	JYUCH2CD	主処理 が 10秒で終わらない
+時間切れ	JYUCH2CF	主処理 が 10秒で終わらない
+時間切れ	KOUJOU1S	主処理 が 10秒で終わらない
+時間切れ	KUMIKF4S	メイン が 10秒で終わらない
+時間切れ	KUMKAN1S	主処理 が 10秒で終わらない
+時間切れ	MITSY1CF	主処理 が 10秒で終わらない
+時間切れ	SIZSY1CS	主処理 が 10秒で終わらない
+時間切れ	TENSO1CF	主処理 が 10秒で終わらない
+OperationalError	KENFL2CF	主処理 … database is locked
+OperationalError	KENFL3CF	主処理 … database is locked
+OperationalError	KUMKAN2S	主処理 … database is locked
+OperationalError	NNOKI75S	主処理 … database is locked
 Mikansei	F10010PX	CTRL-SEC … 知らない項目 TKSKBN（原文 0行）
 Mikansei	RUNCHK1	INIT-RTN … CALL XSBSSI（原文 0行）

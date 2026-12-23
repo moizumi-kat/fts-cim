@@ -743,12 +743,20 @@ def mitsumori_meisai_gamen(mituno, kouban):
                            kouban=kb, page=page, te=len(te_ra), **_nav(None))
 
 
-@app.route('/mitsumori/kamoku/<mituno>/<kouban>')
+KAMOKU_IRE = (['科目名称１(%d)' % i for i in range(1, 5)]
+              + ['科目名称２(%d)' % i for i in range(1, 6)]
+              + ['科目金額１(%d)' % i for i in range(1, 5)]
+              + ['科目金額２(%d)' % i for i in range(1, 6)]
+              + ['科目出力Ｆ(%d)' % i for i in range(1, 6)])
+
+
+@app.route('/mitsumori/kamoku/<mituno>/<kouban>', methods=['GET', 'POST'])
 def mitsumori_kamoku(mituno, kouban):
-    """科目調整画面（Ａ１００９０ＰＯ）を実データで動かす。**表示まで**。
+    """科目調整画面（Ａ１００９０ＰＯ）を実データで動かす。
 
        原価を9つの科目（主材費・補材費・鈑金塗装費・組立費・検査費・
-       設計費・工場経費・運賃・販管費）にばらす。
+       設計費・工場経費・運賃・販管費）にばらし、人が直して確定する。
+       項目・明細の画面と同じで、人の手をセッションに積んで毎回なぞり直す。
        作業ファイルへ写してから動かし、書き込みは必ず ROLLBACK。
     """
     atama = mitsumori.kagami_atama(mituno)
@@ -758,9 +766,26 @@ def mitsumori_kamoku(mituno, kouban):
         kb = int(kouban)
     except ValueError:
         abort(404)
-    r = mitsumori.kamoku_gamen(mituno, kb)
+    kagi = 'kamoku_te_%s_%s' % (mituno, kb)
+    te_ra = session.get(kagi) or []
+    if request.method == 'POST':
+        if request.form.get('modoru'):
+            te_ra = list(te_ra)[:-1]
+        elif request.form.get('hajime'):
+            te_ra = []
+        else:
+            atai = {}
+            for na in KAMOKU_IRE:
+                v = (request.form.get('k_' + na) or '').strip()
+                if v != '':
+                    atai[na] = v
+            te_ra = list(te_ra) + [{'atai': atai,
+                                    'func': request.form.get('func') or 'E000'}]
+    session[kagi] = te_ra
+    r = mitsumori.kamoku_gamen(mituno, kb, te_ra)
     return render_template('mitsumori_kamoku.html', atama=atama, r=r,
-                           kouban=kb, **_nav(None))
+                           kouban=kb, te=len(te_ra), ire=KAMOKU_IRE,
+                           **_nav(None))
 
 
 # ------------------------------------------------------------------ 営業日報

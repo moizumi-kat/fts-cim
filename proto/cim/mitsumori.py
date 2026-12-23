@@ -275,7 +275,7 @@ def meisai_gamen(mituno, kouban, page=0, te_ra=()):
         con.close()
 
 
-def kamoku_gamen(mituno, kouban):
+def kamoku_gamen(mituno, kouban, te_ra=()):
     """科目調整画面（Ａ１００９０ＰＯ）を実データで動かし、画面を返す。
 
        読込み（作業ファイルへの写し）→ 原価の科目ばらし → 表示 まで。
@@ -284,6 +284,7 @@ def kamoku_gamen(mituno, kouban):
     """
     from .cobol.a10090po import A10090PO, 未実装, 現物なし
     from .cobol.a10010po import Linkage
+    from .cobol import gamen_a10090d1 as 科目定義
 
     kekka = {'na': 'A10090D1', 'gyo': [], 'rec': None, 'tomatta': None,
              'mijissou': None, 'utsushi': None, 'wake': None}
@@ -294,7 +295,9 @@ def kamoku_gamen(mituno, kouban):
         except Exception:
             pass
         kekka['utsushi'] = yomikomi(con, mituno)
-        so = _Sousa([])
+        # ★画面定義を渡す（2026-12-23）。渡さないと鑑（1,123バイト）の
+        #   土台で入力を組み直してしまい、科目調整（3,840バイト）が壊れる。
+        so = _Sousa(te_ra, teigi=科目定義)
         p = A10090PO(con=con, sousa=so, db=cimdb)
         link = Linkage()
         link.詰める('見積ナンバー', mituno)
@@ -310,6 +313,32 @@ def kamoku_gamen(mituno, kouban):
         except BaseException as e:               # noqa: BLE001
             kekka['tomatta'] = '%s: %s' % (type(e).__name__, e)
         kekka['rec'] = p.画面.rec()
+        # 項目・明細の画面と同じ形で、いまの群・メッセージ・終わりを返す
+        kekka['group'] = so.matsu_group or ('G1' if p.SW_CTL != 'G2' else 'G2')
+        kekka['msg'] = str(p.画面.atai('メッセージ') or '').strip()
+        # ＴＢＬエラー に載っている文言だけ「誤り」扱い。
+        # MSG(1)「確認して下さい。」は案内なので赤くしない。
+        from .cobol.a10090po import ERR as _ERR
+        kekka['msg_ayamari'] = kekka['msg'] in [x.strip() for x in _ERR if x]
+        kekka['pf'] = str(p.画面.atai('ファンクション') or '').strip()
+        kekka['owatta'] = (p.SW_END == 'END')
+        kekka['torihiki'] = getattr(p, '取引', '')
+        # いま画面に出ている値（入力欄の薄い字に使う）
+        kou = {}
+        for i in range(1, 5):
+            kou['科目名称１(%d)' % i] = str(p.画面.atai('科目名称１(%d)' % i) or '').strip()
+            kou['科目金額１(%d)' % i] = str(p.画面.atai('科目金額１(%d)' % i) or '').strip()
+        for i in range(1, 6):
+            kou['科目名称２(%d)' % i] = str(p.画面.atai('科目名称２(%d)' % i) or '').strip()
+            kou['科目金額２(%d)' % i] = str(p.画面.atai('科目金額２(%d)' % i) or '').strip()
+            kou['科目出力Ｆ(%d)' % i] = str(p.画面.atai('科目出力Ｆ(%d)' % i) or '').strip()
+            kou['科目金額３(%d)' % i] = str(p.画面.atai('科目金額３(%d)' % i) or '').strip()
+        kekka['kou'] = kou
+        if kekka['owatta']:
+            from .cobol.a10010po import Linkage as _L
+            kekka['watashita'] = {
+                na: getattr(link, _L._na(na), '')
+                for na in ('キーＩＤ', '戻り画面', '項番', '項目処理区分')}
         kekka['wk'] = {
             '主材費': p.WK_SYUZAI, '補材費': p.WK_HOZAI, '鈑金塗装費': p.WK_BANTO,
             '組立費': p.WK_KUMI, '検査費': p.WK_KENSA, '設計費': p.WK_SEKEI,

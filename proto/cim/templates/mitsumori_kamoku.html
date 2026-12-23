@@ -25,9 +25,70 @@
     鈑金塗装費＝（鈑金＋塗装＋亜鉛）の平米単価×面積×平米掛率（100円単位）／
     組立費・設計費＝工数×工数掛率×単価／検査費・工場経費＝製造間接費×部門係数／
     運賃・販管費＝製造費×係数。</p>
-  <p class="path">★<b>表示までです。</b>入力（科目の確定・ファイル更新）はこれから写します。
+  <p class="path">★<b>入力まで写しました。</b>科目の名前・金額・出力フラグを直して
+    実行すると、現行と同じ順で（第１項目群で確認 → 第２項目群で確定）
+    作業ファイルの鑑と項目を更新します。
+    出力フラグを変えたときは<b>その見積の全項目を計算し直します</b>（現物 1126行）。
     書き込みは必ず取り消す（ROLLBACK）ので、現データは変わりません。</p>
 </div>
+
+<div class="card">
+  <div class="sec">画面を操作する（いまは
+    {% if r.group == 'G2' %}<b>第２項目群</b>＝確定の番{% else %}<b>第１項目群</b>＝入力の番{% endif %}）</div>
+  {% if r.msg %}<div class="banner{{ ' ng' if r.msg_ayamari }}" style="margin-bottom:8px">{{ r.msg }}</div>{% endif %}
+  <form method="post" action="/mitsumori/kamoku/{{ atama.MITUNO }}/{{ kouban }}">
+    <div style="overflow-x:auto">
+    <table class="t" style="font-size:13px">
+      <tr><th>科目</th><th>名称</th><th class="r">金額</th><th>出力</th></tr>
+      {% for i in range(1, 5) %}
+      <tr>
+        <td>{{ i }}</td>
+        <td><input name="k_科目名称１({{ i }})" size="12"
+                   placeholder="{{ r.kou['科目名称１(%d)'|format(i)] }}"></td>
+        <td class="r"><input name="k_科目金額１({{ i }})" size="12" inputmode="numeric"
+                   placeholder="{{ r.kou['科目金額１(%d)'|format(i)] }}"></td>
+        <td class="path">—</td>
+      </tr>
+      {% endfor %}
+      {% for i in range(1, 6) %}
+      <tr>
+        <td>{{ i + 4 }}</td>
+        <td><input name="k_科目名称２({{ i }})" size="12"
+                   placeholder="{{ r.kou['科目名称２(%d)'|format(i)] }}"></td>
+        <td class="r"><input name="k_科目金額２({{ i }})" size="12" inputmode="numeric"
+                   placeholder="{{ r.kou['科目金額２(%d)'|format(i)] }}"></td>
+        <td><input name="k_科目出力Ｆ({{ i }})" size="2" inputmode="numeric"
+                   placeholder="{{ r.kou['科目出力Ｆ(%d)'|format(i)] }}"></td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    <div style="margin-top:8px">
+      <button name="func" value="E000" class="hb main">実行（Enter）</button>
+      <button name="func" value="F005" class="hb">ＰＦ５：前へ</button>
+      {% if te %}<button name="modoru" value="1" class="hb">1手もどす</button>
+      <button name="hajime" value="1" class="hb">はじめから</button>{% endif %}
+    </div>
+    {% if r.pf %}<div class="path" style="margin-top:6px">{{ r.pf }}</div>{% endif %}
+  </form>
+  <p class="path" style="margin-top:8px">
+    打たなかった欄は<b>いま画面に出ている値のまま</b>です（薄い字が今の値）。
+    出力フラグは <b>0 か 1</b> だけです（ほかを入れると現行と同じく誤りになります）。<br>
+    現行の流れどおり <b>実行 → （確認して）実行</b> の2手で確定します。
+  </p>
+</div>
+
+{% if r.owatta %}
+<div class="card">
+  <div class="banner ok">
+    <b>親（A10010PO）へ渡して抜けました。</b>
+    キーＩＤ <code>{{ r.watashita['キーＩＤ'] }}</code>
+    ／ 次の画面 <code>{{ r.watashita['戻り画面'] }}</code>
+    ／ 取引 <code>{{ r.torihiki }}</code>
+    {% if r.torihiki == 'CANCEL' %}（ＰＦ５＝取消）{% else %}（ＥＮＴＥＲ＝確定）{% endif %}
+  </div>
+</div>
+{% endif %}
 
 {% if r.wk %}
 <div class="card">
