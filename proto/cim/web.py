@@ -513,6 +513,30 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'E20350KO':
+            ire = {'saksno': request.values.get('saksno') or '',
+                   'koshitei': request.values.get('koshitei') or '1',
+                   'seq': request.values.get('seq') or ''}
+            kou = []
+            for i in range(1, casetmod.E20350_SEQ + 1):
+                kou.append({'kaishi': request.values.get('k%d' % i) or '',
+                            'shuryo': request.values.get('s%d' % i) or ''})
+            ire['kou'] = kou
+            d = casetmod.E20350_gamen(con, ire)
+            d['puruufu'] = casetmod.E20360KP(con)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.E20350_shiraberu(con, ire)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.E20350_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                        #   取消したあとのプルーフリストも見せる
+                        d['puruufu'] = casetmod.E20360KP(con)
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'E20030KO':
             ire = {'seiban': request.values.get('seiban') or '',
                    'komoku': request.values.get('komoku') or '',

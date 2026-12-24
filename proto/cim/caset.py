@@ -183,6 +183,17 @@ KOUTEI = {
                   'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
                   'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
                   'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表'),
+    50: dict(pgm='E20350KO', nm='作図指示取消入力',
+             shurui='nyuryoku',
+             setsu='画面より作図指示取消情報を入力し、作図指示取消データを'
+                   '作成する。作図指示Ｎｏと取消す項目（開始〜終了）を入れると、'
+                   '1項目ずつに展開して作図指示取消ファイルへ追加し、'
+                   '作図指示ファイルから消す。続けて Ｅ２０３６０ＫＰ が'
+                   '作図指示取消プルーフリストを出す。',
+             moto='C1SS11 プログラム概要定義／プログラム修正履歴管理台帳／'
+                  'C1PS14 画面項目仕様／C1PS15 出力項目仕様／'
+                  'B2UI11 画面レイアウト（Ｅ２０３５０ＫＯ）＋'
+                  'C1SS11／B2UI12 帳票レイアウト（Ｅ２０３６０ＫＰ）'),
     60: dict(pgm='E20030KO', nm='製作情報入力',
              shurui='nyuryoku',
              setsu='製番・項目ごとに内容数・鈑金寸法・ダクト・木板寸法を'
@@ -2603,3 +2614,327 @@ def E20030_gamen(con, ire=None, kyou=None):
     else:
         d['tbl'], d['tbl_moto'], d['nouki_moto'] = [], '', {}
     return d
+
+
+# ================================================================
+#  E20350KO 作図指示取消入力 ／ E20360KP 作図指示取消プルーフリスト … 工程50
+# ================================================================
+#   ＣＬ CE2Z0350.CL → E20350KO（画面）→ E20360KP（プルーフリスト）
+#
+#   ■ Ｅ２０３５０ＫＯ（5ページ）
+#     C1SS11 概要／修正履歴台帳／C1PS14 画面項目仕様／C1PS15 出力項目仕様／
+#     B2UI11 画面レイアウト
+#     ※ この冊子には **C1PS13 プログラム処理定義も C1PS18 画面メッセージ定義も
+#        入っていない**。メッセージ番号は画面項目仕様に書いてあるが、本文は
+#        別冊にもこの冊子にも無いので、**同じ画面系の冊子（Ｅ２００２０ＫＯ
+#        設計実績入力／Ｅ２００４０ＫＯ 変更図実績入力）で条件がそっくり同じ
+#        ものの本文を当てた**。当てた行は E20350_MOTO に印を付けてある。
+#     処理概要：「画面より、作図指示取消情報を入力し、作図指示取消データを
+#                作成する。」
+#     使うファイル
+#       参照  受注（鑑）ＡＪＵＧＦＰ／受注（項目）ＡＪＵＫＦＰ／
+#             組織マスタ ＡＳＯＳＭＰ／仕様マスタ ＡＳＩＹＭＰ／
+#             作業マスタ ＣＳＡＧＭＰ／名称マスタ ＡＮＡＭＭＰ
+#       更新  作図指示取消ファイル ＣＺＴＲＦＰ（ＯＵＴ＝追加）
+#             作図指示ファイル     ＣＺＳＪＦＰ（ＤＬＴ＝削除）
+#             作業実績ファイル     ＣＪＩＳＦＰ（ＵＰＤ）… 下の【未確定】参照
+#
+#   ■ 修正履歴台帳（93.11.19・赤松様）
+#     「変更作業の作図指示でも取消出来る様に修正した（ＰＧミス）」
+#     ＝ 画面項目仕様 Ｂ－１ ②「作業コードの4桁目が "2" であること」は
+#        **あとから 2 と 3 の両方を通すように直された**。
+#     実データがこれを裏付ける：作図指示取消ファイルに残っている唯一の1件は
+#        作図指示Ｎｏ 40W003・製番 625015・項目 2・**作業コード 1403**（末尾3＝変更）。
+#     なので**末尾 2 と 3 の両方を通す**（修正後のすがた）。
+#
+#   ■【未確定】作業実績ファイルの更新内容
+#     表示メッセージに「ＣＪＩＳＦＬ１ ＵＰＤ＝件数」とあるのに、
+#     **何をどう更新するかを書いた紙がこの冊子に無い**（出力項目仕様は
+#     作図指示取消ファイルのぶんだけ）。推測で書かないので、ここでは
+#     **作業実績ファイルは触らない**。村上様への確認事項。
+#     手がかり（実データ）：上の唯一の取消 40W003 に対応する作業実績
+#       （製番625015・項目2・作業1403）は **取消区分が空のまま**だったので、
+#       少なくとも「取消区分に 1 を立てる」ではない。
+E20350_SIJI = 'CZSJFP'       # 作図指示ファイル
+E20350_TORI = 'CZTRFP'       # 作図指示取消ファイル
+E20350_JISSEKI = 'CJISFP'    # 作業実績ファイル
+E20350_SAGYO = 'CSAGMP'      # 作業マスタ
+E20350_KOSITEI = {'1': '追加', '2': '修正', '3': '取消'}
+E20350_SEQ = 30
+E20350_TORIKESI = '3'        # 受注（鑑）の状態区分がこれなら受注取消
+
+#   画面項目仕様 C1PS14 に書かれている番号。本文の出どころは E20350_MOTO。
+E20350_ERR = {
+    'ERR001': '製番が受注データに存在しません。',
+    'ERR002': '入力製番は受注取消になっています。',
+    'ERR007': '項目指定に誤りがあります。',
+    'ERR008': 'ＳＥＱに誤りがあります。',
+    'ERR009': '開始項目が終了項目より大きくなっています。',
+    'ERR010': '開始項目と終了項目に同じ項目Ｎｏは入力できません。'
+              '開始項目だけを入力して下さい。',
+    'ERR011': '開始項目が入力されていません。',
+    'ERR012': '項目は既に入力されています。',
+    'ERR013': '項目が受注データに存在しません。',
+    'ERR014': '入力された項目は取消になっています。',
+    #   Ｂ－１ ①②には**メッセージ番号が書かれていない**ので番号なしで出す。
+    'ERR--1': '作図指示ファイルに存在する作図指示Ｎｏであること'
+              '（仕様書にメッセージ番号の記載なし）',
+    'ERR--2': '作図指示ファイルの作業コードの4桁目が "2"（新規）または'
+              ' "3"（変更）であること'
+              '（仕様書にメッセージ番号の記載なし。'
+              '"3" は 93.11.19 の修正で通るようになった）',
+    'ERR--3': '該当項目が作図指示ファイルに存在し、かつ作業コードの4桁目が'
+              ' "2" または "3" であること（仕様書にメッセージ番号の記載なし）',
+}
+#   本文をどこから持ってきたか（＝そのまま信用しないための印）
+E20350_MOTO = {
+    'ERR001': 'Ｅ２００２０ＫＯ ERR003（条件が同じ）',
+    'ERR002': 'Ｅ２００２０ＫＯ ERR004（条件が同じ）',
+    'ERR007': 'Ｅ２００４０ＫＯ ERR007（条件が同じ）',
+    'ERR008': 'Ｅ２００４０ＫＯ ERR008（条件が同じ）',
+    'ERR009': 'Ｅ２００４０ＫＯ ERR009（条件が同じ）',
+    'ERR010': 'Ｅ２００２０ＫＯ ERR009（条件が同じ）',
+    'ERR011': 'Ｅ２００４０ＫＯ ERR010（条件が同じ）',
+    'ERR012': 'Ｅ２００４０ＫＯ ERR011（条件が同じ）',
+    'ERR013': 'Ｅ２００４０ＫＯ ERR012（条件が同じ）',
+    'ERR014': '条件から起こした（同じ本文が見あたらない）',
+}
+
+
+def E20350_sue(workcd):
+    """作業コードの4桁目（2＝新規作図・3＝変更作図）。"""
+    w = _mo(workcd)
+    return w[3:4] if len(w) >= 4 else ''
+
+
+def E20350_sagyo_na(con, workcd):
+    """作業マスタ ＣＳＡＧＭＰ の作業名称。"""
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT %s AS n FROM %s WHERE TRIM(%s) = ?'
+                 % (Q('WNEI'), Q(E20350_SAGYO), Q('WORKCD')), (_mo(workcd),))
+    return _mo(r['n']) if r else ''
+
+
+def E20350_siji(con, saksno):
+    """作図指示ファイルを作図指示Ｎｏで読む（1Ｎｏに複数項目ある）。"""
+    Q = cimdb.Q
+    gyo = list(cimdb.q(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? ORDER BY %s'
+                       % (Q(E20350_SIJI), Q('SAKSNO'), Q('KOMOKU')),
+                       (_mo(saksno),)))
+    if not gyo:
+        return None
+    return {'saksno': _mo(saksno), 'seiban': _mo(gyo[0]['SEIBAN']),
+            'workcd': _mo(gyo[0]['WORKCD']), 'gyo': gyo,
+            'komoku': [_su(x['KOMOKU']) for x in gyo]}
+
+
+def E20350_rei(con, kazu=12):
+    """画面の練習用に、取消できそうな作図指示Ｎｏをいくつか。"""
+    Q = cimdb.Q
+    sql = ('SELECT %s AS no, %s AS w, COUNT(*) AS n FROM %s'
+           ' GROUP BY %s, %s ORDER BY %s DESC'
+           % (Q('SAKSNO'), Q('WORKCD'), Q(E20350_SIJI), Q('SAKSNO'),
+              Q('WORKCD'), Q('SAKSNO')))
+    out = []
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu)):
+        out.append({'saksno': _mo(r['no']), 'workcd': _mo(r['w']),
+                    'kazu': _su(r['n']), 'sue': E20350_sue(r['w'])})
+    return out
+
+
+def E20350_midashi(con, seiban, workcd):
+    """画面の B-2・D-1〜D-3（作業内容・件名・担当営業・仕様）。"""
+    Q = cimdb.Q
+    d = {'sagyona': E20350_sagyo_na(con, workcd), 'kenmei': '',
+         'tantou': '', 'siyou': '', 'jyokbn': ''}
+    k = E20030_kami(con, seiban) if _mo(seiban) else None
+    if not k:
+        return d
+    d['jyokbn'] = _mo(k['JYOKBN'])
+    #   D-1 件名＝受注（鑑）の件名の先頭15桁
+    d['kenmei'] = _mo(k['KENMEI'])[:15]
+    #   D-2 担当営業＝組織マスタの部所名漢字の先頭7文字
+    r = cimdb.q1(con, 'SELECT %s AS b, %s AS t FROM %s WHERE TRIM(%s) = ?'
+                 ' AND TRIM(%s) = ?'
+                 % (Q('BSYNAM'), Q('TANNAM'), Q(E20030_SOSMAS),
+                    Q('BSYOCD'), Q('TANCD')),
+                 (_mo(k['BSYOCD']), _mo(k['KKRICD'])))
+    if r:
+        d['tantou'] = (_mo(r['b']) or _mo(r['t']))[:7]
+    #   D-3 仕様＝仕様マスタの仕様名称の先頭5文字（仕様1・2）
+    na = []
+    for c in ('SIYOU1', 'SIYOU2'):
+        cd = _mo(k[c])
+        if not cd:
+            continue
+        s = cimdb.q1(con, 'SELECT %s AS n FROM %s WHERE TRIM(%s) = ?'
+                     % (Q('SIYONA'), Q(E20030_SIYMAS), Q('SIYOCD')), (cd,))
+        if s:
+            na.append(_mo(s['n'])[:5])
+    d['siyou'] = '　'.join(na)
+    return d
+
+
+def E20350_shiraberu(con, ire):
+    """画面の入力をひととおり調べる（C1PS14 のとおり）。"""
+    Q = cimdb.Q
+    ire = dict(ire or {})
+    a = []
+
+    def ng(ran, ban):
+        a.append((ran, ban))
+
+    saksno = _mo(ire.get('saksno'))
+    #   B-1 ① 作図指示ファイルに存在する作図指示Ｎｏであること
+    siji = E20350_siji(con, saksno) if saksno else None
+    if not siji:
+        ng('作図指示Ｎｏ', 'ERR--1')
+        return {'ayamari': a, 'siji': None, 'atai': {}}
+    #   B-1 ② 作業コードの4桁目が "2"（93.11.19 の修正で "3" も可）
+    if E20350_sue(siji['workcd']) not in ('2', '3'):
+        ng('作図指示Ｎｏ', 'ERR--2')
+
+    seiban = siji['seiban']
+    #   C-1 ① 受注（鑑）に該当製番が存在すること
+    kami = E20030_kami(con, seiban)
+    if not kami:
+        ng('製番', 'ERR001')
+    #   C-1 ② 受注（鑑）の状態区分 ≠ 3 であること
+    elif _mo(kami['JYOKBN']) == E20350_TORIKESI:
+        ng('製番', 'ERR002')
+
+    #   F-1 項目指定（1・2・3のいずれか）
+    koshitei = _mo(ire.get('koshitei'))
+    if koshitei not in E20350_KOSITEI:
+        ng('項目指定', 'ERR007')
+    #   F-2 ＳＥＱ（項目指定が 2・3 のとき入力。入力済のＳＥＱであること）
+    seq = _su(ire.get('seq'))
+    kou = list(ire.get('kou') or [])
+    sumi = [i + 1 for i, k in enumerate(kou) if _mo(k.get('kaishi'))]
+    if koshitei in ('2', '3'):
+        if seq not in sumi:
+            ng('ＳＥＱ', 'ERR008')
+
+    #   F-3 指示項目（開始〜終了）
+    deta = []
+    mita = set()
+    err_komoku = None
+    for i, k in enumerate(kou, 1):
+        kai, syu = _mo(k.get('kaishi')), _mo(k.get('shuryo'))
+        if not kai and not syu:
+            continue
+        #   ③ 開始項目 ≠ ブランクであること
+        if not kai:
+            ng('ＳＥＱ%d の開始項目' % i, 'ERR011')
+            err_komoku = err_komoku or syu
+            continue
+        ka, sy = _su(kai), _su(syu)
+        #   ① 開始項目 ＜ 終了項目であること
+        if sy and ka > sy:
+            ng('ＳＥＱ%d の項目' % i, 'ERR009')
+            err_komoku = err_komoku or kai
+            continue
+        #   ② 開始項目 ≠ 終了項目であること
+        if sy and ka == sy:
+            ng('ＳＥＱ%d の項目' % i, 'ERR010')
+            err_komoku = err_komoku or kai
+            continue
+        for n in range(ka, (sy or ka) + 1):
+            #   ④ 入力済の項目と重複しないこと
+            if n in mita:
+                ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR012')
+                err_komoku = err_komoku or n
+                continue
+            mita.add(n)
+            #   ⑤ 受注（項目）ファイルに存在すること／取消になっていないこと
+            kr = E20030_komoku(con, seiban, n)
+            if not kr:
+                ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR013')
+                err_komoku = err_komoku or n
+                continue
+            if _su(kr['TRIDAY']) or _mo(kr['DELFLG']) == '1':
+                ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR014')
+                err_komoku = err_komoku or n
+                continue
+            #   ⑥ 作図指示ファイルに存在し、作業コードの4桁目が "2"／"3"
+            sr = cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                          % (Q(E20350_SIJI), Q('SAKSNO'), Q('KOMOKU')),
+                          (saksno, n))
+            if not sr or E20350_sue(sr['WORKCD']) not in ('2', '3'):
+                ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR--3')
+                err_komoku = err_komoku or n
+                continue
+            deta.append({'saksno': saksno, 'seiban': seiban, 'komoku': n,
+                         'workcd': _mo(sr['WORKCD'])})
+    if not deta and not a:
+        ng('指示項目', 'ERR011')
+    return {'ayamari': a, 'siji': siji, 'kami': kami,
+            'err_komoku': err_komoku,
+            'atai': {'seiban': seiban, 'deta': deta, 'sumi': sumi}}
+
+
+def E20350_dasu(con, shirabe, wsid='GAMEN', kyou=None):
+    """出力項目仕様 C1PS15 のとおり、作図指示取消ファイルへ1項目ずつ展開。
+
+      ＊ 表示メッセージの3本のうち、ここで出来るのは2本：
+         ＣＺＴＲＦＬ１ ＯＵＴ（取消ファイルへ追加）
+         ＣＺＳＪＦＬ１ ＤＬＴ（作図指示ファイルから削除）
+         ＣＪＩＳＦＬ１ ＵＰＤ は**何をするか仕様書に無い**ので触らない。
+    """
+    Q = cimdb.Q
+    if shirabe['ayamari']:
+        raise ValueError('誤りがあるので出力しません')
+    deta = shirabe['atai']['deta']
+    de = 0
+    for x in deta:
+        cimdb.ex(con, 'INSERT INTO %s (%s, %s, %s, %s) VALUES (?, ?, ?, ?)'
+                 % (Q(E20350_TORI), Q('SAKSNO'), Q('SEIBAN'), Q('KOMOKU'),
+                    Q('WORKCD')),
+                 (x['saksno'], x['seiban'], x['komoku'], x['workcd']))
+        de += 1
+    ke = 0
+    for x in deta:
+        c = cimdb.ex(con, 'DELETE FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                     % (Q(E20350_SIJI), Q('SAKSNO'), Q('KOMOKU')),
+                     (x['saksno'], x['komoku']))
+        ke += c.rowcount
+    return {'out': de, 'dlt': ke, 'upd': 0,
+            'nani': '作図指示取消ファイルへ %d件 追加／'
+                    '作図指示ファイルから %d件 削除'
+                    '（作業実績ファイルの更新は仕様書に記載が無いので'
+                    'していません）' % (de, ke)}
+
+
+def E20350_gamen(con, ire=None):
+    """作図指示取消入力の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    d = {'ire': ire, 'koshitei_hyo': E20350_KOSITEI, 'seq': E20350_SEQ,
+         'err': E20350_ERR, 'moto': E20350_MOTO, 'rei': E20350_rei(con)}
+    siji = E20350_siji(con, ire.get('saksno')) if _mo(ire.get('saksno')) else None
+    d['siji'] = siji
+    d['seiban'] = siji['seiban'] if siji else ''
+    d['workcd'] = siji['workcd'] if siji else ''
+    d['sue'] = E20350_sue(d['workcd'])
+    d['midashi'] = E20350_midashi(con, d['seiban'], d['workcd'])
+    d['tori_kazu'] = _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % cimdb.Q(E20350_TORI))['n'])
+    return d
+
+
+def E20360KP(con, kyou=None):
+    """作図指示取消プルーフリスト（Ｅ２０３６０ＫＰ・B20360P1）。
+
+      作図指示取消ファイルを順次入力し、作業マスタで作業名称を付けて出す。
+    """
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    gyo = []
+    for r in cimdb.q(con, 'SELECT * FROM %s ORDER BY %s, %s'
+                     % (Q(E20350_TORI), Q('SAKSNO'), Q('KOMOKU'))):
+        gyo.append({'saksno': _mo(r['SAKSNO']), 'seiban': _mo(r['SEIBAN']),
+                    'komoku': _su(r['KOMOKU']),
+                    'workcd': _mo(r['WORKCD']),
+                    'sagyona': E20350_sagyo_na(con, r['WORKCD'])})
+    return {'midashi': '作図指示取消プルーフリスト', 'id': 'B20360P1',
+            'hi': hi, 'ji': ji, 'gyo': gyo, 'kensu': len(gyo),
+            'page': (len(gyo) + 59) // 60 or 1}

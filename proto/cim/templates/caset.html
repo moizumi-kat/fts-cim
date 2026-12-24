@@ -901,4 +901,130 @@
 </div>
 {% endif %}
 
+
+{% if j.pgm == 'E20350KO' %}
+<div class="card">
+  <div class="sec">作図指示取消入力（画面レイアウト B2UI11 のとおり）</div>
+  {% if d.shirabe and d.shirabe.ayamari %}
+  <div class="banner ng" style="margin-bottom:8px">
+    入力項目チェックで {{ d.shirabe.ayamari|length }} 件みつかりました
+    {% if d.shirabe.err_komoku %}（エラー項目 {{ d.shirabe.err_komoku }}）{% endif %}
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban in d.shirabe.ayamari %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] }}
+        {% if d.moto[ban] %}<br><span class="path">本文の出どころ：{{ d.moto[ban] }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% elif d.shirabe %}
+  <div class="banner" style="margin-bottom:8px">
+    入力項目チェックは通りました。取消す項目は {{ d.shirabe.atai.deta|length }} 件です。
+  </div>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>作図指示Ｎｏ</th><td>
+          <input name="saksno" value="{{ d.ire.saksno }}" size="8" maxlength="6" list="sijilist50">
+          <datalist id="sijilist50">
+            {% for r in d.rei %}<option value="{{ r.saksno }}">{{ r.saksno }}（{{ r.workcd }}・{{ r.kazu }}項目）</option>{% endfor %}
+          </datalist></td>
+        <th>製番</th><td>{{ d.seiban }}
+          {% if d.midashi.jyokbn %}<span class="path">状態区分 {{ d.midashi.jyokbn }}{% if d.midashi.jyokbn == '3' %}（受注取消）{% endif %}</span>{% endif %}</td></tr>
+      <tr><th>作業内容</th><td>{{ d.midashi.sagyona }}
+          {% if d.workcd %}<span class="path">作業コード <code>{{ d.workcd }}</code>・4桁目 <b>{{ d.sue }}</b>（2＝新規作図／3＝変更作図）</span>{% endif %}</td>
+        <th>件名</th><td>{{ d.midashi.kenmei }}</td></tr>
+      <tr><th>担当営業</th><td>{{ d.midashi.tantou }}</td>
+        <th>仕様</th><td>{{ d.midashi.siyou }}</td></tr>
+      <tr><th>項目指定</th><td>
+        {% for k, v in d.koshitei_hyo.items() %}
+        <label><input type="radio" name="koshitei" value="{{ k }}"
+          {{ 'checked' if d.ire.koshitei == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td>
+        <th>ＳＥＱ</th><td><input name="seq" value="{{ d.ire.seq }}" size="4" maxlength="2">
+          <span class="path">項目指定が 2.修正／3.取消 のとき入力</span></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">取消す項目（ＳＥＱ 1〜{{ d.seq }}・開始〜終了）</div>
+    {% if d.siji %}
+    <p class="path">この作図指示Ｎｏに入っている項目：
+      {% for k in d.siji.komoku %}{{ k }} {% endfor %}</p>
+    {% endif %}
+    <table class="t">
+      <tr>{% for c in range(3) %}<th>SEQ</th><th>開始</th><th>終了</th>{% endfor %}</tr>
+      {% for r in range(10) %}
+      <tr>
+        {% for c in range(3) %}
+        {% set i = r + 1 + c * 10 %}
+        <td>{{ i }}</td>
+        <td><input name="k{{ i }}" value="{{ d.ire.kou[i-1].kaishi }}" size="5" maxlength="4"></td>
+        <td><input name="s{{ i }}" value="{{ d.ire.kou[i-1].shuryo }}" size="5" maxlength="4"></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="path" style="margin-top:6px">
+      終了を空にすると開始の1項目だけ。開始＝終了はエラー（ERR010）＝
+      1項目なら開始だけ入れる。</p>
+    <div style="margin-top:10px">
+      <button class="hb" name="kakunin" value="0">入力項目チェックだけ</button>
+      <button class="hb main" name="kakunin" value="1">確認（出力処理まで）</button>
+    </div>
+  </form>
+</div>
+
+{% if d.shirabe and d.shirabe.atai.deta %}
+<div class="card">
+  <div class="sec">作図指示取消ファイルへ出すもの（出力項目仕様 C1PS15）</div>
+  <p class="path">開始から終了で入力された指示項目を<b>1項目ずつ展開する</b>。
+    作業コードは<b>削除される作図指示ファイルの作業コード</b>。</p>
+  <table class="t">
+    <tr><th>作図指示Ｎｏ</th><th>製番</th><th class="r">項目</th><th>作業コード</th></tr>
+    {% for x in d.shirabe.atai.deta %}
+    <tr><td>{{ x.saksno }}</td><td>{{ x.seiban }}</td><td class="r">{{ x.komoku }}</td>
+      <td>{{ x.workcd }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">Ｅ２０３６０ＫＰ 作図指示取消プルーフリスト（{{ d.puruufu.id }}）</div>
+  <p class="path">作図指示取消ファイルを順次入力し、作業マスタで作業名称を付けて出す。
+    いま {{ d.puruufu.kensu }}件。</p>
+  <table class="t">
+    <tr><th>作図指示Ｎｏ</th><th>製番</th><th>作業内容</th><th class="r">項目</th></tr>
+    {% for x in d.puruufu.gyo[:60] %}
+    <tr><td>{{ x.saksno }}</td><td>{{ x.seiban }}</td>
+      <td>{{ x.sagyona }}<span class="path"> {{ x.workcd }}</span></td>
+      <td class="r">{{ x.komoku }}</td></tr>
+    {% else %}
+    <tr><td colspan="4">ありません</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <div class="sec">仕様書に無かったこと（村上様への確認事項）</div>
+  <ul class="path" style="margin-left:18px">
+    <li><b>作業実績ファイル（ＣＪＩＳＦＬ１）の更新内容が書かれていません。</b>
+      表示メッセージには「ＣＪＩＳＦＬ１ ＵＰＤ＝件数」とあるのに、
+      この冊子には処理定義（C1PS13）も作業実績ファイルの出力項目仕様もありません。
+      推測で書かないので<b>作業実績ファイルは触っていません</b>。
+      手がかり：実データに1件だけ残っている取消（作図指示Ｎｏ 40W003・
+      製番625015・項目2・作業1403）に対応する作業実績は
+      <b>取消区分が空のまま</b>でした＝「取消区分に 1 を立てる」ではありません。</li>
+    <li><b>画面メッセージ定義（C1PS18）がこの冊子にありません。</b>
+      番号は画面項目仕様に書いてあるので、条件がそっくり同じ
+      Ｅ２００２０ＫＯ／Ｅ２００４０ＫＯ の本文を当てました
+      （どこから持ってきたかは、エラーが出たときに画面に出ます）。</li>
+    <li><b>Ｂ－１ の①②にはメッセージ番号がありません。</b>番号なしで出しています。</li>
+    <li><b>作業コードの4桁目</b>：画面項目仕様（93.07.14）は "2" だけですが、
+      修正履歴台帳（93.11.19）に「変更作業の作図指示でも取消出来る様に修正した」
+      とあり、実データの唯一の取消も作業コード <b>1403</b>（末尾3＝変更）でした。
+      <b>2 と 3 の両方を通しています</b>（修正後のすがた）。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

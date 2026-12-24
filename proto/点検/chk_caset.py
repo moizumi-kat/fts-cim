@@ -660,7 +660,120 @@ def main():
          h['bank_moto'] in ('技術鈑金寸法', '営業鈑金寸法（技術鈑金寸法が無いため）'),
          True)
 
-    print('■ 11 工程との結びつき')
+    print('■ 11 E20350KO 作図指示取消入力／E20360KP プルーフ（工程50）')
+    #   作業コードの4桁目（2＝新規作図・3＝変更作図）
+    miru('末尾2を取り出す', caset.E20350_sue('1222'), '2')
+    miru('末尾3を取り出す', caset.E20350_sue('1403'), '3')
+    miru('4桁に満たなければ空', caset.E20350_sue('14'), '')
+    sue = sorted(set(_mo(r['w']) for r in cimdb.q(
+        con, 'SELECT DISTINCT SUBSTR(%s,4,1) AS w FROM %s'
+        % (Q('WORKCD'), Q(caset.E20350_SIJI)))))
+    miru('作図指示ファイルの作業コードは末尾2と3だけ', sue, ['2', '3'])
+
+    #   修正履歴台帳（93.11.19）の裏取り：実データの取消は末尾3だった
+    ima = list(cimdb.q(con, 'SELECT * FROM %s' % Q(caset.E20350_TORI)))
+    miru('作図指示取消ファイルに実データがある', len(ima) >= 1, True)
+    if ima:
+        print('      現物 … 指示Ｎｏ %s・製番 %s・項目 %s・作業 %s（末尾%s）'
+              % (_mo(ima[0]['SAKSNO']), _mo(ima[0]['SEIBAN']),
+                 _su(ima[0]['KOMOKU']), _mo(ima[0]['WORKCD']),
+                 caset.E20350_sue(ima[0]['WORKCD'])))
+        miru('その取消は変更作図（末尾3）＝修正履歴のとおり',
+             caset.E20350_sue(ima[0]['WORKCD']), '3')
+        #   消された作図指示は作図指示ファイルに残っていない
+        miru('消された作図指示Ｎｏは作図指示ファイルに無い',
+             _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = ?'
+                          % (Q(caset.E20350_SIJI), Q('SAKSNO')),
+                          (_mo(ima[0]['SAKSNO']),))['n']), 0)
+        #   その作業実績は取消区分が立っていない（＝ＵＰＤはそれではない）
+        jr = cimdb.q1(con, 'SELECT %s AS k FROM %s WHERE TRIM(%s) = ?'
+                      ' AND %s = ? AND TRIM(%s) = ?'
+                      % (Q('KUBUN'), Q(caset.E20350_JISSEKI), Q('SEIBAN'),
+                         Q('KOMOKU'), Q('WORKCD')),
+                      (_mo(ima[0]['SEIBAN']), _su(ima[0]['KOMOKU']),
+                       _mo(ima[0]['WORKCD'])))
+        miru('その作業実績の取消区分は空（＝取消区分を立てる処理ではない）',
+             _mo(jr['k']) if jr else '(行なし)', '')
+
+    #   画面の見出し（項目が3つ以上つながっている指示Ｎｏを選ぶ）
+    rei50, sj = None, None
+    for x in caset.E20350_rei(con, 60):
+        if x['kazu'] < 3:
+            continue
+        y = caset.E20350_siji(con, x['saksno'])
+        if y and y['komoku'] == list(range(y['komoku'][0],
+                                           y['komoku'][0] + len(y['komoku']))):
+            rei50, sj = x, y
+            break
+    miru('項目が3つ以上つながった作図指示Ｎｏがある', bool(sj), True)
+    miru('作図指示Ｎｏで読める', bool(sj), True)
+    mi = caset.E20350_midashi(con, sj['seiban'], sj['workcd'])
+    miru('作業名称が作業マスタから出る', bool(mi['sagyona']), True)
+    miru('件名は15桁まで', len(mi['kenmei']) <= 15, True)
+    miru('担当営業は7文字まで', len(mi['tantou']) <= 7, True)
+
+    #   入力項目チェック
+    def shi50(**k):
+        kou = [{'kaishi': '', 'shuryo': ''} for _ in range(caset.E20350_SEQ)]
+        ire = {'saksno': rei50['saksno'], 'koshitei': '1', 'seq': '',
+               'kou': kou}
+        for i, (a, b) in enumerate(k.pop('kou', [])):
+            kou[i] = {'kaishi': str(a), 'shuryo': str(b)}
+        ire.update(k)
+        r = caset.E20350_shiraberu(con, ire)
+        return [b for _a, b in r['ayamari']], r
+    km = sj['komoku']
+    miru('作図指示Ｎｏが無い → ERR--1',
+         'ERR--1' in shi50(saksno='ZZZZZZ')[0], True)
+    miru('項目指定が1/2/3以外 → ERR007',
+         'ERR007' in shi50(koshitei='9', kou=[(km[0], '')])[0], True)
+    miru('修正で入力済でないＳＥＱ → ERR008',
+         'ERR008' in shi50(koshitei='2', seq='9', kou=[(km[0], '')])[0], True)
+    miru('開始＞終了 → ERR009',
+         'ERR009' in shi50(kou=[(km[-1], km[0])])[0], True)
+    print('      使った作図指示Ｎｏ %s（製番 %s・項目 %s）'
+          % (sj['saksno'], sj['seiban'], km))
+    miru('開始＝終了 → ERR010',
+         'ERR010' in shi50(kou=[(km[0], km[0])])[0], True)
+    miru('開始が空 → ERR011', 'ERR011' in shi50(kou=[('', km[0])])[0], True)
+    if len(km) >= 3:
+        miru('同じ項目を2回 → ERR012',
+             'ERR012' in shi50(kou=[(km[0], km[2]), (km[1], km[2])])[0], True)
+    miru('受注データに無い項目 → ERR013',
+         'ERR013' in shi50(kou=[(9000, '')])[0], True)
+
+    #   出力項目仕様：開始〜終了を1項目ずつ展開する
+    _b, r50 = shi50(kou=[(km[0], km[-1])])
+    miru('誤りなしで通る', _b, [])
+    miru('開始〜終了を1項目ずつ展開',
+         [x['komoku'] for x in r50['atai']['deta']], km)
+    miru('作業コードは消される作図指示のもの',
+         sorted(set(x['workcd'] for x in r50['atai']['deta'])),
+         [sj['workcd']])
+    miru('製番は作図指示ファイルのもの',
+         sorted(set(x['seiban'] for x in r50['atai']['deta'])),
+         [sj['seiban']])
+
+    #   出力（お試し。必ず取り消す）
+    mae = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                       % Q(caset.E20350_TORI))['n'])
+    cimdb.tr_hajime(con)
+    try:
+        k50 = caset.E20350_dasu(con, r50, 'TENKEN')
+        miru('取消ファイルへ入れた件数', k50['out'], len(km))
+        miru('作図指示ファイルから消した件数', k50['dlt'], len(km))
+        miru('作業実績ファイルは触らない（仕様書に記載なし）', k50['upd'], 0)
+        pu = caset.E20360KP(con)
+        miru('プルーフリストに出る件数', pu['kensu'], mae + len(km))
+        miru('プルーフリストに作業名称が付く',
+             all(x['sagyona'] for x in pu['gyo']), True)
+    finally:
+        con.rollback()
+    miru('お試しなので元どおり',
+         _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                      % Q(caset.E20350_TORI))['n']), mae)
+
+    print('■ 12 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
@@ -673,6 +786,7 @@ def main():
     miru('工程43 は E20020KO', caset.KOUTEI[43]['pgm'], 'E20020KO')
     miru('工程45 は E20040KO', caset.KOUTEI[45]['pgm'], 'E20040KO')
     miru('工程60 は E20030KO', caset.KOUTEI[60]['pgm'], 'E20030KO')
+    miru('工程50 は E20350KO', caset.KOUTEI[50]['pgm'], 'E20350KO')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()
