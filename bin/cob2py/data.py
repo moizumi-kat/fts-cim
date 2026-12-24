@@ -956,6 +956,82 @@ def _gun_ja(oya, settou, cols):
             oya.ko.append(g)
 
 
+def _gun_ko_ichi(b, i, ichi_hyo):
+    """繰返しの子の i 回目（1起点）の位置と長さ。展開後の列から引く。"""
+    moto = b.ljust(6, '_') if len(b) < 6 else b
+    for m in (moto, b):
+        t = ichi_hyo.get('%s_%d' % (m, i))
+        if t:
+            return t
+    return None
+
+
+def _gun_kurikaeshi(oya, settou, moto, kugiri, sumi, g, ichi_hyo):
+    """**集団項目そのものが繰返す**ものを Ko として足す（2026-12-24）。
+
+       `TEKARE`（定格エリア・6バイト）× 5 ＝ `TNKKBN`(1)＋`TEIKCD`(5)。
+       原文は `TEKARE OF FTKSML1(IX-01)` と添字つきで書く。
+
+       ■ 推測しない
+         ・位置は**展開後の列の実位置**（ichi_hyo）から出す
+         ・刻みは 2回目 － 1回目 を子ごとに出し、**全部そろっていて**
+           定義体の集団項目の長さ（kizami）と一致するときだけ足す
+         ・1つでも引けない、ずれる、回数が足りないときは**足さない**
+       この縛りを外すと、黙って別のバイトを読むことになる（方針1-3）。
+    """
+    kai = g.get('kai') or 0
+    kizami = g.get('kizami') or 0
+    ko = g.get('ko') or []
+    if kai < 2 or kizami <= 0 or not ko:
+        return
+    # ■ 子は2通りの形で入っている
+    #   (1) 繰返しのまま1つの Ko（表定義に kuri があるとき。occurs と dan 付き）
+    #   (2) `TNKKBN_1`〜`TNKKBN_5` に開かれた列（kuri が無いとき）
+    #   どちらでも同じ答になるようにする。
+    sumi_ko = {c.na: c for c in oya.ko}
+    matome = [sumi_ko.get(settou + b) or sumi_ko.get(b) for b in ko]
+    if all(c is not None and c.occurs >= kai and c.dan
+           and c.dan[0] == kizami for c in matome):
+        a = min(c.ichi for c in matome)
+        owari = max(c.ichi + c.naga for c in matome)
+        if owari - a != kizami:
+            return
+        hajime = [(a + i * kizami, a + (i + 1) * kizami) for i in range(kai)]
+    else:
+        hajime = []
+        for i in range(1, kai + 1):
+            ichi = [_gun_ko_ichi(b, i, ichi_hyo) for b in ko]
+            if any(x is None for x in ichi):
+                return
+            hajime.append((min(x[0] for x in ichi),
+                           max(x[0] + x[1] for x in ichi)))
+        # 1回ぶんの長さと、回と回の刻みが、定義体と合っているか
+        if any(b - a != kizami for a, b in hajime):
+            return
+        for i in range(1, kai):
+            if hajime[i][0] - hajime[i - 1][0] != kizami:
+                return
+    na = [settou + g['na']]
+    if g.get('ja') and moto:
+        for sep in kugiri:
+            na.append(moto + sep + g['ja'])
+    elif g.get('ja'):
+        na.append(g['ja'])
+    for x in na:
+        if x in sumi:
+            continue
+        k = Ko(3, x)
+        k.kata = None
+        k.keta = kizami
+        k.naga = kizami
+        k.ichi = hajime[0][0]
+        k.occurs = kai
+        k.dan = [kizami]
+        k.oya = oya
+        oya.ko.append(k)
+        sumi.add(x)
+
+
 def _gun_teigitai(oya, settou, gun, ichi_hyo):
     """定義体（.SMB）の**集団項目**を Ko として足す（2026-11-26）。
 
@@ -981,6 +1057,9 @@ def _gun_teigitai(oya, settou, gun, ichi_hyo):
         kaisu = g.get('kaisu') or {}
         if not ko:
             continue
+        if g.get('kai'):
+            _gun_kurikaeshi(oya, settou, moto, kugiri, sumi, g, ichi_hyo)
+            continue
         han = []                     # 子ごとの (始まり, 終わり)
         for b in ko:
             if b in ichi_hyo:
@@ -989,10 +1068,12 @@ def _gun_teigitai(oya, settou, gun, ichi_hyo):
             # 繰返しの子は `SERITU_1`〜`SERITU_3` に展開されている。
             # **展開後の列の位置**から範囲を出す（推測しない）。
             n = kaisu.get(b) or 0
-            moto = b.ljust(6, '_') if len(b) < 6 else b
+            # ＊ここで `moto`（接頭辞）を上書きしてしまうと、あとの集団項目の
+            #   日本語別名がくずれる。別の名前にしておく（2026-12-24）。
+            kob = b.ljust(6, '_') if len(b) < 6 else b
             ichi = [ichi_hyo['%s_%d' % (m, i + 1)]
                     for i in range(n)
-                    for m in (moto, b) if '%s_%d' % (m, i + 1) in ichi_hyo]
+                    for m in (kob, b) if '%s_%d' % (m, i + 1) in ichi_hyo]
             if not n or len(ichi) < n:
                 han = None
                 break

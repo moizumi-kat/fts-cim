@@ -227,6 +227,22 @@
 "rec": "ABKWFD"
 },
 "ABUHML1": {
+"gun": [
+{
+"ja": "原価分類",
+"kai": 5,
+"kaisu": {
+"GENDO": 5,
+"HYOJUN": 5
+},
+"kizami": 10,
+"ko": [
+"HYOJUN",
+"GENDO"
+],
+"na": "GENBUN"
+}
+],
 "naga": 200,
 "rec": "ABUHFD"
 },
@@ -241,6 +257,20 @@
 "MITKAK"
 ],
 "na": "MIKTBL"
+},
+{
+"ja": "原価分類",
+"kai": 5,
+"kaisu": {
+"GENDO": 5,
+"HYOJUN": 5
+},
+"kizami": 10,
+"ko": [
+"HYOJUN",
+"GENDO"
+],
+"na": "GENBUN"
 },
 {
 "ja": "共通仕様",
@@ -305,6 +335,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -375,6 +417,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -441,6 +495,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -511,6 +577,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -577,6 +655,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -647,6 +737,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -713,6 +815,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -783,6 +897,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -849,6 +975,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -919,6 +1057,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -987,6 +1137,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -1053,6 +1215,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -1199,6 +1373,84 @@
 "AGEKFL1": {
 "gun": [
 {
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"IKUMI": 4,
+"OKUMI": 4
+},
+"kizami": 12,
+"ko": [
+"IKUMI",
+"OKUMI"
+],
+"na": "KUMI"
+},
+{
+"ja": "組立工数",
+"kai": 4,
+"kaisu": {
+"IKMIKO": 4,
+"OKMIKO": 4
+},
+"kizami": 6,
+"ko": [
+"IKMIKO",
+"OKMIKO"
+],
+"na": "KMIKO"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"ISEKEI": 4,
+"OSEKEI": 4
+},
+"kizami": 12,
+"ko": [
+"ISEKEI",
+"OSEKEI"
+],
+"na": "SEKEI"
+},
+{
+"ja": "社内設計工数",
+"kai": 4,
+"kaisu": {
+"IGSEKO": 4,
+"ISSEKO": 4,
+"IUSEKO": 4,
+"IYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"IUSEKO",
+"IYSEKO",
+"ISSEKO",
+"IGSEKO"
+],
+"na": "ISEKO"
+},
+{
+"ja": "社外設計工数",
+"kai": 4,
+"kaisu": {
+"OGSEKO": 4,
+"OSSEKO": 4,
+"OUSEKO": 4,
+"OYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"OUSEKO",
+"OYSEKO",
+"OSSEKO",
+"OGSEKO"
+],
+"na": "OSEKO"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -1216,6 +1468,84 @@
 "AGEKFP": {
 "gun": [
 {
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"IKUMI": 4,
+"OKUMI": 4
+},
+"kizami": 12,
+"ko": [
+"IKUMI",
+"OKUMI"
+],
+"na": "KUMI"
+},
+{
+"ja": "組立工数",
+"kai": 4,
+"kaisu": {
+"IKMIKO": 4,
+"OKMIKO": 4
+},
+"kizami": 6,
+"ko": [
+"IKMIKO",
+"OKMIKO"
+],
+"na": "KMIKO"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"ISEKEI": 4,
+"OSEKEI": 4
+},
+"kizami": 12,
+"ko": [
+"ISEKEI",
+"OSEKEI"
+],
+"na": "SEKEI"
+},
+{
+"ja": "社内設計工数",
+"kai": 4,
+"kaisu": {
+"IGSEKO": 4,
+"ISSEKO": 4,
+"IUSEKO": 4,
+"IYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"IUSEKO",
+"IYSEKO",
+"ISSEKO",
+"IGSEKO"
+],
+"na": "ISEKO"
+},
+{
+"ja": "社外設計工数",
+"kai": 4,
+"kaisu": {
+"OGSEKO": 4,
+"OSSEKO": 4,
+"OUSEKO": 4,
+"OYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"OUSEKO",
+"OYSEKO",
+"OSSEKO",
+"OGSEKO"
+],
+"na": "OSEKO"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -1231,10 +1561,238 @@
 "rec": "AGEKFD"
 },
 "AGENML1": {
+"gun": [
+{
+"ja": "主材費",
+"kai": 4,
+"kaisu": {
+"SYUKEI": 4
+},
+"kizami": 3,
+"ko": [
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
+{
+"ja": "補材費",
+"kai": 4,
+"kaisu": {
+"HOKEIS": 4
+},
+"kizami": 3,
+"ko": [
+"HOKEIS"
+],
+"na": "HOZAIH"
+},
+{
+"ja": "鈑金費",
+"kai": 4,
+"kaisu": {
+"BANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"BANKEI"
+],
+"na": "BANKIN"
+},
+{
+"ja": "塗装費",
+"kai": 4,
+"kaisu": {
+"TOSOKE": 4
+},
+"kizami": 3,
+"ko": [
+"TOSOKE"
+],
+"na": "TOSOUH"
+},
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"KIMUKE": 4
+},
+"kizami": 3,
+"ko": [
+"KIMUKE"
+],
+"na": "KUMITA"
+},
+{
+"ja": "組立間接費",
+"kai": 4,
+"kaisu": {
+"KANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"KANKEI"
+],
+"na": "KANSET"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"SETKES": 4
+},
+"kizami": 3,
+"ko": [
+"SETKES"
+],
+"na": "SETKEI"
+},
+{
+"ja": "運賃",
+"kai": 7,
+"kaisu": {
+"UNKEIS": 7
+},
+"kizami": 3,
+"ko": [
+"UNKEIS"
+],
+"na": "UNCHIN"
+},
+{
+"ja": "販管費",
+"kai": 12,
+"kaisu": {
+"HANKE1": 12,
+"HANKE2": 12,
+"HANKE3": 12
+},
+"kizami": 13,
+"ko": [
+"HANKE1",
+"HANKE2",
+"HANKE3"
+],
+"na": "HANKAN"
+}
+],
 "naga": 500,
 "rec": "GENKAR"
 },
 "AGENMP": {
+"gun": [
+{
+"ja": "主材費",
+"kai": 4,
+"kaisu": {
+"SYUKEI": 4
+},
+"kizami": 3,
+"ko": [
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
+{
+"ja": "補材費",
+"kai": 4,
+"kaisu": {
+"HOKEIS": 4
+},
+"kizami": 3,
+"ko": [
+"HOKEIS"
+],
+"na": "HOZAIH"
+},
+{
+"ja": "鈑金費",
+"kai": 4,
+"kaisu": {
+"BANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"BANKEI"
+],
+"na": "BANKIN"
+},
+{
+"ja": "塗装費",
+"kai": 4,
+"kaisu": {
+"TOSOKE": 4
+},
+"kizami": 3,
+"ko": [
+"TOSOKE"
+],
+"na": "TOSOUH"
+},
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"KIMUKE": 4
+},
+"kizami": 3,
+"ko": [
+"KIMUKE"
+],
+"na": "KUMITA"
+},
+{
+"ja": "組立間接費",
+"kai": 4,
+"kaisu": {
+"KANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"KANKEI"
+],
+"na": "KANSET"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"SETKES": 4
+},
+"kizami": 3,
+"ko": [
+"SETKES"
+],
+"na": "SETKEI"
+},
+{
+"ja": "運賃",
+"kai": 7,
+"kaisu": {
+"UNKEIS": 7
+},
+"kizami": 3,
+"ko": [
+"UNKEIS"
+],
+"na": "UNCHIN"
+},
+{
+"ja": "販管費",
+"kai": 12,
+"kaisu": {
+"HANKE1": 12,
+"HANKE2": 12,
+"HANKE3": 12
+},
+"kizami": 13,
+"ko": [
+"HANKE1",
+"HANKE2",
+"HANKE3"
+],
+"na": "HANKAN"
+}
+],
 "naga": 500,
 "rec": "GENKAR"
 },
@@ -1247,10 +1805,42 @@
 "rec": "AGGOMR"
 },
 "AHANML1": {
+"gun": [
+{
+"ja": "係数明細",
+"kai": 100,
+"kaisu": {
+"HANKAN": 100,
+"HANKSU": 100
+},
+"kizami": 8,
+"ko": [
+"HANKAN",
+"HANKSU"
+],
+"na": "MEISAI"
+}
+],
 "naga": 900,
 "rec": "HANREC"
 },
 "AHANMP": {
+"gun": [
+{
+"ja": "係数明細",
+"kai": 100,
+"kaisu": {
+"HANKAN": 100,
+"HANKSU": 100
+},
+"kizami": 8,
+"ko": [
+"HANKAN",
+"HANKSU"
+],
+"na": "MEISAI"
+}
+],
 "naga": 900,
 "rec": "HANREC"
 },
@@ -1291,6 +1881,26 @@
 "AHOSML1": {
 "gun": [
 {
+"ja": "係数テーブル",
+"kai": 30,
+"kaisu": {
+"GKEISU": 30,
+"HKEISU": 30,
+"KISU": 30,
+"MKEISU": 30,
+"SUNPO": 30
+},
+"kizami": 11,
+"ko": [
+"SUNPO",
+"KISU",
+"MKEISU",
+"GKEISU",
+"HKEISU"
+],
+"na": "KTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -1307,6 +1917,26 @@
 },
 "AHOSMP": {
 "gun": [
+{
+"ja": "係数テーブル",
+"kai": 30,
+"kaisu": {
+"GKEISU": 30,
+"HKEISU": 30,
+"KISU": 30,
+"MKEISU": 30,
+"SUNPO": 30
+},
+"kizami": 11,
+"ko": [
+"SUNPO",
+"KISU",
+"MKEISU",
+"GKEISU",
+"HKEISU"
+],
+"na": "KTBL"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -1516,6 +2146,42 @@
 "na": "NKHFLG"
 },
 {
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -1544,6 +2210,42 @@
 "na": "NKHFLG"
 },
 {
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -1570,6 +2272,42 @@
 "UNIDUC"
 ],
 "na": "NKHFLG"
+},
+{
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
 },
 {
 "ja": "共通仕様",
@@ -1690,6 +2428,42 @@
 "na": "NKHFLG"
 },
 {
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -1716,6 +2490,42 @@
 "UNIDUC"
 ],
 "na": "NKHFLG"
+},
+{
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
 },
 {
 "ja": "共通仕様",
@@ -1822,6 +2632,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -1831,6 +2677,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -1967,6 +2849,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -1976,6 +2894,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -2025,6 +2979,180 @@
 "AJBKFL1": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -2069,6 +3197,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -2088,6 +3304,180 @@
 "AJBKFL2": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -2132,6 +3522,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -2151,6 +3629,180 @@
 "AJBKFP": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -2197,6 +3849,94 @@
 "na": "KAMOKU"
 },
 {
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -2214,6 +3954,66 @@
 "AJBMFL1": {
 "gun": [
 {
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -2230,6 +4030,66 @@
 },
 "AJBMFP": {
 "gun": [
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -2444,6 +4304,122 @@
 "na": "SOSICD"
 },
 {
+"ja": "受注実績額",
+"kai": 12,
+"kaisu": {
+"JUTORG": 12,
+"JUTORH": 12,
+"JUTOSG": 12,
+"JUTOSH": 12,
+"JUTOUR": 12,
+"JUTOUS": 12,
+"JUTOUZ": 12,
+"JUTOZG": 12,
+"JUTOZH": 12,
+"JUZENG": 12,
+"JUZENH": 12,
+"JUZENR": 12
+},
+"kizami": 72,
+"ko": [
+"JUZENR",
+"JUZENH",
+"JUZENG",
+"JUTOUS",
+"JUTOSH",
+"JUTOSG",
+"JUTOUZ",
+"JUTOZH",
+"JUTOZG",
+"JUTOUR",
+"JUTORH",
+"JUTORG"
+],
+"na": "JUJSK"
+},
+{
+"ja": "売上実績額",
+"kai": 12,
+"kaisu": {
+"URTORG": 12,
+"URTORH": 12,
+"URTOSG": 12,
+"URTOSH": 12,
+"URTOUR": 12,
+"URTOUS": 12,
+"URTOUZ": 12,
+"URTOZG": 12,
+"URTOZH": 12,
+"URZENG": 12,
+"URZENH": 12,
+"URZENR": 12
+},
+"kizami": 72,
+"ko": [
+"URZENR",
+"URZENH",
+"URZENG",
+"URTOUS",
+"URTOSH",
+"URTOSG",
+"URTOUZ",
+"URTOZH",
+"URTOZG",
+"URTOUR",
+"URTORH",
+"URTORG"
+],
+"na": "URJSK"
+},
+{
+"ja": "出図実績額",
+"kai": 12,
+"kaisu": {
+"SYTORG": 12,
+"SYTORH": 12,
+"SYTOSG": 12,
+"SYTOSH": 12,
+"SYTOUR": 12,
+"SYTOUS": 12,
+"SYTOUZ": 12,
+"SYTOZG": 12,
+"SYTOZH": 12,
+"SYZENG": 12,
+"SYZENH": 12,
+"SYZENR": 12
+},
+"kizami": 72,
+"ko": [
+"SYZENR",
+"SYZENH",
+"SYZENG",
+"SYTOUS",
+"SYTOSH",
+"SYTOSG",
+"SYTOUZ",
+"SYTOZH",
+"SYTOZG",
+"SYTOUR",
+"SYTORH",
+"SYTORG"
+],
+"na": "SYJSK"
+},
+{
+"ja": "納期分手持情報",
+"kai": 12,
+"kaisu": {
+"NTMG1": 12,
+"NTMG2": 12
+},
+"kizami": 12,
+"ko": [
+"NTMG1",
+"NTMG2"
+],
+"na": "NTMINF"
+},
+{
 "ja": "出力順情報",
 "kaisu": {},
 "ko": [
@@ -2477,6 +4453,122 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "受注実績額",
+"kai": 12,
+"kaisu": {
+"JUTORG": 12,
+"JUTORH": 12,
+"JUTOSG": 12,
+"JUTOSH": 12,
+"JUTOUR": 12,
+"JUTOUS": 12,
+"JUTOUZ": 12,
+"JUTOZG": 12,
+"JUTOZH": 12,
+"JUZENG": 12,
+"JUZENH": 12,
+"JUZENR": 12
+},
+"kizami": 72,
+"ko": [
+"JUZENR",
+"JUZENH",
+"JUZENG",
+"JUTOUS",
+"JUTOSH",
+"JUTOSG",
+"JUTOUZ",
+"JUTOZH",
+"JUTOZG",
+"JUTOUR",
+"JUTORH",
+"JUTORG"
+],
+"na": "JUJSK"
+},
+{
+"ja": "売上実績額",
+"kai": 12,
+"kaisu": {
+"URTORG": 12,
+"URTORH": 12,
+"URTOSG": 12,
+"URTOSH": 12,
+"URTOUR": 12,
+"URTOUS": 12,
+"URTOUZ": 12,
+"URTOZG": 12,
+"URTOZH": 12,
+"URZENG": 12,
+"URZENH": 12,
+"URZENR": 12
+},
+"kizami": 72,
+"ko": [
+"URZENR",
+"URZENH",
+"URZENG",
+"URTOUS",
+"URTOSH",
+"URTOSG",
+"URTOUZ",
+"URTOZH",
+"URTOZG",
+"URTOUR",
+"URTORH",
+"URTORG"
+],
+"na": "URJSK"
+},
+{
+"ja": "出図実績額",
+"kai": 12,
+"kaisu": {
+"SYTORG": 12,
+"SYTORH": 12,
+"SYTOSG": 12,
+"SYTOSH": 12,
+"SYTOUR": 12,
+"SYTOUS": 12,
+"SYTOUZ": 12,
+"SYTOZG": 12,
+"SYTOZH": 12,
+"SYZENG": 12,
+"SYZENH": 12,
+"SYZENR": 12
+},
+"kizami": 72,
+"ko": [
+"SYZENR",
+"SYZENH",
+"SYZENG",
+"SYTOUS",
+"SYTOSH",
+"SYTOSG",
+"SYTOUZ",
+"SYTOZH",
+"SYTOZG",
+"SYTOUR",
+"SYTORH",
+"SYTORG"
+],
+"na": "SYJSK"
+},
+{
+"ja": "納期分手持情報",
+"kai": 12,
+"kaisu": {
+"NTMG1": 12,
+"NTMG2": 12
+},
+"kizami": 12,
+"ko": [
+"NTMG1",
+"NTMG2"
+],
+"na": "NTMINF"
 },
 {
 "ja": "出力順情報",
@@ -2514,6 +4606,122 @@
 "na": "SOSICD"
 },
 {
+"ja": "受注実績額",
+"kai": 12,
+"kaisu": {
+"JUTORG": 12,
+"JUTORH": 12,
+"JUTOSG": 12,
+"JUTOSH": 12,
+"JUTOUR": 12,
+"JUTOUS": 12,
+"JUTOUZ": 12,
+"JUTOZG": 12,
+"JUTOZH": 12,
+"JUZENG": 12,
+"JUZENH": 12,
+"JUZENR": 12
+},
+"kizami": 72,
+"ko": [
+"JUZENR",
+"JUZENH",
+"JUZENG",
+"JUTOUS",
+"JUTOSH",
+"JUTOSG",
+"JUTOUZ",
+"JUTOZH",
+"JUTOZG",
+"JUTOUR",
+"JUTORH",
+"JUTORG"
+],
+"na": "JUJSK"
+},
+{
+"ja": "売上実績額",
+"kai": 12,
+"kaisu": {
+"URTORG": 12,
+"URTORH": 12,
+"URTOSG": 12,
+"URTOSH": 12,
+"URTOUR": 12,
+"URTOUS": 12,
+"URTOUZ": 12,
+"URTOZG": 12,
+"URTOZH": 12,
+"URZENG": 12,
+"URZENH": 12,
+"URZENR": 12
+},
+"kizami": 72,
+"ko": [
+"URZENR",
+"URZENH",
+"URZENG",
+"URTOUS",
+"URTOSH",
+"URTOSG",
+"URTOUZ",
+"URTOZH",
+"URTOZG",
+"URTOUR",
+"URTORH",
+"URTORG"
+],
+"na": "URJSK"
+},
+{
+"ja": "出図実績額",
+"kai": 12,
+"kaisu": {
+"SYTORG": 12,
+"SYTORH": 12,
+"SYTOSG": 12,
+"SYTOSH": 12,
+"SYTOUR": 12,
+"SYTOUS": 12,
+"SYTOUZ": 12,
+"SYTOZG": 12,
+"SYTOZH": 12,
+"SYZENG": 12,
+"SYZENH": 12,
+"SYZENR": 12
+},
+"kizami": 72,
+"ko": [
+"SYZENR",
+"SYZENH",
+"SYZENG",
+"SYTOUS",
+"SYTOSH",
+"SYTOSG",
+"SYTOUZ",
+"SYTOZH",
+"SYTOZG",
+"SYTOUR",
+"SYTORH",
+"SYTORG"
+],
+"na": "SYJSK"
+},
+{
+"ja": "納期分手持情報",
+"kai": 12,
+"kaisu": {
+"NTMG1": 12,
+"NTMG2": 12
+},
+"kizami": 12,
+"ko": [
+"NTMG1",
+"NTMG2"
+],
+"na": "NTMINF"
+},
+{
 "ja": "出力順情報",
 "kaisu": {},
 "ko": [
@@ -2549,6 +4757,122 @@
 "na": "SOSICD"
 },
 {
+"ja": "受注実績額",
+"kai": 12,
+"kaisu": {
+"JUTORG": 12,
+"JUTORH": 12,
+"JUTOSG": 12,
+"JUTOSH": 12,
+"JUTOUR": 12,
+"JUTOUS": 12,
+"JUTOUZ": 12,
+"JUTOZG": 12,
+"JUTOZH": 12,
+"JUZENG": 12,
+"JUZENH": 12,
+"JUZENR": 12
+},
+"kizami": 72,
+"ko": [
+"JUZENR",
+"JUZENH",
+"JUZENG",
+"JUTOUS",
+"JUTOSH",
+"JUTOSG",
+"JUTOUZ",
+"JUTOZH",
+"JUTOZG",
+"JUTOUR",
+"JUTORH",
+"JUTORG"
+],
+"na": "JUJSK"
+},
+{
+"ja": "売上実績額",
+"kai": 12,
+"kaisu": {
+"URTORG": 12,
+"URTORH": 12,
+"URTOSG": 12,
+"URTOSH": 12,
+"URTOUR": 12,
+"URTOUS": 12,
+"URTOUZ": 12,
+"URTOZG": 12,
+"URTOZH": 12,
+"URZENG": 12,
+"URZENH": 12,
+"URZENR": 12
+},
+"kizami": 72,
+"ko": [
+"URZENR",
+"URZENH",
+"URZENG",
+"URTOUS",
+"URTOSH",
+"URTOSG",
+"URTOUZ",
+"URTOZH",
+"URTOZG",
+"URTOUR",
+"URTORH",
+"URTORG"
+],
+"na": "URJSK"
+},
+{
+"ja": "出図実績額",
+"kai": 12,
+"kaisu": {
+"SYTORG": 12,
+"SYTORH": 12,
+"SYTOSG": 12,
+"SYTOSH": 12,
+"SYTOUR": 12,
+"SYTOUS": 12,
+"SYTOUZ": 12,
+"SYTOZG": 12,
+"SYTOZH": 12,
+"SYZENG": 12,
+"SYZENH": 12,
+"SYZENR": 12
+},
+"kizami": 72,
+"ko": [
+"SYZENR",
+"SYZENH",
+"SYZENG",
+"SYTOUS",
+"SYTOSH",
+"SYTOSG",
+"SYTOUZ",
+"SYTOZH",
+"SYTOZG",
+"SYTOUR",
+"SYTORH",
+"SYTORG"
+],
+"na": "SYJSK"
+},
+{
+"ja": "納期分手持情報",
+"kai": 12,
+"kaisu": {
+"NTMG1": 12,
+"NTMG2": 12
+},
+"kizami": 12,
+"ko": [
+"NTMG1",
+"NTMG2"
+],
+"na": "NTMINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -2573,6 +4897,122 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "受注実績額",
+"kai": 12,
+"kaisu": {
+"JUTORG": 12,
+"JUTORH": 12,
+"JUTOSG": 12,
+"JUTOSH": 12,
+"JUTOUR": 12,
+"JUTOUS": 12,
+"JUTOUZ": 12,
+"JUTOZG": 12,
+"JUTOZH": 12,
+"JUZENG": 12,
+"JUZENH": 12,
+"JUZENR": 12
+},
+"kizami": 72,
+"ko": [
+"JUZENR",
+"JUZENH",
+"JUZENG",
+"JUTOUS",
+"JUTOSH",
+"JUTOSG",
+"JUTOUZ",
+"JUTOZH",
+"JUTOZG",
+"JUTOUR",
+"JUTORH",
+"JUTORG"
+],
+"na": "JUJSK"
+},
+{
+"ja": "売上実績額",
+"kai": 12,
+"kaisu": {
+"URTORG": 12,
+"URTORH": 12,
+"URTOSG": 12,
+"URTOSH": 12,
+"URTOUR": 12,
+"URTOUS": 12,
+"URTOUZ": 12,
+"URTOZG": 12,
+"URTOZH": 12,
+"URZENG": 12,
+"URZENH": 12,
+"URZENR": 12
+},
+"kizami": 72,
+"ko": [
+"URZENR",
+"URZENH",
+"URZENG",
+"URTOUS",
+"URTOSH",
+"URTOSG",
+"URTOUZ",
+"URTOZH",
+"URTOZG",
+"URTOUR",
+"URTORH",
+"URTORG"
+],
+"na": "URJSK"
+},
+{
+"ja": "出図実績額",
+"kai": 12,
+"kaisu": {
+"SYTORG": 12,
+"SYTORH": 12,
+"SYTOSG": 12,
+"SYTOSH": 12,
+"SYTOUR": 12,
+"SYTOUS": 12,
+"SYTOUZ": 12,
+"SYTOZG": 12,
+"SYTOZH": 12,
+"SYZENG": 12,
+"SYZENH": 12,
+"SYZENR": 12
+},
+"kizami": 72,
+"ko": [
+"SYZENR",
+"SYZENH",
+"SYZENG",
+"SYTOUS",
+"SYTOSH",
+"SYTOSG",
+"SYTOUZ",
+"SYTOZH",
+"SYTOZG",
+"SYTOUR",
+"SYTORH",
+"SYTORG"
+],
+"na": "SYJSK"
+},
+{
+"ja": "納期分手持情報",
+"kai": 12,
+"kaisu": {
+"NTMG1": 12,
+"NTMG2": 12
+},
+"kizami": 12,
+"ko": [
+"NTMG1",
+"NTMG2"
+],
+"na": "NTMINF"
 },
 {
 "ja": "共通仕様",
@@ -3425,6 +5865,48 @@
 "na": "SOSICD"
 },
 {
+"ja": "製品区分別受注予定金額",
+"kai": 2,
+"kaisu": {
+"JYOTEI": 2,
+"JYOTEZ": 2
+},
+"kizami": 12,
+"ko": [
+"JYOTEI",
+"JYOTEZ"
+],
+"na": "SKBNJY"
+},
+{
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJUN": 2,
+"HYOJUZ": 2
+},
+"kizami": 12,
+"ko": [
+"HYOJUN",
+"HYOJUZ"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2,
+"GENDOZ": 2
+},
+"kizami": 12,
+"ko": [
+"GENDO",
+"GENDOZ"
+],
+"na": "SKBNGD"
+},
+{
 "ja": "製番内有効項目数",
 "kaisu": {},
 "ko": [
@@ -3460,6 +5942,48 @@
 "KKRICD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "製品区分別受注予定金額",
+"kai": 2,
+"kaisu": {
+"JYOTEI": 2,
+"JYOTEZ": 2
+},
+"kizami": 12,
+"ko": [
+"JYOTEI",
+"JYOTEZ"
+],
+"na": "SKBNJY"
+},
+{
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJUN": 2,
+"HYOJUZ": 2
+},
+"kizami": 12,
+"ko": [
+"HYOJUN",
+"HYOJUZ"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2,
+"GENDOZ": 2
+},
+"kizami": 12,
+"ko": [
+"GENDO",
+"GENDOZ"
+],
+"na": "SKBNGD"
 },
 {
 "ja": "製番内有効項目数",
@@ -3797,6 +6321,20 @@
 "AKAKML1": {
 "gun": [
 {
+"ja": "販管費係数ＴＢＬ",
+"kai": 80,
+"kaisu": {
+"HANKK": 80,
+"SGENKA": 80
+},
+"kizami": 13,
+"ko": [
+"SGENKA",
+"HANKK"
+],
+"na": "HKKTBL"
+},
+{
 "ja": "営団情報",
 "kaisu": {},
 "ko": [
@@ -3866,6 +6404,20 @@
 },
 "AKAKMP": {
 "gun": [
+{
+"ja": "販管費係数ＴＢＬ",
+"kai": 80,
+"kaisu": {
+"HANKK": 80,
+"SGENKA": 80
+},
+"kizami": 13,
+"ko": [
+"SGENKA",
+"HANKK"
+],
+"na": "HKKTBL"
+},
 {
 "ja": "営団情報",
 "kaisu": {},
@@ -3950,6 +6502,30 @@
 "na": "SOSICD"
 },
 {
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJN": 2
+},
+"kizami": 6,
+"ko": [
+"HYOJN"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2
+},
+"kizami": 6,
+"ko": [
+"GENDO"
+],
+"na": "SKBNGD"
+},
+{
 "ja": "製番内有効項目数",
 "kaisu": {},
 "ko": [
@@ -3988,6 +6564,30 @@
 "na": "SOSICD"
 },
 {
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJN": 2
+},
+"kizami": 6,
+"ko": [
+"HYOJN"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2
+},
+"kizami": 6,
+"ko": [
+"GENDO"
+],
+"na": "SKBNGD"
+},
+{
 "ja": "製番内有効項目数",
 "kaisu": {},
 "ko": [
@@ -4024,6 +6624,30 @@
 "KKRICD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJN": 2
+},
+"kizami": 6,
+"ko": [
+"HYOJN"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2
+},
+"kizami": 6,
+"ko": [
+"GENDO"
+],
+"na": "SKBNGD"
 },
 {
 "ja": "製番内有効項目数",
@@ -4590,6 +7214,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -4599,6 +7259,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -4735,6 +7431,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -4744,6 +7476,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -4793,6 +7561,180 @@
 "APCKFL1": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -4837,6 +7779,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -4856,6 +7886,180 @@
 "APCKFP": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -4902,6 +8106,94 @@
 "na": "KAMOKU"
 },
 {
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -4919,6 +8211,66 @@
 "APCMFL1": {
 "gun": [
 {
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -4935,6 +8287,66 @@
 },
 "APCMFP": {
 "gun": [
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -5117,6 +8529,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -5141,6 +8575,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -5169,6 +8625,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -5195,6 +8673,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -5219,6 +8719,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -5642,11 +9164,41 @@
 "rec": "ASEBFD"
 },
 "ASETML1": {
+"gun": [
+{
+"ja": "部品情報",
+"kai": 30,
+"kaisu": {
+"PARTCD": 30,
+"SURYO": 30
+},
+"kizami": 7,
+"ko": [
+"PARTCD",
+"SURYO"
+],
+"na": "SETTBL"
+}
+],
 "naga": 310,
 "rec": "ASETFD"
 },
 "ASETMP": {
 "gun": [
+{
+"ja": "部品情報",
+"kai": 30,
+"kaisu": {
+"PARTCD": 30,
+"SURYO": 30
+},
+"kizami": 7,
+"ko": [
+"PARTCD",
+"SURYO"
+],
+"na": "SETTBL"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -5739,6 +9291,20 @@
 "ASJKFL1": {
 "gun": [
 {
+"ja": "月情報",
+"kai": 12,
+"kaisu": {
+"SHYKIN": 12,
+"SJUKIN": 12
+},
+"kizami": 12,
+"ko": [
+"SJUKIN",
+"SHYKIN"
+],
+"na": "TKIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -5755,6 +9321,20 @@
 },
 "ASJKFP": {
 "gun": [
+{
+"ja": "月情報",
+"kai": 12,
+"kaisu": {
+"SHYKIN": 12,
+"SJUKIN": 12
+},
+"kizami": 12,
+"ko": [
+"SJUKIN",
+"SHYKIN"
+],
+"na": "TKIINF"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -6561,6 +10141,36 @@
 "na": "URIKBN"
 },
 {
+"ja": "明細テーブル",
+"kai": 14,
+"kaisu": {
+"HINMEI": 14,
+"KINGAT": 14,
+"KINGFU": 14,
+"KOMOKU": 14,
+"SURYO": 14,
+"TANI": 14,
+"X28030": 14,
+"X28040": 14,
+"X29030": 14,
+"X29040": 14
+},
+"kizami": 70,
+"ko": [
+"KOMOKU",
+"X28030",
+"HINMEI",
+"X29030",
+"SURYO",
+"X28040",
+"TANI",
+"X29040",
+"KINGFU",
+"KINGAT"
+],
+"na": "MEISAT"
+},
+{
 "ja": "件名",
 "kaisu": {},
 "ko": [
@@ -6774,6 +10384,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -6783,6 +10429,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -6919,6 +10601,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -6928,6 +10646,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -6977,6 +10731,180 @@
 "AWKKFL1": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -7021,6 +10949,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -7040,6 +11056,180 @@
 "AWKKFP": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -7086,6 +11276,94 @@
 "na": "KAMOKU"
 },
 {
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -7103,6 +11381,66 @@
 "AWKMFL1": {
 "gun": [
 {
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -7119,6 +11457,66 @@
 },
 "AWKMFP": {
 "gun": [
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -7180,6 +11578,46 @@
 "na": "SOSICD"
 },
 {
+"ja": "月情報",
+"kai": 12,
+"kaisu": {
+"FKMOKG": 12,
+"FKMOKR": 12,
+"GGRIEK": 12,
+"JUMOKG": 12,
+"KAIKEI": 12,
+"KAISYU": 12,
+"KEIJSK": 12,
+"KEIYSN": 12,
+"KONFKR": 12,
+"KONFUK": 12,
+"SEMOKG": 12,
+"SYMOKG": 12,
+"URIKEI": 12,
+"URMOKG": 12,
+"ZENUKZ": 12
+},
+"kizami": 90,
+"ko": [
+"SEMOKG",
+"JUMOKG",
+"URMOKG",
+"SYMOKG",
+"KEIYSN",
+"FKMOKG",
+"GGRIEK",
+"KEIJSK",
+"ZENUKZ",
+"URIKEI",
+"KAISYU",
+"KAIKEI",
+"KONFUK",
+"FKMOKR",
+"KONFKR"
+],
+"na": "TKIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -7206,6 +11644,46 @@
 "na": "SOSICD"
 },
 {
+"ja": "月情報",
+"kai": 12,
+"kaisu": {
+"FKMOKG": 12,
+"FKMOKR": 12,
+"GGRIEK": 12,
+"JUMOKG": 12,
+"KAIKEI": 12,
+"KAISYU": 12,
+"KEIJSK": 12,
+"KEIYSN": 12,
+"KONFKR": 12,
+"KONFUK": 12,
+"SEMOKG": 12,
+"SYMOKG": 12,
+"URIKEI": 12,
+"URMOKG": 12,
+"ZENUKZ": 12
+},
+"kizami": 90,
+"ko": [
+"SEMOKG",
+"JUMOKG",
+"URMOKG",
+"SYMOKG",
+"KEIYSN",
+"FKMOKG",
+"GGRIEK",
+"KEIJSK",
+"ZENUKZ",
+"URIKEI",
+"KAISYU",
+"KAIKEI",
+"KONFUK",
+"FKMOKR",
+"KONFKR"
+],
+"na": "TKIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -7230,6 +11708,48 @@
 "KKRICD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "製品区分別受注予定金額",
+"kai": 2,
+"kaisu": {
+"JYOTEI": 2,
+"JYOTEZ": 2
+},
+"kizami": 12,
+"ko": [
+"JYOTEI",
+"JYOTEZ"
+],
+"na": "SKBNJY"
+},
+{
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJUN": 2,
+"HYOJUZ": 2
+},
+"kizami": 12,
+"ko": [
+"HYOJUN",
+"HYOJUZ"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2,
+"GENDOZ": 2
+},
+"kizami": 12,
+"ko": [
+"GENDO",
+"GENDOZ"
+],
+"na": "SKBNGD"
 },
 {
 "ja": "製番内有効項目数",
@@ -7632,10 +12152,42 @@
 "rec": "CCALFD"
 },
 "CCTLML1": {
+"gun": [
+{
+"ja": "コントロールＴＢＬ",
+"kai": 30,
+"kaisu": {
+"WORKCD": 30,
+"WORKNM": 30
+},
+"kizami": 12,
+"ko": [
+"WORKCD",
+"WORKNM"
+],
+"na": "CTLTBL"
+}
+],
 "naga": 369,
 "rec": "REC"
 },
 "CCTLMP": {
+"gun": [
+{
+"ja": "コントロールＴＢＬ",
+"kai": 30,
+"kaisu": {
+"WORKCD": 30,
+"WORKNM": 30
+},
+"kizami": 12,
+"ko": [
+"WORKCD",
+"WORKNM"
+],
+"na": "CTLTBL"
+}
+],
 "naga": 369,
 "rec": "REC"
 },
@@ -7644,11 +12196,49 @@
 "rec": "CDAMFD"
 },
 "CDENFL1": {
+"gun": [
+{
+"ja": "明細",
+"kai": 10,
+"kaisu": {
+"HKATA": 10,
+"KOMOKU": 10,
+"SURYO": 10,
+"TANI": 10
+},
+"kizami": 51,
+"ko": [
+"KOMOKU",
+"HKATA",
+"SURYO",
+"TANI"
+],
+"na": "MEISAI"
+}
+],
 "naga": 760,
 "rec": "CDENFD"
 },
 "CDENFP": {
 "gun": [
+{
+"ja": "明細",
+"kai": 10,
+"kaisu": {
+"HKATA": 10,
+"KOMOKU": 10,
+"SURYO": 10,
+"TANI": 10
+},
+"kizami": 51,
+"ko": [
+"KOMOKU",
+"HKATA",
+"SURYO",
+"TANI"
+],
+"na": "MEISAI"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -7737,11 +12327,69 @@
 "rec": "RECFD"
 },
 "CGTLFL1": {
+"gun": [
+{
+"ja": "月内訳",
+"kai": 12,
+"kaisu": {
+"HKOSU1": 12,
+"HKOSU2": 12,
+"HKOSU3": 12,
+"JKOSU1": 12,
+"JKOSU2": 12,
+"JKOSU3": 12,
+"SKIN1": 12,
+"SKIN2": 12,
+"SKIN3": 12
+},
+"kizami": 36,
+"ko": [
+"SKIN1",
+"HKOSU1",
+"JKOSU1",
+"SKIN2",
+"HKOSU2",
+"JKOSU2",
+"SKIN3",
+"HKOSU3",
+"JKOSU3"
+],
+"na": "TUKI"
+}
+],
 "naga": 470,
 "rec": "CGTLFD"
 },
 "CGTLFP": {
 "gun": [
+{
+"ja": "月内訳",
+"kai": 12,
+"kaisu": {
+"HKOSU1": 12,
+"HKOSU2": 12,
+"HKOSU3": 12,
+"JKOSU1": 12,
+"JKOSU2": 12,
+"JKOSU3": 12,
+"SKIN1": 12,
+"SKIN2": 12,
+"SKIN3": 12
+},
+"kizami": 36,
+"ko": [
+"SKIN1",
+"HKOSU1",
+"JKOSU1",
+"SKIN2",
+"HKOSU2",
+"JKOSU2",
+"SKIN3",
+"HKOSU3",
+"JKOSU3"
+],
+"na": "TUKI"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -7812,6 +12460,20 @@
 "na": "GAITOB"
 },
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -7835,6 +12497,20 @@
 "GAITOT"
 ],
 "na": "GAITOB"
+},
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "共通仕様",
@@ -7862,6 +12538,20 @@
 "na": "GAITOB"
 },
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -7885,6 +12575,20 @@
 "GAITOT"
 ],
 "na": "GAITOB"
+},
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "共通仕様",
@@ -7912,6 +12616,20 @@
 "na": "GAITOB"
 },
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -7935,6 +12653,20 @@
 "GAITOT"
 ],
 "na": "GAITOB"
+},
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "共通仕様",
@@ -8344,6 +13076,20 @@
 "CKJECP": {
 "gun": [
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予備",
 "kaisu": {},
 "ko": [
@@ -8369,6 +13115,20 @@
 },
 "CKJEJP": {
 "gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -8400,6 +13160,20 @@
 "CKJSCP": {
 "gun": [
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予備",
 "kaisu": {},
 "ko": [
@@ -8425,6 +13199,20 @@
 },
 "CKJSJL1": {
 "gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -8452,6 +13240,20 @@
 "CKJSJL2": {
 "gun": [
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予備",
 "kaisu": {},
 "ko": [
@@ -8478,6 +13280,20 @@
 "CKJSJL3": {
 "gun": [
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予備",
 "kaisu": {},
 "ko": [
@@ -8503,6 +13319,20 @@
 },
 "CKJSJP": {
 "gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"EKOMOK": 30,
+"SKOMOK": 30
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -8741,11 +13571,49 @@
 "rec": "CNTKFD"
 },
 "COIFFL1": {
+"gun": [
+{
+"ja": "届先情報",
+"kai": 3,
+"kaisu": {
+"ADRS1": 3,
+"ADRS2": 3,
+"NAME": 3,
+"TEL": 3
+},
+"kizami": 120,
+"ko": [
+"ADRS1",
+"ADRS2",
+"NAME",
+"TEL"
+],
+"na": "SNDINF"
+}
+],
 "naga": 390,
 "rec": "COIFFD"
 },
 "COIFFP": {
 "gun": [
+{
+"ja": "届先情報",
+"kai": 3,
+"kaisu": {
+"ADRS1": 3,
+"ADRS2": 3,
+"NAME": 3,
+"TEL": 3
+},
+"kizami": 120,
+"ko": [
+"ADRS1",
+"ADRS2",
+"NAME",
+"TEL"
+],
+"na": "SNDINF"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -8803,6 +13671,20 @@
 "CPOWML1": {
 "gun": [
 {
+"ja": "予備日数テーブル",
+"kai": 5,
+"kaisu": {
+"KOMENT": 5,
+"YOBIHI": 5
+},
+"kizami": 20,
+"ko": [
+"YOBIHI",
+"KOMENT"
+],
+"na": "YOBTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -8818,6 +13700,20 @@
 },
 "CPOWMP": {
 "gun": [
+{
+"ja": "予備日数テーブル",
+"kai": 5,
+"kaisu": {
+"KOMENT": 5,
+"YOBIHI": 5
+},
+"kizami": 20,
+"ko": [
+"YOBIHI",
+"KOMENT"
+],
+"na": "YOBTBL"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -8945,6 +13841,20 @@
 "CSEICL1": {
 "gun": [
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"KAISIK": 30,
+"SYRYOK": 30
+},
+"kizami": 8,
+"ko": [
+"KAISIK",
+"SYRYOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -8961,6 +13871,20 @@
 },
 "CSEICP": {
 "gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"KAISIK": 30,
+"SYRYOK": 30
+},
+"kizami": 8,
+"ko": [
+"KAISIK",
+"SYRYOK"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -8986,6 +13910,24 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "生産実績額",
+"kai": 12,
+"kaisu": {
+"SETOUR": 12,
+"SETOUS": 12,
+"SETOUZ": 12,
+"SEZENR": 12
+},
+"kizami": 24,
+"ko": [
+"SEZENR",
+"SETOUS",
+"SETOUZ",
+"SETOUR"
+],
+"na": "SEJSK"
 },
 {
 "ja": "共通仕様",
@@ -9014,6 +13956,24 @@
 "na": "SOSICD"
 },
 {
+"ja": "生産実績額",
+"kai": 12,
+"kaisu": {
+"SETOUR": 12,
+"SETOUS": 12,
+"SETOUZ": 12,
+"SEZENR": 12
+},
+"kizami": 24,
+"ko": [
+"SEZENR",
+"SETOUS",
+"SETOUZ",
+"SETOUR"
+],
+"na": "SEJSK"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9030,6 +13990,20 @@
 },
 "CSEIJL1": {
 "gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"KAISIK": 30,
+"SYRYOK": 30
+},
+"kizami": 8,
+"ko": [
+"KAISIK",
+"SYRYOK"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9048,6 +14022,20 @@
 "CSEIJL2": {
 "gun": [
 {
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"KAISIK": 30,
+"SYRYOK": 30
+},
+"kizami": 8,
+"ko": [
+"KAISIK",
+"SYRYOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9064,6 +14052,20 @@
 },
 "CSEIJP": {
 "gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"KAISIK": 30,
+"SYRYOK": 30
+},
+"kizami": 8,
+"ko": [
+"KAISIK",
+"SYRYOK"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9138,6 +14140,22 @@
 "CSJIFL1": {
 "gun": [
 {
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9154,6 +14172,22 @@
 },
 "CSJIFL2": {
 "gun": [
+{
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9172,6 +14206,22 @@
 "CSJIFL3": {
 "gun": [
 {
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9188,6 +14238,22 @@
 },
 "CSJIFL4": {
 "gun": [
+{
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9206,6 +14272,22 @@
 "CSJIFL5": {
 "gun": [
 {
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9223,6 +14305,22 @@
 "CSJIFL6": {
 "gun": [
 {
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9239,6 +14337,22 @@
 },
 "CSJIFP": {
 "gun": [
+{
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9411,11 +14525,37 @@
 "rec": "CSKHR1"
 },
 "CSKNFL1": {
+"gun": [
+{
+"ja": "月度別内訳",
+"kai": 12,
+"kaisu": {
+"SJSKIN": 12
+},
+"kizami": 6,
+"ko": [
+"SJSKIN"
+],
+"na": "MMTBL"
+}
+],
 "naga": 100,
 "rec": "CSKNFD"
 },
 "CSKNFP": {
 "gun": [
+{
+"ja": "月度別内訳",
+"kai": 12,
+"kaisu": {
+"SJSKIN": 12
+},
+"kizami": 6,
+"ko": [
+"SJSKIN"
+],
+"na": "MMTBL"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -9673,11 +14813,89 @@
 "rec": "CTSJFD"
 },
 "CUHKFL1": {
+"gun": [
+{
+"ja": "出荷ＴＢＬ",
+"kai": 10,
+"kaisu": {
+"JISDAT": 10
+},
+"kizami": 5,
+"ko": [
+"JISDAT"
+],
+"na": "AREA1T"
+},
+{
+"ja": "再出荷ＴＢＬ",
+"kai": 10,
+"kaisu": {
+"SJISDT": 10
+},
+"kizami": 5,
+"ko": [
+"SJISDT"
+],
+"na": "AREA2T"
+},
+{
+"ja": "理由ＴＢＬ",
+"kai": 10,
+"kaisu": {
+"MIRIYU": 10,
+"RIYDAT": 10
+},
+"kizami": 9,
+"ko": [
+"RIYDAT",
+"MIRIYU"
+],
+"na": "AREA3T"
+}
+],
 "naga": 230,
 "rec": "CUHKFD"
 },
 "CUHKFP": {
 "gun": [
+{
+"ja": "出荷ＴＢＬ",
+"kai": 10,
+"kaisu": {
+"JISDAT": 10
+},
+"kizami": 5,
+"ko": [
+"JISDAT"
+],
+"na": "AREA1T"
+},
+{
+"ja": "再出荷ＴＢＬ",
+"kai": 10,
+"kaisu": {
+"SJISDT": 10
+},
+"kizami": 5,
+"ko": [
+"SJISDT"
+],
+"na": "AREA2T"
+},
+{
+"ja": "理由ＴＢＬ",
+"kai": 10,
+"kaisu": {
+"MIRIYU": 10,
+"RIYDAT": 10
+},
+"kizami": 9,
+"ko": [
+"RIYDAT",
+"MIRIYU"
+],
+"na": "AREA3T"
+},
 {
 "ja": "予備",
 "kaisu": {},
@@ -9692,6 +14910,28 @@
 },
 "CUNIFL1": {
 "gun": [
+{
+"ja": "テーブル",
+"kai": 12,
+"kaisu": {
+"JISKBN": 12,
+"JSKOFC": 12,
+"SJIKBN": 12,
+"SJIOFC": 12,
+"WKANBI": 12,
+"WYOTEI": 12
+},
+"kizami": 20,
+"ko": [
+"SJIKBN",
+"SJIOFC",
+"WYOTEI",
+"JISKBN",
+"JSKOFC",
+"WKANBI"
+],
+"na": "TBL"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9710,6 +14950,28 @@
 "CUNIFP": {
 "gun": [
 {
+"ja": "テーブル",
+"kai": 12,
+"kaisu": {
+"JISKBN": 12,
+"JSKOFC": 12,
+"SJIKBN": 12,
+"SJIOFC": 12,
+"WKANBI": 12,
+"WYOTEI": 12
+},
+"kizami": 20,
+"ko": [
+"SJIKBN",
+"SJIOFC",
+"WYOTEI",
+"JISKBN",
+"JSKOFC",
+"WKANBI"
+],
+"na": "TBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9726,6 +14988,24 @@
 },
 "CUNIJL1": {
 "gun": [
+{
+"ja": "テーブル",
+"kai": 10,
+"kaisu": {
+"SENFG": 10,
+"TJSKBI": 10,
+"TJSKBN": 10,
+"UNITCD": 10
+},
+"kizami": 11,
+"ko": [
+"UNITCD",
+"SENFG",
+"TJSKBN",
+"TJSKBI"
+],
+"na": "TBL"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9744,6 +15024,24 @@
 "CUNIJL2": {
 "gun": [
 {
+"ja": "テーブル",
+"kai": 10,
+"kaisu": {
+"SENFG": 10,
+"TJSKBI": 10,
+"TJSKBN": 10,
+"UNITCD": 10
+},
+"kizami": 11,
+"ko": [
+"UNITCD",
+"SENFG",
+"TJSKBN",
+"TJSKBI"
+],
+"na": "TBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9760,6 +15058,24 @@
 },
 "CUNIJP": {
 "gun": [
+{
+"ja": "テーブル",
+"kai": 10,
+"kaisu": {
+"SENFG": 10,
+"TJSKBI": 10,
+"TJSKBN": 10,
+"UNITCD": 10
+},
+"kizami": 11,
+"ko": [
+"UNITCD",
+"SENFG",
+"TJSKBN",
+"TJSKBI"
+],
+"na": "TBL"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -9778,6 +15094,18 @@
 "CUNIML1": {
 "gun": [
 {
+"ja": "テーブル",
+"kai": 10,
+"kaisu": {
+"UNITCD": 10
+},
+"kizami": 4,
+"ko": [
+"UNITCD"
+],
+"na": "TABLE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -9794,6 +15122,18 @@
 },
 "CUNIMP": {
 "gun": [
+{
+"ja": "テーブル",
+"kai": 10,
+"kaisu": {
+"UNITCD": 10
+},
+"kizami": 4,
+"ko": [
+"UNITCD"
+],
+"na": "TABLE"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -10040,6 +15380,22 @@
 "D20050S1": {
 "gun": [
 {
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -10056,6 +15412,22 @@
 },
 "D20060S1": {
 "gun": [
+{
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -10074,6 +15446,22 @@
 "D20060S2": {
 "gun": [
 {
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -10091,6 +15479,22 @@
 "D20060S3": {
 "gun": [
 {
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -10107,6 +15511,22 @@
 },
 "D20065S1": {
 "gun": [
+{
+"ja": "ユニット情報",
+"kai": 10,
+"kaisu": {
+"SAGJYO": 10,
+"SYUJYO": 10,
+"UNITCD": 10
+},
+"kizami": 6,
+"ko": [
+"UNITCD",
+"SAGJYO",
+"SYUJYO"
+],
+"na": "UNIINF"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -10155,6 +15575,22 @@
 "rec": "D204F3"
 },
 "D20500S1": {
+"gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"KAISIK": 30,
+"SYRYOK": 30
+},
+"kizami": 8,
+"ko": [
+"KAISIK",
+"SYRYOK"
+],
+"na": "KOMOKU"
+}
+],
 "naga": 288,
 "rec": "RECFD"
 },
@@ -10164,6 +15600,24 @@
 },
 "D20520S2": {
 "gun": [
+{
+"ja": "テーブル",
+"kai": 10,
+"kaisu": {
+"SENFG": 10,
+"TJSKBI": 10,
+"TJSKBN": 10,
+"UNITCD": 10
+},
+"kizami": 11,
+"ko": [
+"UNITCD",
+"SENFG",
+"TJSKBN",
+"TJSKBI"
+],
+"na": "TBL"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -10224,6 +15678,22 @@
 "rec": "E10040"
 },
 "E20200S1": {
+"gun": [
+{
+"ja": "項目",
+"kai": 30,
+"kaisu": {
+"KAISIK": 30,
+"SYRYOK": 30
+},
+"kizami": 8,
+"ko": [
+"KAISIK",
+"SYRYOK"
+],
+"na": "KOMOKU"
+}
+],
 "naga": 288,
 "rec": "JNLFD"
 },
@@ -10292,6 +15762,20 @@
 "EIKOT2L1": {
 "gun": [
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"EKOMOK": 50,
+"SKOMOK": 50
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKR"
+},
+{
 "ja": "塗色情報フラグ",
 "kaisu": {},
 "ko": [
@@ -10308,6 +15792,20 @@
 },
 "EIKOT2SF": {
 "gun": [
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"EKOMOK": 50,
+"SKOMOK": 50
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKR"
+},
 {
 "ja": "塗色情報フラグ",
 "kaisu": {},
@@ -10811,6 +16309,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -10820,6 +16354,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -10956,6 +16526,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -10965,6 +16571,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -11014,6 +16656,180 @@
 "FAJBKFL1": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -11058,6 +16874,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -11077,6 +16981,180 @@
 "FAJBKFP": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -11123,6 +17201,94 @@
 "na": "KAMOKU"
 },
 {
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -11140,6 +17306,66 @@
 "FAJBMFL1": {
 "gun": [
 {
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -11156,6 +17382,66 @@
 },
 "FAJBMFP": {
 "gun": [
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -11300,6 +17586,32 @@
 "FBHTML1": {
 "gun": [
 {
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
+{
 "ja": "共通",
 "kaisu": {},
 "ko": [
@@ -11316,6 +17628,32 @@
 },
 "FBHTML2": {
 "gun": [
+{
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
 {
 "ja": "共通",
 "kaisu": {},
@@ -11334,6 +17672,32 @@
 "FBHTML3": {
 "gun": [
 {
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
+{
 "ja": "共通",
 "kaisu": {},
 "ko": [
@@ -11350,6 +17714,32 @@
 },
 "FBHTMP": {
 "gun": [
+{
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
 {
 "ja": "共通",
 "kaisu": {},
@@ -11921,6 +18311,34 @@
 "na": "KAKTBL"
 },
 {
+"ja": "見積総額",
+"kai": 2,
+"kaisu": {
+"AMITGA": 2,
+"FMITGA": 2
+},
+"kizami": 13,
+"ko": [
+"FMITGA",
+"AMITGA"
+],
+"na": "MITGAK"
+},
+{
+"ja": "差引金額",
+"kai": 2,
+"kaisu": {
+"ASASKI": 2,
+"FSASKI": 2
+},
+"kizami": 13,
+"ko": [
+"FSASKI",
+"ASASKI"
+],
+"na": "SASKIN"
+},
+{
 "ja": "メーカテーブル",
 "kaisu": {
 "MEKNAM": 8
@@ -11955,6 +18373,58 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"AMBUNH": 5,
+"AMHAIH": 5,
+"AMHOKH": 5,
+"AMSEIH": 5,
+"FMBUNH": 5,
+"FMHAIH": 5,
+"FMHOKH": 5,
+"FMSEIH": 5
+},
+"kizami": 48,
+"ko": [
+"FMHAIH",
+"AMHAIH",
+"FMSEIH",
+"AMSEIH",
+"FMBUNH",
+"AMBUNH",
+"FMHOKH",
+"AMHOKH"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"AMBUNG": 5,
+"AMHAIG": 5,
+"AMHOKG": 5,
+"AMSEIG": 5,
+"FMBUNG": 5,
+"FMHAIG": 5,
+"FMHOKG": 5,
+"FMSEIG": 5
+},
+"kizami": 48,
+"ko": [
+"FMHAIG",
+"AMHAIG",
+"FMSEIG",
+"AMSEIG",
+"FMBUNG",
+"AMBUNG",
+"FMHOKG",
+"AMHOKG"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -11968,6 +18438,72 @@
 "AJHOKJ"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"AJBUNH": 5,
+"AJHAIH": 5,
+"AJHOKH": 5,
+"AJSEIH": 5,
+"FJBUNH": 5,
+"FJHAIH": 5,
+"FJHOKH": 5,
+"FJSEIH": 5
+},
+"kizami": 48,
+"ko": [
+"FJHAIH",
+"AJHAIH",
+"FJSEIH",
+"AJSEIH",
+"FJBUNH",
+"AJBUNH",
+"FJHOKH",
+"AJHOKH"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"AJBUNG": 5,
+"AJHAIG": 5,
+"AJHOKG": 5,
+"AJSEIG": 5,
+"FJBUNG": 5,
+"FJHAIG": 5,
+"FJHOKG": 5,
+"FJSEIG": 5
+},
+"kizami": 48,
+"ko": [
+"FJHAIG",
+"AJHAIG",
+"FJSEIG",
+"AJSEIG",
+"FJBUNG",
+"AJBUNG",
+"FJHOKG",
+"AJHOKG"
+],
+"na": "JGENDO"
+},
+{
+"ja": "科目金額",
+"kai": 5,
+"kaisu": {
+"AKAMKI": 5,
+"FKAMKI": 5
+},
+"kizami": 12,
+"ko": [
+"FKAMKI",
+"AKAMKI"
+],
+"na": "KAMJIN"
 },
 {
 "ja": "概算情報",
@@ -12010,6 +18546,274 @@
 },
 "FJBKFS": {
 "gun": [
+{
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"ASETA1": 2,
+"ASETA2": 2,
+"ASETA3": 2,
+"ASETA4": 2,
+"ASETA5": 2,
+"ASETA6": 2,
+"FSETA1": 2,
+"FSETA2": 2,
+"FSETA3": 2,
+"FSETA4": 2,
+"FSETA5": 2,
+"FSETA6": 2
+},
+"kizami": 78,
+"ko": [
+"FSETA1",
+"ASETA1",
+"FSETA2",
+"ASETA2",
+"FSETA3",
+"ASETA3",
+"FSETA4",
+"ASETA4",
+"FSETA5",
+"ASETA5",
+"FSETA6",
+"ASETA6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"AMITA1": 2,
+"AMITA2": 2,
+"AMITA3": 2,
+"AMITA4": 2,
+"AMITA5": 2,
+"AMITA6": 2,
+"FMITA1": 2,
+"FMITA2": 2,
+"FMITA3": 2,
+"FMITA4": 2,
+"FMITA5": 2,
+"FMITA6": 2
+},
+"kizami": 78,
+"ko": [
+"FMITA1",
+"AMITA1",
+"FMITA2",
+"AMITA2",
+"FMITA3",
+"AMITA3",
+"FMITA4",
+"AMITA4",
+"FMITA5",
+"AMITA5",
+"FMITA6",
+"AMITA6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"AKMKI1": 2,
+"AKMKI2": 2,
+"AKMKI3": 2,
+"AKMKI4": 2,
+"AKMKI5": 2,
+"AKMKI6": 2,
+"FKMKI1": 2,
+"FKMKI2": 2,
+"FKMKI3": 2,
+"FKMKI4": 2,
+"FKMKI5": 2,
+"FKMKI6": 2
+},
+"kizami": 78,
+"ko": [
+"FKMKI1",
+"AKMKI1",
+"FKMKI2",
+"AKMKI2",
+"FKMKI3",
+"AKMKI3",
+"FKMKI4",
+"AKMKI4",
+"FKMKI5",
+"AKMKI5",
+"FKMKI6",
+"AKMKI6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"AEDUKK": 2,
+"AEHAKK": 2,
+"AESOKK": 2,
+"AKUMIK": 2,
+"ASEKEK": 2,
+"FEDUKK": 2,
+"FEHAKK": 2,
+"FESOKK": 2,
+"FKUMIK": 2,
+"FSEKEK": 2
+},
+"kizami": 25,
+"ko": [
+"FKUMIK",
+"AKUMIK",
+"FEHAKK",
+"AEHAKK",
+"FEDUKK",
+"AEDUKK",
+"FESOKK",
+"AESOKK",
+"FSEKEK",
+"ASEKEK"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"ABANKD": 2,
+"ABANKH": 2,
+"ABANKW": 2,
+"FBANKD": 2,
+"FBANKH": 2,
+"FBANKW": 2
+},
+"kizami": 18,
+"ko": [
+"FBANKW",
+"ABANKW",
+"FBANKH",
+"ABANKH",
+"FBANKD",
+"ABANKD"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"AHAKI1": 2,
+"AHAKI2": 2,
+"AHAKI3": 2,
+"AHAKI4": 2,
+"AHAKI5": 2,
+"AHAKI6": 2,
+"FHAKI1": 2,
+"FHAKI2": 2,
+"FHAKI3": 2,
+"FHAKI4": 2,
+"FHAKI5": 2,
+"FHAKI6": 2
+},
+"kizami": 78,
+"ko": [
+"FHAKI1",
+"AHAKI1",
+"FHAKI2",
+"AHAKI2",
+"FHAKI3",
+"AHAKI3",
+"FHAKI4",
+"AHAKI4",
+"FHAKI5",
+"AHAKI5",
+"FHAKI6",
+"AHAKI6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"ADCTK1": 2,
+"ADCTK2": 2,
+"ADCTK3": 2,
+"ADCTK4": 2,
+"ADCTK5": 2,
+"ADCTK6": 2,
+"FDCTK1": 2,
+"FDCTK2": 2,
+"FDCTK3": 2,
+"FDCTK4": 2,
+"FDCTK5": 2,
+"FDCTK6": 2
+},
+"kizami": 78,
+"ko": [
+"FDCTK1",
+"ADCTK1",
+"FDCTK2",
+"ADCTK2",
+"FDCTK3",
+"ADCTK3",
+"FDCTK4",
+"ADCTK4",
+"FDCTK5",
+"ADCTK5",
+"FDCTK6",
+"ADCTK6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"ABANTO": 2,
+"AHANKA": 2,
+"AHOZAI": 2,
+"AKENSA": 2,
+"AKOJOK": 2,
+"AKUMI": 2,
+"ASEKEI": 2,
+"ASYUZI": 2,
+"AUNTIN": 2,
+"FBANTO": 2,
+"FHANKA": 2,
+"FHOZAI": 2,
+"FKANSA": 2,
+"FKOJOK": 2,
+"FKUMI": 2,
+"FSEKEI": 2,
+"FSYUZI": 2,
+"FUNTIN": 2
+},
+"kizami": 117,
+"ko": [
+"FSYUZI",
+"ASYUZI",
+"FHOZAI",
+"AHOZAI",
+"FBANTO",
+"ABANTO",
+"FKUMI",
+"AKUMI",
+"FKANSA",
+"AKENSA",
+"FSEKEI",
+"ASEKEI",
+"FKOJOK",
+"AKOJOK",
+"FUNTIN",
+"AUNTIN",
+"FHANKA",
+"AHANKA"
+],
+"na": "KAMINF"
+},
 {
 "ja": "納期情報",
 "kaisu": {},
@@ -12074,6 +18878,162 @@
 "na": "KAMOKU"
 },
 {
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"AHAEN": 5,
+"AHBAN": 5,
+"AHBANT": 5,
+"AHHANK": 5,
+"AHHEBE": 5,
+"AHHOZA": 5,
+"AHKKAN": 5,
+"AHKUMI": 5,
+"AHKUMK": 5,
+"AHSEKE": 5,
+"AHSEKO": 5,
+"AHSKAN": 5,
+"AHSOGE": 5,
+"AHSTYO": 5,
+"AHSYZA": 5,
+"AHSZGE": 5,
+"AHTOSO": 5,
+"FHAEN": 5,
+"FHBAN": 5,
+"FHBANT": 5,
+"FHHANK": 5,
+"FHHEBE": 5,
+"FHHOZA": 5,
+"FHKKAN": 5,
+"FHKUMI": 5,
+"FHKUMK": 5,
+"FHSEKE": 5,
+"FHSEKO": 5,
+"FHSKAN": 5,
+"FHSOGE": 5,
+"FHSTYO": 5,
+"FHSYZA": 5,
+"FHSZGE": 5,
+"FHTOSO": 5
+},
+"kizami": 190,
+"ko": [
+"FHSYZA",
+"AHSYZA",
+"FHHOZA",
+"AHHOZA",
+"FHBANT",
+"AHBANT",
+"FHBAN",
+"AHBAN",
+"FHTOSO",
+"AHTOSO",
+"FHAEN",
+"AHAEN",
+"FHKUMI",
+"AHKUMI",
+"FHKUMK",
+"AHKUMK",
+"FHSEKE",
+"AHSEKE",
+"FHSEKO",
+"AHSEKO",
+"FHHEBE",
+"AHHEBE",
+"FHKKAN",
+"AHKKAN",
+"FHSTYO",
+"AHSTYO",
+"FHSKAN",
+"AHSKAN",
+"FHSZGE",
+"AHSZGE",
+"FHHANK",
+"AHHANK",
+"FHSOGE",
+"AHSOGE"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"AGAEN": 5,
+"AGBAN": 5,
+"AGBANT": 5,
+"AGHANK": 5,
+"AGHEBE": 5,
+"AGHOZA": 5,
+"AGKKAN": 5,
+"AGKUMI": 5,
+"AGKUMK": 5,
+"AGSEKE": 5,
+"AGSEKO": 5,
+"AGSKAN": 5,
+"AGSOGE": 5,
+"AGSTYO": 5,
+"AGSYZA": 5,
+"AGSZGE": 5,
+"AGTOSO": 5,
+"FGAEN": 5,
+"FGBAN": 5,
+"FGBANT": 5,
+"FGHANK": 5,
+"FGHEBE": 5,
+"FGHOZA": 5,
+"FGKKAN": 5,
+"FGKUMI": 5,
+"FGKUMK": 5,
+"FGSEKE": 5,
+"FGSEKO": 5,
+"FGSKAN": 5,
+"FGSOGE": 5,
+"FGSTYO": 5,
+"FGSYZA": 5,
+"FGSZGE": 5,
+"FGTOSO": 5
+},
+"kizami": 190,
+"ko": [
+"FGSYZA",
+"AGSYZA",
+"FGHOZA",
+"AGHOZA",
+"FGBANT",
+"AGBANT",
+"FGBAN",
+"AGBAN",
+"FGTOSO",
+"AGTOSO",
+"FGAEN",
+"AGAEN",
+"FGKUMI",
+"AGKUMI",
+"FGKUMK",
+"AGKUMK",
+"FGSEKE",
+"AGSEKE",
+"FGSEKO",
+"AGSEKO",
+"FGHEBE",
+"AGHEBE",
+"FGKKAN",
+"AGKKAN",
+"FGSTYO",
+"AGSTYO",
+"FGSKAN",
+"AGSKAN",
+"FGSZGE",
+"AGSZGE",
+"FGHANK",
+"AGHANK",
+"FGSOGE",
+"AGSOGE"
+],
+"na": "GENDOG"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -12091,6 +19051,104 @@
 "FJBMFS": {
 "gun": [
 {
+"ja": "名称",
+"kai": 2,
+"kaisu": {
+"ANAME": 2,
+"LNAME": 2
+},
+"kizami": 32,
+"ko": [
+"LNAME",
+"ANAME"
+],
+"na": "NAME"
+},
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"ATANK1": 2,
+"ATANK2": 2,
+"ATANK3": 2,
+"ATANK4": 2,
+"ATANK5": 2,
+"ATANK6": 2,
+"FTANK1": 2,
+"FTANK2": 2,
+"FTANK3": 2,
+"FTANK4": 2,
+"FTANK5": 2,
+"FTANK6": 2
+},
+"kizami": 60,
+"ko": [
+"FTANK1",
+"ATANK1",
+"FTANK2",
+"ATANK2",
+"FTANK3",
+"ATANK3",
+"FTANK4",
+"ATANK4",
+"FTANK5",
+"ATANK5",
+"FTANK6",
+"ATANK6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"AKING1": 2,
+"AKING2": 2,
+"AKING3": 2,
+"AKING4": 2,
+"AKING5": 2,
+"AKING6": 2,
+"FKING1": 2,
+"FKING2": 2,
+"FKING3": 2,
+"FKING4": 2,
+"FKING5": 2,
+"FKING6": 2
+},
+"kizami": 60,
+"ko": [
+"FKING1",
+"AKING1",
+"FKING2",
+"AKING2",
+"FKING3",
+"AKING3",
+"FKING4",
+"AKING4",
+"FKING5",
+"AKING5",
+"FKING6",
+"AKING6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -12106,11 +19164,97 @@
 "rec": "FJBMFD"
 },
 "FJKNML1": {
+"gun": [
+{
+"ja": "日数エリア",
+"kai": 20,
+"kaisu": {
+"NISMEI": 20,
+"NISUN": 20
+},
+"kizami": 12,
+"ko": [
+"NISMEI",
+"NISUN"
+],
+"na": "NISARE"
+},
+{
+"ja": "区分エリア",
+"kai": 20,
+"kaisu": {
+"KBNMEI": 20,
+"KUBUN": 20
+},
+"kizami": 11,
+"ko": [
+"KBNMEI",
+"KUBUN"
+],
+"na": "KBNARE"
+},
+{
+"ja": "日付エリア",
+"kai": 20,
+"kaisu": {
+"DATMEI": 20,
+"HIZUKE": 20
+},
+"kizami": 15,
+"ko": [
+"DATMEI",
+"HIZUKE"
+],
+"na": "DATARE"
+}
+],
 "naga": 800,
 "rec": "FJKNFD"
 },
 "FJKNMP": {
 "gun": [
+{
+"ja": "日数エリア",
+"kai": 20,
+"kaisu": {
+"NISMEI": 20,
+"NISUN": 20
+},
+"kizami": 12,
+"ko": [
+"NISMEI",
+"NISUN"
+],
+"na": "NISARE"
+},
+{
+"ja": "区分エリア",
+"kai": 20,
+"kaisu": {
+"KBNMEI": 20,
+"KUBUN": 20
+},
+"kizami": 11,
+"ko": [
+"KBNMEI",
+"KUBUN"
+],
+"na": "KBNARE"
+},
+{
+"ja": "日付エリア",
+"kai": 20,
+"kaisu": {
+"DATMEI": 20,
+"HIZUKE": 20
+},
+"kizami": 15,
+"ko": [
+"DATMEI",
+"HIZUKE"
+],
+"na": "DATARE"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -12192,6 +19336,20 @@
 "BHNTNI"
 ],
 "na": "BHNARE"
+},
+{
+"ja": "注文情報",
+"kai": 7,
+"kaisu": {
+"HACSUR": 7,
+"KCHUNO": 7
+},
+"kizami": 23,
+"ko": [
+"KCHUNO",
+"HACSUR"
+],
+"na": "CHUARE"
 }
 ],
 "naga": 382,
@@ -12211,6 +19369,20 @@
 "BIKOU"
 ],
 "na": "BHNARE"
+},
+{
+"ja": "注文情報",
+"kai": 7,
+"kaisu": {
+"HACSUR": 7,
+"KCHUNO": 7
+},
+"kizami": 23,
+"ko": [
+"KCHUNO",
+"HACSUR"
+],
+"na": "CHUARE"
 }
 ],
 "naga": 382,
@@ -12236,6 +19408,28 @@
 "HINMEI"
 ],
 "na": "BHNARE"
+},
+{
+"ja": "履歴情報エリア",
+"kai": 8,
+"kaisu": {
+"HACSUR": 8,
+"HACUBI": 8,
+"NBHTNK": 8,
+"NYUKBI": 8,
+"NYUSUR": 8,
+"SIRECD": 8
+},
+"kizami": 29,
+"ko": [
+"HACUBI",
+"HACSUR",
+"NYUKBI",
+"NYUSUR",
+"NBHTNK",
+"SIRECD"
+],
+"na": "TEKARE"
 },
 {
 "ja": "共通仕様",
@@ -12274,6 +19468,28 @@
 "na": "BHNARE"
 },
 {
+"ja": "履歴情報エリア",
+"kai": 8,
+"kaisu": {
+"HACSUR": 8,
+"HACUBI": 8,
+"NBHTNK": 8,
+"NYUKBI": 8,
+"NYUSUR": 8,
+"SIRECD": 8
+},
+"kizami": 29,
+"ko": [
+"HACUBI",
+"HACSUR",
+"NYUKBI",
+"NYUSUR",
+"NBHTNK",
+"SIRECD"
+],
+"na": "TEKARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -12310,6 +19526,28 @@
 "na": "BHNARE"
 },
 {
+"ja": "履歴情報エリア",
+"kai": 8,
+"kaisu": {
+"HACSUR": 8,
+"HACUBI": 8,
+"NBHTNK": 8,
+"NYUKBI": 8,
+"NYUSUR": 8,
+"SIRECD": 8
+},
+"kizami": 29,
+"ko": [
+"HACUBI",
+"HACSUR",
+"NYUKBI",
+"NYUSUR",
+"NBHTNK",
+"SIRECD"
+],
+"na": "TEKARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -12325,10 +19563,50 @@
 "rec": "FKONFD"
 },
 "FMESAIL1": {
+"gun": [
+{
+"ja": "実績明細",
+"kai": 30,
+"kaisu": {
+"KOMOKU": 30,
+"KOUSU1": 30,
+"KOUSU2": 30,
+"SEIKBN": 30
+},
+"kizami": 14,
+"ko": [
+"KOMOKU",
+"SEIKBN",
+"KOUSU1",
+"KOUSU2"
+],
+"na": "MEISAI"
+}
+],
 "naga": 450,
 "rec": "FMEREC"
 },
 "FMESAISF": {
+"gun": [
+{
+"ja": "実績明細",
+"kai": 30,
+"kaisu": {
+"KOMOKU": 30,
+"KOUSU1": 30,
+"KOUSU2": 30,
+"SEIKBN": 30
+},
+"kizami": 14,
+"ko": [
+"KOMOKU",
+"SEIKBN",
+"KOUSU1",
+"KOUSU2"
+],
+"na": "MEISAI"
+}
+],
 "naga": 450,
 "rec": "FMEREC"
 },
@@ -12743,6 +20021,18 @@
 "FOPKML1": {
 "gun": [
 {
+"ja": "オプ記号エリア",
+"kai": 20,
+"kaisu": {
+"OPKIGO": 20
+},
+"kizami": 20,
+"ko": [
+"OPKIGO"
+],
+"na": "OPKARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -12759,6 +20049,18 @@
 },
 "FOPKMP": {
 "gun": [
+{
+"ja": "オプ記号エリア",
+"kai": 20,
+"kaisu": {
+"OPKIGO": 20
+},
+"kizami": 20,
+"ko": [
+"OPKIGO"
+],
+"na": "OPKARE"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -12777,6 +20079,18 @@
 "FOPMML1": {
 "gun": [
 {
+"ja": "オプ名称エリア",
+"kai": 20,
+"kaisu": {
+"OPTMEI": 20
+},
+"kizami": 20,
+"ko": [
+"OPTMEI"
+],
+"na": "OPMARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -12793,6 +20107,18 @@
 },
 "FOPMMP": {
 "gun": [
+{
+"ja": "オプ名称エリア",
+"kai": 20,
+"kaisu": {
+"OPTMEI": 20
+},
+"kizami": 20,
+"ko": [
+"OPTMEI"
+],
+"na": "OPMARE"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -12811,6 +20137,26 @@
 "FOPTML1": {
 "gun": [
 {
+"ja": "オプ単価エリア",
+"kai": 20,
+"kaisu": {
+"OPTTN1": 20,
+"OPTTN2": 20,
+"OPTTN3": 20,
+"OPTTN4": 20,
+"OPTTN5": 20
+},
+"kizami": 25,
+"ko": [
+"OPTTN1",
+"OPTTN2",
+"OPTTN3",
+"OPTTN4",
+"OPTTN5"
+],
+"na": "TNTARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -12828,6 +20174,26 @@
 "FOPTMP": {
 "gun": [
 {
+"ja": "オプ単価エリア",
+"kai": 20,
+"kaisu": {
+"OPTTN1": 20,
+"OPTTN2": 20,
+"OPTTN3": 20,
+"OPTTN4": 20,
+"OPTTN5": 20
+},
+"kizami": 25,
+"ko": [
+"OPTTN1",
+"OPTTN2",
+"OPTTN3",
+"OPTTN4",
+"OPTTN5"
+],
+"na": "TNTARE"
+},
+{
 "ja": "共通",
 "kaisu": {},
 "ko": [
@@ -12843,15 +20209,115 @@
 "rec": "FOPTFD"
 },
 "FPRFFL1": {
+"gun": [
+{
+"ja": "項目番号情報",
+"kai": 7,
+"kaisu": {
+"KOMOKU": 7
+},
+"kizami": 4,
+"ko": [
+"KOMOKU"
+],
+"na": "KMKARE"
+},
+{
+"ja": "項目別情報",
+"kai": 7,
+"kaisu": {
+"DSHSUR": 7,
+"NYUYBI": 7,
+"SIRMEI": 7,
+"SIYSUR": 7,
+"TORISU": 7
+},
+"kizami": 27,
+"ko": [
+"SIYSUR",
+"DSHSUR",
+"TORISU",
+"NYUYBI",
+"SIRMEI"
+],
+"na": "KMBARE"
+}
+],
 "naga": 506,
 "rec": "FPRFFD"
 },
 "FPRFFL2": {
+"gun": [
+{
+"ja": "項目番号情報",
+"kai": 7,
+"kaisu": {
+"KOMOKU": 7
+},
+"kizami": 4,
+"ko": [
+"KOMOKU"
+],
+"na": "KMKARE"
+},
+{
+"ja": "項目別情報",
+"kai": 7,
+"kaisu": {
+"DSHSUR": 7,
+"NYUYBI": 7,
+"SIRMEI": 7,
+"SIYSUR": 7,
+"TORISU": 7
+},
+"kizami": 27,
+"ko": [
+"SIYSUR",
+"DSHSUR",
+"TORISU",
+"NYUYBI",
+"SIRMEI"
+],
+"na": "KMBARE"
+}
+],
 "naga": 506,
 "rec": "FPRFFD"
 },
 "FPRFFP": {
 "gun": [
+{
+"ja": "項目番号情報",
+"kai": 7,
+"kaisu": {
+"KOMOKU": 7
+},
+"kizami": 4,
+"ko": [
+"KOMOKU"
+],
+"na": "KMKARE"
+},
+{
+"ja": "項目別情報",
+"kai": 7,
+"kaisu": {
+"DSHSUR": 7,
+"NYUYBI": 7,
+"SIRMEI": 7,
+"SIYSUR": 7,
+"TORISU": 7
+},
+"kizami": 27,
+"ko": [
+"SIYSUR",
+"DSHSUR",
+"TORISU",
+"NYUYBI",
+"SIRMEI"
+],
+"na": "KMBARE"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -13432,6 +20898,44 @@
 "na": "BHNKBN"
 },
 {
+"ja": "項目情報",
+"kai": 7,
+"kaisu": {
+"KOMOKU": 7
+},
+"kizami": 4,
+"ko": [
+"KOMOKU"
+],
+"na": "KMKARE"
+},
+{
+"ja": "定格情報",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TOKKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TOKKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "オプション情報",
+"kai": 20,
+"kaisu": {
+"OPINDX": 20
+},
+"kizami": 2,
+"ko": [
+"OPINDX"
+],
+"na": "OPTARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -13458,6 +20962,44 @@
 "na": "BHNKBN"
 },
 {
+"ja": "項目情報",
+"kai": 7,
+"kaisu": {
+"KOMOKU": 7
+},
+"kizami": 4,
+"ko": [
+"KOMOKU"
+],
+"na": "KMKARE"
+},
+{
+"ja": "定格情報",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TOKKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TOKKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "オプション情報",
+"kai": 20,
+"kaisu": {
+"OPINDX": 20
+},
+"kizami": 2,
+"ko": [
+"OPINDX"
+],
+"na": "OPTARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -13482,6 +21024,44 @@
 "BTAKBN"
 ],
 "na": "BHNKBN"
+},
+{
+"ja": "項目情報",
+"kai": 7,
+"kaisu": {
+"KOMOKU": 7
+},
+"kizami": 4,
+"ko": [
+"KOMOKU"
+],
+"na": "KMKARE"
+},
+{
+"ja": "定格情報",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TOKKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TOKKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "オプション情報",
+"kai": 20,
+"kaisu": {
+"OPINDX": 20
+},
+"kizami": 2,
+"ko": [
+"OPINDX"
+],
+"na": "OPTARE"
 },
 {
 "ja": "共通仕様",
@@ -14215,6 +21795,26 @@
 "FSKSML1": {
 "gun": [
 {
+"ja": "仕入先エリア",
+"kai": 5,
+"kaisu": {
+"SIRCD1": 5,
+"SIRCD2": 5,
+"SIRCD3": 5,
+"SIRCD4": 5,
+"SIRCD5": 5
+},
+"kizami": 25,
+"ko": [
+"SIRCD1",
+"SIRCD2",
+"SIRCD3",
+"SIRCD4",
+"SIRCD5"
+],
+"na": "SIRARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -14231,6 +21831,26 @@
 },
 "FSKSMP": {
 "gun": [
+{
+"ja": "仕入先エリア",
+"kai": 5,
+"kaisu": {
+"SIRCD1": 5,
+"SIRCD2": 5,
+"SIRCD3": 5,
+"SIRCD4": 5,
+"SIRCD5": 5
+},
+"kizami": 25,
+"ko": [
+"SIRCD1",
+"SIRCD2",
+"SIRCD3",
+"SIRCD4",
+"SIRCD5"
+],
+"na": "SIRARE"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -14443,6 +22063,20 @@
 "FTKSML1": {
 "gun": [
 {
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCD": 5,
+"TNKKBN": 5
+},
+"kizami": 6,
+"ko": [
+"TNKKBN",
+"TEIKCD"
+],
+"na": "TEKARE"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -14459,6 +22093,20 @@
 },
 "FTKSMP": {
 "gun": [
+{
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCD": 5,
+"TNKKBN": 5
+},
+"kizami": 6,
+"ko": [
+"TNKKBN",
+"TEIKCD"
+],
+"na": "TEKARE"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -14649,6 +22297,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -14658,6 +22342,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -14816,6 +22536,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -14825,6 +22581,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -14983,6 +22775,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -14992,6 +22820,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -15151,6 +23015,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -15160,6 +23060,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -15319,6 +23255,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -15328,6 +23300,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -15487,6 +23495,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -15496,6 +23540,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -16044,6 +24124,84 @@
 "GAGEKFL1": {
 "gun": [
 {
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"IKUMI": 4,
+"OKUMI": 4
+},
+"kizami": 12,
+"ko": [
+"IKUMI",
+"OKUMI"
+],
+"na": "KUMI"
+},
+{
+"ja": "組立工数",
+"kai": 4,
+"kaisu": {
+"IKMIKO": 4,
+"OKMIKO": 4
+},
+"kizami": 6,
+"ko": [
+"IKMIKO",
+"OKMIKO"
+],
+"na": "KMIKO"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"ISEKEI": 4,
+"OSEKEI": 4
+},
+"kizami": 12,
+"ko": [
+"ISEKEI",
+"OSEKEI"
+],
+"na": "SEKEI"
+},
+{
+"ja": "社内設計工数",
+"kai": 4,
+"kaisu": {
+"IGSEKO": 4,
+"ISSEKO": 4,
+"IUSEKO": 4,
+"IYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"IUSEKO",
+"IYSEKO",
+"ISSEKO",
+"IGSEKO"
+],
+"na": "ISEKO"
+},
+{
+"ja": "社外設計工数",
+"kai": 4,
+"kaisu": {
+"OGSEKO": 4,
+"OSSEKO": 4,
+"OUSEKO": 4,
+"OYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"OUSEKO",
+"OYSEKO",
+"OSSEKO",
+"OGSEKO"
+],
+"na": "OSEKO"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -16059,6 +24217,84 @@
 },
 "GAGEKFP": {
 "gun": [
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"IKUMI": 4,
+"OKUMI": 4
+},
+"kizami": 12,
+"ko": [
+"IKUMI",
+"OKUMI"
+],
+"na": "KUMI"
+},
+{
+"ja": "組立工数",
+"kai": 4,
+"kaisu": {
+"IKMIKO": 4,
+"OKMIKO": 4
+},
+"kizami": 6,
+"ko": [
+"IKMIKO",
+"OKMIKO"
+],
+"na": "KMIKO"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"ISEKEI": 4,
+"OSEKEI": 4
+},
+"kizami": 12,
+"ko": [
+"ISEKEI",
+"OSEKEI"
+],
+"na": "SEKEI"
+},
+{
+"ja": "社内設計工数",
+"kai": 4,
+"kaisu": {
+"IGSEKO": 4,
+"ISSEKO": 4,
+"IUSEKO": 4,
+"IYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"IUSEKO",
+"IYSEKO",
+"ISSEKO",
+"IGSEKO"
+],
+"na": "ISEKO"
+},
+{
+"ja": "社外設計工数",
+"kai": 4,
+"kaisu": {
+"OGSEKO": 4,
+"OSSEKO": 4,
+"OUSEKO": 4,
+"OYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"OUSEKO",
+"OYSEKO",
+"OSSEKO",
+"OGSEKO"
+],
+"na": "OSEKO"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -16152,6 +24388,20 @@
 "GAIHIYFP": {
 "gun": [
 {
+"ja": "指定項目",
+"kai": 20,
+"kaisu": {
+"EKOMOK": 20,
+"SKOMOK": 20
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -16171,6 +24421,20 @@
 "GAIHIYL1": {
 "gun": [
 {
+"ja": "指定項目",
+"kai": 20,
+"kaisu": {
+"EKOMOK": 20,
+"SKOMOK": 20
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -16189,6 +24453,20 @@
 },
 "GAIHIYL2": {
 "gun": [
+{
+"ja": "指定項目",
+"kai": 20,
+"kaisu": {
+"EKOMOK": 20,
+"SKOMOK": 20
+},
+"kizami": 8,
+"ko": [
+"SKOMOK",
+"EKOMOK"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -16517,26 +24795,510 @@
 "rec": "HAKREC"
 },
 "GENIRIFP": {
+"gun": [
+{
+"ja": "見積番号指示",
+"kai": 10,
+"kaisu": {
+"MITNO": 10
+},
+"kizami": 8,
+"ko": [
+"MITNO"
+],
+"na": "SHIJIR"
+}
+],
 "naga": 120,
 "rec": "GENREC"
 },
 "GENIRIL1": {
+"gun": [
+{
+"ja": "見積番号指示",
+"kai": 10,
+"kaisu": {
+"MITNO": 10
+},
+"kizami": 8,
+"ko": [
+"MITNO"
+],
+"na": "SHIJIR"
+}
+],
 "naga": 120,
 "rec": "GENREC"
 },
 "GENKAFL1": {
+"gun": [
+{
+"ja": "主材費",
+"kai": 4,
+"kaisu": {
+"SYUKEI": 4
+},
+"kizami": 3,
+"ko": [
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
+{
+"ja": "補材費",
+"kai": 4,
+"kaisu": {
+"HOKEIS": 4
+},
+"kizami": 3,
+"ko": [
+"HOKEIS"
+],
+"na": "HOZAIH"
+},
+{
+"ja": "鈑金費",
+"kai": 4,
+"kaisu": {
+"BANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"BANKEI"
+],
+"na": "BANKIN"
+},
+{
+"ja": "塗装費",
+"kai": 4,
+"kaisu": {
+"TOSOKE": 4
+},
+"kizami": 3,
+"ko": [
+"TOSOKE"
+],
+"na": "TOSOUH"
+},
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"KIMUKE": 4
+},
+"kizami": 3,
+"ko": [
+"KIMUKE"
+],
+"na": "KUMITA"
+},
+{
+"ja": "組立間接費",
+"kai": 4,
+"kaisu": {
+"KANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"KANKEI"
+],
+"na": "KANSET"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"SETKES": 4
+},
+"kizami": 3,
+"ko": [
+"SETKES"
+],
+"na": "SETKEI"
+},
+{
+"ja": "運賃",
+"kai": 7,
+"kaisu": {
+"UNKEIS": 7
+},
+"kizami": 3,
+"ko": [
+"UNKEIS"
+],
+"na": "UNCHIN"
+},
+{
+"ja": "販管費",
+"kai": 12,
+"kaisu": {
+"HANKE1": 12,
+"HANKE2": 12,
+"HANKE3": 12
+},
+"kizami": 13,
+"ko": [
+"HANKE1",
+"HANKE2",
+"HANKE3"
+],
+"na": "HANKAN"
+}
+],
 "naga": 500,
 "rec": "GENKAR"
 },
 "GENKAMF": {
+"gun": [
+{
+"ja": "主材費",
+"kai": 4,
+"kaisu": {
+"SYUKEI": 4
+},
+"kizami": 3,
+"ko": [
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
+{
+"ja": "補材費",
+"kai": 4,
+"kaisu": {
+"HOKEIS": 4
+},
+"kizami": 3,
+"ko": [
+"HOKEIS"
+],
+"na": "HOZAIH"
+},
+{
+"ja": "鈑金費",
+"kai": 4,
+"kaisu": {
+"BANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"BANKEI"
+],
+"na": "BANKIN"
+},
+{
+"ja": "塗装費",
+"kai": 4,
+"kaisu": {
+"TOSOKE": 4
+},
+"kizami": 3,
+"ko": [
+"TOSOKE"
+],
+"na": "TOSOUH"
+},
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"KIMUKE": 4
+},
+"kizami": 3,
+"ko": [
+"KIMUKE"
+],
+"na": "KUMITA"
+},
+{
+"ja": "組立間接費",
+"kai": 4,
+"kaisu": {
+"KANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"KANKEI"
+],
+"na": "KANSET"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"SETKES": 4
+},
+"kizami": 3,
+"ko": [
+"SETKES"
+],
+"na": "SETKEI"
+},
+{
+"ja": "運賃",
+"kai": 7,
+"kaisu": {
+"UNKEIS": 7
+},
+"kizami": 3,
+"ko": [
+"UNKEIS"
+],
+"na": "UNCHIN"
+},
+{
+"ja": "販管費",
+"kai": 12,
+"kaisu": {
+"HANKE1": 12,
+"HANKE2": 12,
+"HANKE3": 12
+},
+"kizami": 13,
+"ko": [
+"HANKE1",
+"HANKE2",
+"HANKE3"
+],
+"na": "HANKAN"
+}
+],
 "naga": 500,
 "rec": "GENKAR"
 },
 "GENKAMF1": {
+"gun": [
+{
+"ja": "主材費",
+"kai": 4,
+"kaisu": {
+"SYUKEI": 4
+},
+"kizami": 3,
+"ko": [
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
+{
+"ja": "補材費",
+"kai": 4,
+"kaisu": {
+"HOKEIS": 4
+},
+"kizami": 3,
+"ko": [
+"HOKEIS"
+],
+"na": "HOZAIH"
+},
+{
+"ja": "鈑金費",
+"kai": 4,
+"kaisu": {
+"BANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"BANKEI"
+],
+"na": "BANKIN"
+},
+{
+"ja": "塗装費",
+"kai": 4,
+"kaisu": {
+"TOSOKE": 4
+},
+"kizami": 3,
+"ko": [
+"TOSOKE"
+],
+"na": "TOSOUH"
+},
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"KIMUKE": 4
+},
+"kizami": 3,
+"ko": [
+"KIMUKE"
+],
+"na": "KUMITA"
+},
+{
+"ja": "組立間接費",
+"kai": 4,
+"kaisu": {
+"KANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"KANKEI"
+],
+"na": "KANSET"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"SETKES": 4
+},
+"kizami": 3,
+"ko": [
+"SETKES"
+],
+"na": "SETKEI"
+},
+{
+"ja": "運賃",
+"kai": 7,
+"kaisu": {
+"UNKEIS": 7
+},
+"kizami": 3,
+"ko": [
+"UNKEIS"
+],
+"na": "UNCHIN"
+},
+{
+"ja": "販管費",
+"kai": 12,
+"kaisu": {
+"HANKE1": 12,
+"HANKE2": 12,
+"HANKE3": 12
+},
+"kizami": 13,
+"ko": [
+"HANKE1",
+"HANKE2",
+"HANKE3"
+],
+"na": "HANKAN"
+}
+],
 "naga": 500,
 "rec": "GENKAR"
 },
 "GENKASF": {
+"gun": [
+{
+"ja": "主材費",
+"kai": 4,
+"kaisu": {
+"SYUKEI": 4
+},
+"kizami": 3,
+"ko": [
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
+{
+"ja": "補材費",
+"kai": 4,
+"kaisu": {
+"HOKEIS": 4
+},
+"kizami": 3,
+"ko": [
+"HOKEIS"
+],
+"na": "HOZAIH"
+},
+{
+"ja": "鈑金費",
+"kai": 4,
+"kaisu": {
+"BANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"BANKEI"
+],
+"na": "BANKIN"
+},
+{
+"ja": "塗装費",
+"kai": 4,
+"kaisu": {
+"TOSOKE": 4
+},
+"kizami": 3,
+"ko": [
+"TOSOKE"
+],
+"na": "TOSOUH"
+},
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"KIMUKE": 4
+},
+"kizami": 3,
+"ko": [
+"KIMUKE"
+],
+"na": "KUMITA"
+},
+{
+"ja": "組立間接費",
+"kai": 4,
+"kaisu": {
+"KANKEI": 4
+},
+"kizami": 3,
+"ko": [
+"KANKEI"
+],
+"na": "KANSET"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"SETKES": 4
+},
+"kizami": 3,
+"ko": [
+"SETKES"
+],
+"na": "SETKEI"
+},
+{
+"ja": "運賃",
+"kai": 7,
+"kaisu": {
+"UNKEIS": 7
+},
+"kizami": 3,
+"ko": [
+"UNKEIS"
+],
+"na": "UNCHIN"
+},
+{
+"ja": "販管費",
+"kai": 12,
+"kaisu": {
+"HANKE1": 12,
+"HANKE2": 12,
+"HANKE3": 12
+},
+"kizami": 13,
+"ko": [
+"HANKE1",
+"HANKE2",
+"HANKE3"
+],
+"na": "HANKAN"
+}
+],
 "naga": 500,
 "rec": "GENKAR"
 },
@@ -16575,6 +25337,24 @@
 "GENTANFP": {
 "gun": [
 {
+"ja": "鈑金塗装費",
+"kai": 2,
+"kaisu": {
+"AENHI": 2,
+"BANKIN": 2,
+"BANTOG": 2,
+"TOSOUH": 2
+},
+"kizami": 24,
+"ko": [
+"BANTOG",
+"BANKIN",
+"TOSOUH",
+"AENHI"
+],
+"na": "BANTOK"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -16590,6 +25370,24 @@
 },
 "GENTANL1": {
 "gun": [
+{
+"ja": "鈑金塗装費",
+"kai": 2,
+"kaisu": {
+"AENHI": 2,
+"BANKIN": 2,
+"BANTOG": 2,
+"TOSOUH": 2
+},
+"kizami": 24,
+"ko": [
+"BANTOG",
+"BANKIN",
+"TOSOUH",
+"AENHI"
+],
+"na": "BANTOK"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -16713,6 +25511,84 @@
 "HAGEKFL1": {
 "gun": [
 {
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"IKUMI": 4,
+"OKUMI": 4
+},
+"kizami": 12,
+"ko": [
+"IKUMI",
+"OKUMI"
+],
+"na": "KUMI"
+},
+{
+"ja": "組立工数",
+"kai": 4,
+"kaisu": {
+"IKMIKO": 4,
+"OKMIKO": 4
+},
+"kizami": 6,
+"ko": [
+"IKMIKO",
+"OKMIKO"
+],
+"na": "KMIKO"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"ISEKEI": 4,
+"OSEKEI": 4
+},
+"kizami": 12,
+"ko": [
+"ISEKEI",
+"OSEKEI"
+],
+"na": "SEKEI"
+},
+{
+"ja": "社内設計工数",
+"kai": 4,
+"kaisu": {
+"IGSEKO": 4,
+"ISSEKO": 4,
+"IUSEKO": 4,
+"IYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"IUSEKO",
+"IYSEKO",
+"ISSEKO",
+"IGSEKO"
+],
+"na": "ISEKO"
+},
+{
+"ja": "社外設計工数",
+"kai": 4,
+"kaisu": {
+"OGSEKO": 4,
+"OSSEKO": 4,
+"OUSEKO": 4,
+"OYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"OUSEKO",
+"OYSEKO",
+"OSSEKO",
+"OGSEKO"
+],
+"na": "OSEKO"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -16729,6 +25605,84 @@
 },
 "HAGEKFP": {
 "gun": [
+{
+"ja": "組立費",
+"kai": 4,
+"kaisu": {
+"IKUMI": 4,
+"OKUMI": 4
+},
+"kizami": 12,
+"ko": [
+"IKUMI",
+"OKUMI"
+],
+"na": "KUMI"
+},
+{
+"ja": "組立工数",
+"kai": 4,
+"kaisu": {
+"IKMIKO": 4,
+"OKMIKO": 4
+},
+"kizami": 6,
+"ko": [
+"IKMIKO",
+"OKMIKO"
+],
+"na": "KMIKO"
+},
+{
+"ja": "設計費",
+"kai": 4,
+"kaisu": {
+"ISEKEI": 4,
+"OSEKEI": 4
+},
+"kizami": 12,
+"ko": [
+"ISEKEI",
+"OSEKEI"
+],
+"na": "SEKEI"
+},
+{
+"ja": "社内設計工数",
+"kai": 4,
+"kaisu": {
+"IGSEKO": 4,
+"ISSEKO": 4,
+"IUSEKO": 4,
+"IYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"IUSEKO",
+"IYSEKO",
+"ISSEKO",
+"IGSEKO"
+],
+"na": "ISEKO"
+},
+{
+"ja": "社外設計工数",
+"kai": 4,
+"kaisu": {
+"OGSEKO": 4,
+"OSSEKO": 4,
+"OUSEKO": 4,
+"OYSEKO": 4
+},
+"kizami": 12,
+"ko": [
+"OUSEKO",
+"OYSEKO",
+"OSSEKO",
+"OGSEKO"
+],
+"na": "OSEKO"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -16845,18 +25799,82 @@
 "rec": "HJUFRC"
 },
 "HANKANFL": {
+"gun": [
+{
+"ja": "係数明細",
+"kai": 100,
+"kaisu": {
+"HANKAN": 100,
+"HANKSU": 100
+},
+"kizami": 8,
+"ko": [
+"HANKAN",
+"HANKSU"
+],
+"na": "MEISAI"
+}
+],
 "naga": 900,
 "rec": "HANREC"
 },
 "HANKANMF": {
+"gun": [
+{
+"ja": "係数明細",
+"kai": 100,
+"kaisu": {
+"HANKAN": 100,
+"HANKSU": 100
+},
+"kizami": 8,
+"ko": [
+"HANKAN",
+"HANKSU"
+],
+"na": "MEISAI"
+}
+],
 "naga": 900,
 "rec": "HANREC"
 },
 "HANKANML": {
+"gun": [
+{
+"ja": "係数明細",
+"kai": 100,
+"kaisu": {
+"HANKAN": 100,
+"HANKSU": 100
+},
+"kizami": 8,
+"ko": [
+"HANKAN",
+"HANKSU"
+],
+"na": "MEISAI"
+}
+],
 "naga": 900,
 "rec": "HANREC"
 },
 "HANKANSF": {
+"gun": [
+{
+"ja": "係数明細",
+"kai": 100,
+"kaisu": {
+"HANKAN": 100,
+"HANKSU": 100
+},
+"kizami": 8,
+"ko": [
+"HANKAN",
+"HANKSU"
+],
+"na": "MEISAI"
+}
+],
 "naga": 900,
 "rec": "HANREC"
 },
@@ -16912,6 +25930,42 @@
 "na": "NKHFLG"
 },
 {
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -16938,6 +25992,42 @@
 "UNIDUC"
 ],
 "na": "NKHFLG"
+},
+{
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
 },
 {
 "ja": "共通仕様",
@@ -16968,6 +26058,42 @@
 "na": "NKHFLG"
 },
 {
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -16984,6 +26110,46 @@
 },
 "HIKCHKFP": {
 "gun": [
+{
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURY": 2,
+"TOSOU": 2
+},
+"kizami": 84,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURY",
+"HANBAI",
+"SOGEN"
+],
+"na": "GENINF"
+},
 {
 "ja": "受注金額管理",
 "kaisu": {},
@@ -17017,6 +26183,46 @@
 "HIKCHKL1": {
 "gun": [
 {
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURY": 2,
+"TOSOU": 2
+},
+"kizami": 84,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURY",
+"HANBAI",
+"SOGEN"
+],
+"na": "GENINF"
+},
+{
 "ja": "受注金額管理",
 "kaisu": {},
 "ko": [
@@ -17048,6 +26254,48 @@
 },
 "HIKHANFP": {
 "gun": [
+{
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HABRIT": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURO": 2,
+"TOSOU": 2
+},
+"kizami": 87,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURO",
+"HANBAI",
+"HABRIT",
+"SOGEN"
+],
+"na": "GENINF"
+},
 {
 "ja": "受注金額管理",
 "kaisu": {},
@@ -17081,6 +26329,48 @@
 "HIKHANL1": {
 "gun": [
 {
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HABRIT": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURO": 2,
+"TOSOU": 2
+},
+"kizami": 87,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURO",
+"HANBAI",
+"HABRIT",
+"SOGEN"
+],
+"na": "GENINF"
+},
+{
 "ja": "受注金額管理",
 "kaisu": {},
 "ko": [
@@ -17112,6 +26402,46 @@
 },
 "HIKKOMFP": {
 "gun": [
+{
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURO": 2,
+"TOSOU": 2
+},
+"kizami": 84,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURO",
+"HANBAI",
+"SOGEN"
+],
+"na": "GENINF"
+},
 {
 "ja": "受注金額管理",
 "kaisu": {},
@@ -17145,6 +26475,46 @@
 "HIKKOML1": {
 "gun": [
 {
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURO": 2,
+"TOSOU": 2
+},
+"kizami": 84,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURO",
+"HANBAI",
+"SOGEN"
+],
+"na": "GENINF"
+},
+{
 "ja": "受注金額管理",
 "kaisu": {},
 "ko": [
@@ -17176,6 +26546,46 @@
 },
 "HIKSEIFP": {
 "gun": [
+{
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURY": 2,
+"TOSOU": 2
+},
+"kizami": 84,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURY",
+"HANBAI",
+"SOGEN"
+],
+"na": "GENINF"
+},
 {
 "ja": "受注金額管理",
 "kaisu": {},
@@ -17209,6 +26619,46 @@
 "HIKSEIL1": {
 "gun": [
 {
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURY": 2,
+"TOSOU": 2
+},
+"kizami": 84,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURY",
+"HANBAI",
+"SOGEN"
+],
+"na": "GENINF"
+},
+{
 "ja": "受注金額管理",
 "kaisu": {},
 "ko": [
@@ -17240,6 +26690,46 @@
 },
 "HIKSEIL2": {
 "gun": [
+{
+"ja": "原価項目情報",
+"kai": 2,
+"kaisu": {
+"AEN": 2,
+"BANKIN": 2,
+"HANBAI": 2,
+"HOZAI": 2,
+"IKMIKO": 2,
+"IKUMI": 2,
+"KUBMON": 2,
+"NIZUN": 2,
+"OGSEKO": 2,
+"OSEKEI": 2,
+"SOGEN": 2,
+"SYZAI": 2,
+"SZGEN": 2,
+"TESURY": 2,
+"TOSOU": 2
+},
+"kizami": 84,
+"ko": [
+"SYZAI",
+"HOZAI",
+"BANKIN",
+"TOSOU",
+"AEN",
+"IKUMI",
+"IKMIKO",
+"KUBMON",
+"OSEKEI",
+"OGSEKO",
+"SZGEN",
+"NIZUN",
+"TESURY",
+"HANBAI",
+"SOGEN"
+],
+"na": "GENINF"
+},
 {
 "ja": "受注金額管理",
 "kaisu": {},
@@ -17337,6 +26827,20 @@
 "HYOKAGFP": {
 "gun": [
 {
+"ja": "基準受注率",
+"kai": 15,
+"kaisu": {
+"BUSYO": 15,
+"JYURIT": 15
+},
+"kizami": 5,
+"ko": [
+"BUSYO",
+"JYURIT"
+],
+"na": "KIJYUN"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -17355,6 +26859,20 @@
 },
 "HYOKAGL1": {
 "gun": [
+{
+"ja": "基準受注率",
+"kai": 15,
+"kaisu": {
+"BUSYO": 15,
+"JYURIT": 15
+},
+"kizami": 5,
+"ko": [
+"BUSYO",
+"JYURIT"
+],
+"na": "KIJYUN"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -17375,6 +26893,20 @@
 "HYOKAKFP": {
 "gun": [
 {
+"ja": "基準受注率",
+"kai": 10,
+"kaisu": {
+"BUSYO": 10,
+"JYURIT": 10
+},
+"kizami": 5,
+"ko": [
+"BUSYO",
+"JYURIT"
+],
+"na": "KIJYUN"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -17393,6 +26925,20 @@
 },
 "HYOKAKL1": {
 "gun": [
+{
+"ja": "基準受注率",
+"kai": 10,
+"kaisu": {
+"BUSYO": 10,
+"JYURIT": 10
+},
+"kizami": 5,
+"ko": [
+"BUSYO",
+"JYURIT"
+],
+"na": "KIJYUN"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -17413,6 +26959,20 @@
 "HYOKARFP": {
 "gun": [
 {
+"ja": "基準受注率",
+"kai": 15,
+"kaisu": {
+"BUSYO": 15,
+"JYURIT": 15
+},
+"kizami": 5,
+"ko": [
+"BUSYO",
+"JYURIT"
+],
+"na": "KIJYUN"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -17431,6 +26991,20 @@
 },
 "HYOKARL1": {
 "gun": [
+{
+"ja": "基準受注率",
+"kai": 15,
+"kaisu": {
+"BUSYO": 15,
+"JYURIT": 15
+},
+"kizami": 5,
+"ko": [
+"BUSYO",
+"JYURIT"
+],
+"na": "KIJYUN"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -17451,6 +27025,20 @@
 "IJISEKFP": {
 "gun": [
 {
+"ja": "実績領域",
+"kai": 12,
+"kaisu": {
+"JITKIN": 12,
+"JITSUR": 12
+},
+"kizami": 11,
+"ko": [
+"JITKIN",
+"JITSUR"
+],
+"na": "JISEKI"
+},
+{
 "ja": "共通領域",
 "kaisu": {},
 "ko": [
@@ -17470,6 +27058,20 @@
 "IJISEKL1": {
 "gun": [
 {
+"ja": "実績領域",
+"kai": 12,
+"kaisu": {
+"JITKIN": 12,
+"JITSUR": 12
+},
+"kizami": 11,
+"ko": [
+"JITKIN",
+"JITSUR"
+],
+"na": "JISEKI"
+},
+{
 "ja": "共通領域",
 "kaisu": {},
 "ko": [
@@ -17488,6 +27090,20 @@
 },
 "IJISEKL2": {
 "gun": [
+{
+"ja": "実績領域",
+"kai": 12,
+"kaisu": {
+"JITKIN": 12,
+"JITSUR": 12
+},
+"kizami": 11,
+"ko": [
+"JITKIN",
+"JITSUR"
+],
+"na": "JISEKI"
+},
 {
 "ja": "共通領域",
 "kaisu": {},
@@ -17545,6 +27161,20 @@
 },
 "JITUYSFP": {
 "gun": [
+{
+"ja": "主材費",
+"kai": 10,
+"kaisu": {
+"SYUGEN": 10,
+"SYUKEI": 10
+},
+"kizami": 7,
+"ko": [
+"SYUGEN",
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
 {
 "ja": "補材費",
 "kaisu": {},
@@ -17631,6 +27261,20 @@
 },
 "JITUYSL1": {
 "gun": [
+{
+"ja": "主材費",
+"kai": 10,
+"kaisu": {
+"SYUGEN": 10,
+"SYUKEI": 10
+},
+"kizami": 7,
+"ko": [
+"SYUGEN",
+"SYUKEI"
+],
+"na": "SYUZAI"
+},
 {
 "ja": "補材費",
 "kaisu": {},
@@ -18262,10 +27906,42 @@
 "rec": "KAR1RC"
 },
 "KARIU2L1": {
+"gun": [
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+}
+],
 "naga": 500,
 "rec": "KAR2RC"
 },
 "KARIU2SF": {
+"gun": [
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+}
+],
 "naga": 500,
 "rec": "KAR2RC"
 },
@@ -18499,6 +28175,46 @@
 "KETUTER1": {
 "gun": [
 {
+"ja": "限度実行費用",
+"kai": 2,
+"kaisu": {
+"GENDO1": 2,
+"GENDO2": 2,
+"GENDO3": 2,
+"GENDO4": 2,
+"GENDO5": 2,
+"GENDO6": 2,
+"GENDO7": 2,
+"GENDO8": 2,
+"GENDO9": 2,
+"GENDOA": 2,
+"GENDOB": 2,
+"GENDOC": 2,
+"GENDOD": 2,
+"GENDOE": 2,
+"GENDOF": 2
+},
+"kizami": 75,
+"ko": [
+"GENDO1",
+"GENDO2",
+"GENDO3",
+"GENDO4",
+"GENDO5",
+"GENDO6",
+"GENDO7",
+"GENDO8",
+"GENDO9",
+"GENDOA",
+"GENDOB",
+"GENDOC",
+"GENDOD",
+"GENDOE",
+"GENDOF"
+],
+"na": "GENDO"
+},
+{
 "ja": "決定費用",
 "kaisu": {},
 "ko": [
@@ -18538,6 +28254,46 @@
 },
 "KETUTER2": {
 "gun": [
+{
+"ja": "限度実行費用",
+"kai": 2,
+"kaisu": {
+"GENDO1": 2,
+"GENDO2": 2,
+"GENDO3": 2,
+"GENDO4": 2,
+"GENDO5": 2,
+"GENDO6": 2,
+"GENDO7": 2,
+"GENDO8": 2,
+"GENDO9": 2,
+"GENDOA": 2,
+"GENDOB": 2,
+"GENDOC": 2,
+"GENDOD": 2,
+"GENDOE": 2,
+"GENDOF": 2
+},
+"kizami": 75,
+"ko": [
+"GENDO1",
+"GENDO2",
+"GENDO3",
+"GENDO4",
+"GENDO5",
+"GENDO6",
+"GENDO7",
+"GENDO8",
+"GENDO9",
+"GENDOA",
+"GENDOB",
+"GENDOC",
+"GENDOD",
+"GENDOE",
+"GENDOF"
+],
+"na": "GENDO"
+},
 {
 "ja": "決定費用",
 "kaisu": {},
@@ -18579,6 +28335,46 @@
 "KETUTER3": {
 "gun": [
 {
+"ja": "限度実行費用",
+"kai": 2,
+"kaisu": {
+"GENDO1": 2,
+"GENDO2": 2,
+"GENDO3": 2,
+"GENDO4": 2,
+"GENDO5": 2,
+"GENDO6": 2,
+"GENDO7": 2,
+"GENDO8": 2,
+"GENDO9": 2,
+"GENDOA": 2,
+"GENDOB": 2,
+"GENDOC": 2,
+"GENDOD": 2,
+"GENDOE": 2,
+"GENDOF": 2
+},
+"kizami": 75,
+"ko": [
+"GENDO1",
+"GENDO2",
+"GENDO3",
+"GENDO4",
+"GENDO5",
+"GENDO6",
+"GENDO7",
+"GENDO8",
+"GENDO9",
+"GENDOA",
+"GENDOB",
+"GENDOC",
+"GENDOD",
+"GENDOE",
+"GENDOF"
+],
+"na": "GENDO"
+},
+{
 "ja": "決定費用",
 "kaisu": {},
 "ko": [
@@ -18619,6 +28415,46 @@
 "KETUTER4": {
 "gun": [
 {
+"ja": "限度実行費用",
+"kai": 2,
+"kaisu": {
+"GENDO1": 2,
+"GENDO2": 2,
+"GENDO3": 2,
+"GENDO4": 2,
+"GENDO5": 2,
+"GENDO6": 2,
+"GENDO7": 2,
+"GENDO8": 2,
+"GENDO9": 2,
+"GENDOA": 2,
+"GENDOB": 2,
+"GENDOC": 2,
+"GENDOD": 2,
+"GENDOE": 2,
+"GENDOF": 2
+},
+"kizami": 75,
+"ko": [
+"GENDO1",
+"GENDO2",
+"GENDO3",
+"GENDO4",
+"GENDO5",
+"GENDO6",
+"GENDO7",
+"GENDO8",
+"GENDO9",
+"GENDOA",
+"GENDOB",
+"GENDOC",
+"GENDOD",
+"GENDOE",
+"GENDOF"
+],
+"na": "GENDO"
+},
+{
 "ja": "決定費用",
 "kaisu": {},
 "ko": [
@@ -18658,6 +28494,46 @@
 },
 "KETUTERF": {
 "gun": [
+{
+"ja": "限度実行費用",
+"kai": 2,
+"kaisu": {
+"GENDO1": 2,
+"GENDO2": 2,
+"GENDO3": 2,
+"GENDO4": 2,
+"GENDO5": 2,
+"GENDO6": 2,
+"GENDO7": 2,
+"GENDO8": 2,
+"GENDO9": 2,
+"GENDOA": 2,
+"GENDOB": 2,
+"GENDOC": 2,
+"GENDOD": 2,
+"GENDOE": 2,
+"GENDOF": 2
+},
+"kizami": 75,
+"ko": [
+"GENDO1",
+"GENDO2",
+"GENDO3",
+"GENDO4",
+"GENDO5",
+"GENDO6",
+"GENDO7",
+"GENDO8",
+"GENDO9",
+"GENDOA",
+"GENDOB",
+"GENDOC",
+"GENDOD",
+"GENDOE",
+"GENDOF"
+],
+"na": "GENDO"
+},
 {
 "ja": "決定費用",
 "kaisu": {},
@@ -19120,10 +28996,78 @@
 "rec": "KFKSWD"
 },
 "KINJYUL1": {
+"gun": [
+{
+"ja": "当月受注種別",
+"kai": 65,
+"kaisu": {
+"TJUKIN": 65,
+"TJUSYU": 65,
+"TKENSU": 65
+},
+"kizami": 13,
+"ko": [
+"TJUSYU",
+"TKENSU",
+"TJUKIN"
+],
+"na": "TJUOCC"
+},
+{
+"ja": "当年受注種別",
+"kai": 65,
+"kaisu": {
+"RJUKIN": 65,
+"RJUSYU": 65,
+"RKENSU": 65
+},
+"kizami": 13,
+"ko": [
+"RJUSYU",
+"RKENSU",
+"RJUKIN"
+],
+"na": "RJUOCC"
+}
+],
 "naga": 2000,
 "rec": "JYUREC"
 },
 "KINJYUSF": {
+"gun": [
+{
+"ja": "当月受注種別",
+"kai": 65,
+"kaisu": {
+"TJUKIN": 65,
+"TJUSYU": 65,
+"TKENSU": 65
+},
+"kizami": 13,
+"ko": [
+"TJUSYU",
+"TKENSU",
+"TJUKIN"
+],
+"na": "TJUOCC"
+},
+{
+"ja": "当年受注種別",
+"kai": 65,
+"kaisu": {
+"RJUKIN": 65,
+"RJUSYU": 65,
+"RKENSU": 65
+},
+"kizami": 13,
+"ko": [
+"RJUSYU",
+"RKENSU",
+"RJUKIN"
+],
+"na": "RJUOCC"
+}
+],
 "naga": 2000,
 "rec": "JYUREC"
 },
@@ -19217,6 +29161,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -19226,6 +29206,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -19362,6 +29378,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -19371,6 +29423,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -20413,6 +30501,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -20437,6 +30547,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -20465,6 +30597,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -20489,6 +30643,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -20517,6 +30693,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -20541,6 +30739,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -20569,6 +30789,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -20593,6 +30835,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -20621,6 +30885,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -20645,6 +30931,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -20842,6 +31150,18 @@
 "na": "SIYOU"
 },
 {
+"ja": "仕様コードグループ",
+"kai": 15,
+"kaisu": {
+"SIYOCD": 15
+},
+"kizami": 2,
+"ko": [
+"SIYOCD"
+],
+"na": "SIYCOD"
+},
+{
 "ja": "製造間接費",
 "kaisu": {},
 "ko": [
@@ -20862,6 +31182,36 @@
 "SETTA"
 ],
 "na": "SETUKE"
+},
+{
+"ja": "設計費工数掛け率",
+"kai": 3,
+"kaisu": {
+"KOSBUN": 3,
+"KOSHAI": 3,
+"KOSSEI": 3,
+"KOSTA": 3
+},
+"kizami": 12,
+"ko": [
+"KOSHAI",
+"KOSSEI",
+"KOSBUN",
+"KOSTA"
+],
+"na": "KOSUU"
+},
+{
+"ja": "運賃",
+"kai": 15,
+"kaisu": {
+"UNMORI": 15
+},
+"kizami": 3,
+"ko": [
+"UNMORI"
+],
+"na": "UNCHIN"
 },
 {
 "ja": "共通仕様",
@@ -20965,6 +31315,18 @@
 "na": "SIYOU"
 },
 {
+"ja": "仕様コードグループ",
+"kai": 15,
+"kaisu": {
+"SIYOCD": 15
+},
+"kizami": 2,
+"ko": [
+"SIYOCD"
+],
+"na": "SIYCOD"
+},
+{
 "ja": "製造間接費",
 "kaisu": {},
 "ko": [
@@ -20985,6 +31347,36 @@
 "SETTA"
 ],
 "na": "SETUKE"
+},
+{
+"ja": "設計費工数掛け率",
+"kai": 3,
+"kaisu": {
+"KOSBUN": 3,
+"KOSHAI": 3,
+"KOSSEI": 3,
+"KOSTA": 3
+},
+"kizami": 12,
+"ko": [
+"KOSHAI",
+"KOSSEI",
+"KOSBUN",
+"KOSTA"
+],
+"na": "KOSUU"
+},
+{
+"ja": "運賃",
+"kai": 15,
+"kaisu": {
+"UNMORI": 15
+},
+"kizami": 3,
+"ko": [
+"UNMORI"
+],
+"na": "UNCHIN"
 },
 {
 "ja": "共通仕様",
@@ -21088,6 +31480,18 @@
 "na": "SIYOU"
 },
 {
+"ja": "仕様コードグループ",
+"kai": 15,
+"kaisu": {
+"SIYOCD": 15
+},
+"kizami": 2,
+"ko": [
+"SIYOCD"
+],
+"na": "SIYCOD"
+},
+{
 "ja": "製造間接費",
 "kaisu": {},
 "ko": [
@@ -21108,6 +31512,36 @@
 "SETTA"
 ],
 "na": "SETUKE"
+},
+{
+"ja": "設計費工数掛け率",
+"kai": 3,
+"kaisu": {
+"KOSBUN": 3,
+"KOSHAI": 3,
+"KOSSEI": 3,
+"KOSTA": 3
+},
+"kizami": 12,
+"ko": [
+"KOSHAI",
+"KOSSEI",
+"KOSBUN",
+"KOSTA"
+],
+"na": "KOSUU"
+},
+{
+"ja": "運賃",
+"kai": 15,
+"kaisu": {
+"UNMORI": 15
+},
+"kizami": 3,
+"ko": [
+"UNMORI"
+],
+"na": "UNCHIN"
 },
 {
 "ja": "共通仕様",
@@ -21214,6 +31648,18 @@
 "na": "SIYOU"
 },
 {
+"ja": "仕様コードグループ",
+"kai": 15,
+"kaisu": {
+"SIYOCD": 15
+},
+"kizami": 2,
+"ko": [
+"SIYOCD"
+],
+"na": "SIYCOD"
+},
+{
 "ja": "製造間接費",
 "kaisu": {},
 "ko": [
@@ -21234,6 +31680,36 @@
 "SETTA"
 ],
 "na": "SETUKE"
+},
+{
+"ja": "設計費工数掛け率",
+"kai": 3,
+"kaisu": {
+"KOSBUN": 3,
+"KOSHAI": 3,
+"KOSSEI": 3,
+"KOSTA": 3
+},
+"kizami": 12,
+"ko": [
+"KOSHAI",
+"KOSSEI",
+"KOSBUN",
+"KOSTA"
+],
+"na": "KOSUU"
+},
+{
+"ja": "運賃",
+"kai": 15,
+"kaisu": {
+"UNMORI": 15
+},
+"kizami": 3,
+"ko": [
+"UNMORI"
+],
+"na": "UNCHIN"
 },
 {
 "ja": "共通仕様",
@@ -21278,6 +31754,20 @@
 "KUMJITKF": {
 "gun": [
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KKAISH": 50,
+"KOWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KKAISH",
+"KOWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "作成指定日",
 "kaisu": {},
 "ko": [
@@ -21292,6 +31782,20 @@
 },
 "KUMJITKL": {
 "gun": [
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KKAISH": 50,
+"KOWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KKAISH",
+"KOWARI"
+],
+"na": "KOMOKU"
+},
 {
 "ja": "作成指定日",
 "kaisu": {},
@@ -21403,6 +31907,36 @@
 "KYAKJTFP": {
 "gun": [
 {
+"ja": "項目領域",
+"kai": 6,
+"kaisu": {
+"KOMK11": 6,
+"KOMK12": 6
+},
+"kizami": 8,
+"ko": [
+"KOMK11",
+"KOMK12"
+],
+"na": "KOMOKU"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
+{
 "ja": "請求管理番号",
 "kaisu": {},
 "ko": [
@@ -21434,6 +31968,36 @@
 "KYAKJTL1": {
 "gun": [
 {
+"ja": "項目領域",
+"kai": 6,
+"kaisu": {
+"KOMK11": 6,
+"KOMK12": 6
+},
+"kizami": 8,
+"ko": [
+"KOMK11",
+"KOMK12"
+],
+"na": "KOMOKU"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
+{
 "ja": "請求管理番号",
 "kaisu": {},
 "ko": [
@@ -21464,6 +32028,36 @@
 },
 "KYAKJTL2": {
 "gun": [
+{
+"ja": "項目領域",
+"kai": 6,
+"kaisu": {
+"KOMK11": 6,
+"KOMK12": 6
+},
+"kizami": 8,
+"ko": [
+"KOMK11",
+"KOMK12"
+],
+"na": "KOMOKU"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
 {
 "ja": "請求管理番号",
 "kaisu": {},
@@ -21528,6 +32122,40 @@
 "KYAKUPFP": {
 "gun": [
 {
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HASEBI": 10,
+"HENBU": 10,
+"HENKOU": 10,
+"HENNAI": 10
+},
+"kizami": 112,
+"ko": [
+"HASEBI",
+"HENKOU",
+"HENNAI",
+"HENBU"
+],
+"na": "HENMEI"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -21543,6 +32171,40 @@
 },
 "KYAKUPL1": {
 "gun": [
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HASEBI": 10,
+"HENBU": 10,
+"HENKOU": 10,
+"HENNAI": 10
+},
+"kizami": 112,
+"ko": [
+"HASEBI",
+"HENKOU",
+"HENNAI",
+"HENBU"
+],
+"na": "HENMEI"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -21560,6 +32222,40 @@
 "KYAKUPL2": {
 "gun": [
 {
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HASEBI": 10,
+"HENBU": 10,
+"HENKOU": 10,
+"HENNAI": 10
+},
+"kizami": 112,
+"ko": [
+"HASEBI",
+"HENKOU",
+"HENNAI",
+"HENBU"
+],
+"na": "HENMEI"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -21575,6 +32271,40 @@
 },
 "KYAKUTFP": {
 "gun": [
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HASEBI": 10,
+"HENBU": 10,
+"HENKOU": 10,
+"HENNAI": 10
+},
+"kizami": 112,
+"ko": [
+"HASEBI",
+"HENKOU",
+"HENNAI",
+"HENBU"
+],
+"na": "HENMEI"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -21592,6 +32322,40 @@
 "KYAKUTL1": {
 "gun": [
 {
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HASEBI": 10,
+"HENBU": 10,
+"HENKOU": 10,
+"HENNAI": 10
+},
+"kizami": 112,
+"ko": [
+"HASEBI",
+"HENKOU",
+"HENNAI",
+"HENBU"
+],
+"na": "HENMEI"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -21608,6 +32372,40 @@
 "KYAKUTL2": {
 "gun": [
 {
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HASEBI": 10,
+"HENBU": 10,
+"HENKOU": 10,
+"HENNAI": 10
+},
+"kizami": 112,
+"ko": [
+"HASEBI",
+"HENKOU",
+"HENNAI",
+"HENBU"
+],
+"na": "HENMEI"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -21623,6 +32421,40 @@
 },
 "KYAKUTL3": {
 "gun": [
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HASEBI": 10,
+"HENBU": 10,
+"HENKOU": 10,
+"HENNAI": 10
+},
+"kizami": 112,
+"ko": [
+"HASEBI",
+"HENKOU",
+"HENNAI",
+"HENBU"
+],
+"na": "HENMEI"
+},
+{
+"ja": "変更明細",
+"kai": 10,
+"kaisu": {
+"HIYOUU": 10,
+"KOUSUU": 10,
+"TAIOU": 10
+},
+"kizami": 12,
+"ko": [
+"TAIOU",
+"KOUSUU",
+"HIYOUU"
+],
+"na": "MEISAI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -23168,6 +34000,18 @@
 "na": "SIYOU"
 },
 {
+"ja": "仕様コードグループ",
+"kai": 15,
+"kaisu": {
+"SIYOCD": 15
+},
+"kizami": 2,
+"ko": [
+"SIYOCD"
+],
+"na": "SIYCOD"
+},
+{
 "ja": "製造間接費",
 "kaisu": {},
 "ko": [
@@ -23188,6 +34032,36 @@
 "SETTA"
 ],
 "na": "SETUKE"
+},
+{
+"ja": "設計費工数掛け率",
+"kai": 3,
+"kaisu": {
+"KOSBUN": 3,
+"KOSHAI": 3,
+"KOSSEI": 3,
+"KOSTA": 3
+},
+"kizami": 12,
+"ko": [
+"KOSHAI",
+"KOSSEI",
+"KOSBUN",
+"KOSTA"
+],
+"na": "KOSUU"
+},
+{
+"ja": "運賃",
+"kai": 15,
+"kaisu": {
+"UNMORI": 15
+},
+"kizami": 3,
+"ko": [
+"UNMORI"
+],
+"na": "UNCHIN"
 },
 {
 "ja": "共通仕様",
@@ -23291,6 +34165,18 @@
 "na": "SIYOU"
 },
 {
+"ja": "仕様コードグループ",
+"kai": 15,
+"kaisu": {
+"SIYOCD": 15
+},
+"kizami": 2,
+"ko": [
+"SIYOCD"
+],
+"na": "SIYCOD"
+},
+{
 "ja": "製造間接費",
 "kaisu": {},
 "ko": [
@@ -23311,6 +34197,36 @@
 "SETTA"
 ],
 "na": "SETUKE"
+},
+{
+"ja": "設計費工数掛け率",
+"kai": 3,
+"kaisu": {
+"KOSBUN": 3,
+"KOSHAI": 3,
+"KOSSEI": 3,
+"KOSTA": 3
+},
+"kizami": 12,
+"ko": [
+"KOSHAI",
+"KOSSEI",
+"KOSBUN",
+"KOSTA"
+],
+"na": "KOSUU"
+},
+{
+"ja": "運賃",
+"kai": 15,
+"kaisu": {
+"UNMORI": 15
+},
+"kizami": 3,
+"ko": [
+"UNMORI"
+],
+"na": "UNCHIN"
 },
 {
 "ja": "共通仕様",
@@ -23732,6 +34648,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -23747,6 +34677,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -23762,6 +34706,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -23777,6 +34735,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -23792,6 +34764,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -23835,6 +34821,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -23876,6 +34876,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -23915,6 +34929,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24081,10 +35109,38 @@
 "rec": "NOKREC"
 },
 "NOKIJYUF": {
+"gun": [
+{
+"ja": "納期別明細",
+"kai": 12,
+"kaisu": {
+"JYUKIN": 12
+},
+"kizami": 6,
+"ko": [
+"JYUKIN"
+],
+"na": "NOKIME"
+}
+],
 "naga": 100,
 "rec": "NOKJYU"
 },
 "NOKIJYUL": {
+"gun": [
+{
+"ja": "納期別明細",
+"kai": 12,
+"kaisu": {
+"JYUKIN": 12
+},
+"kizami": 6,
+"ko": [
+"JYUKIN"
+],
+"na": "NOKIME"
+}
+],
 "naga": 100,
 "rec": "NOKJYU"
 },
@@ -24098,6 +35154,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -24113,6 +35183,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -24128,6 +35212,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -24143,6 +35241,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 }
 ],
 "naga": 570,
@@ -24158,6 +35270,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24201,6 +35327,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24242,6 +35382,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24281,6 +35435,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24340,6 +35508,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24379,6 +35561,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24422,6 +35618,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24461,6 +35671,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24504,6 +35728,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24543,6 +35781,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24586,6 +35838,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24625,6 +35891,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24668,6 +35948,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24707,6 +36001,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24750,6 +36058,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24789,6 +36111,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24832,6 +36168,20 @@
 "na": "SOSIKI"
 },
 {
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
+},
+{
 "ja": "予定日",
 "kaisu": {},
 "ko": [
@@ -24871,6 +36221,20 @@
 "TANTOU"
 ],
 "na": "SOSIKI"
+},
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"KAISHI": 50,
+"OWARI": 50
+},
+"kizami": 8,
+"ko": [
+"KAISHI",
+"OWARI"
+],
+"na": "KOMOKU"
 },
 {
 "ja": "予定日",
@@ -24920,6 +36284,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -24990,6 +36366,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -25056,6 +36444,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -25126,6 +36526,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -25192,6 +36604,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -25262,6 +36686,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -25328,6 +36764,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -25496,6 +36944,34 @@
 "na": "KAKTBL"
 },
 {
+"ja": "見積総額",
+"kai": 2,
+"kaisu": {
+"AMITGA": 2,
+"FMITGA": 2
+},
+"kizami": 13,
+"ko": [
+"FMITGA",
+"AMITGA"
+],
+"na": "MITGAK"
+},
+{
+"ja": "差引金額",
+"kai": 2,
+"kaisu": {
+"ASASKI": 2,
+"FSASKI": 2
+},
+"kizami": 13,
+"ko": [
+"FSASKI",
+"ASASKI"
+],
+"na": "SASKIN"
+},
+{
 "ja": "メーカテーブル",
 "kaisu": {
 "MEKNAM": 8
@@ -25530,6 +37006,58 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"AMBUNH": 5,
+"AMHAIH": 5,
+"AMHOKH": 5,
+"AMSEIH": 5,
+"FMBUNH": 5,
+"FMHAIH": 5,
+"FMHOKH": 5,
+"FMSEIH": 5
+},
+"kizami": 48,
+"ko": [
+"FMHAIH",
+"AMHAIH",
+"FMSEIH",
+"AMSEIH",
+"FMBUNH",
+"AMBUNH",
+"FMHOKH",
+"AMHOKH"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"AMBUNG": 5,
+"AMHAIG": 5,
+"AMHOKG": 5,
+"AMSEIG": 5,
+"FMBUNG": 5,
+"FMHAIG": 5,
+"FMHOKG": 5,
+"FMSEIG": 5
+},
+"kizami": 48,
+"ko": [
+"FMHAIG",
+"AMHAIG",
+"FMSEIG",
+"AMSEIG",
+"FMBUNG",
+"AMBUNG",
+"FMHOKG",
+"AMHOKG"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -25543,6 +37071,72 @@
 "AJHOKJ"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"AJBUNH": 5,
+"AJHAIH": 5,
+"AJHOKH": 5,
+"AJSEIH": 5,
+"FJBUNH": 5,
+"FJHAIH": 5,
+"FJHOKH": 5,
+"FJSEIH": 5
+},
+"kizami": 48,
+"ko": [
+"FJHAIH",
+"AJHAIH",
+"FJSEIH",
+"AJSEIH",
+"FJBUNH",
+"AJBUNH",
+"FJHOKH",
+"AJHOKH"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"AJBUNG": 5,
+"AJHAIG": 5,
+"AJHOKG": 5,
+"AJSEIG": 5,
+"FJBUNG": 5,
+"FJHAIG": 5,
+"FJHOKG": 5,
+"FJSEIG": 5
+},
+"kizami": 48,
+"ko": [
+"FJHAIG",
+"AJHAIG",
+"FJSEIG",
+"AJSEIG",
+"FJBUNG",
+"AJBUNG",
+"FJHOKG",
+"AJHOKG"
+],
+"na": "JGENDO"
+},
+{
+"ja": "科目金額",
+"kai": 5,
+"kaisu": {
+"AKAMKI": 5,
+"FKAMKI": 5
+},
+"kizami": 12,
+"ko": [
+"FKAMKI",
+"AKAMKI"
+],
+"na": "KAMJIN"
 },
 {
 "ja": "概算情報",
@@ -25585,6 +37179,274 @@
 },
 "PJBKFS": {
 "gun": [
+{
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"ASETA1": 2,
+"ASETA2": 2,
+"ASETA3": 2,
+"ASETA4": 2,
+"ASETA5": 2,
+"ASETA6": 2,
+"FSETA1": 2,
+"FSETA2": 2,
+"FSETA3": 2,
+"FSETA4": 2,
+"FSETA5": 2,
+"FSETA6": 2
+},
+"kizami": 78,
+"ko": [
+"FSETA1",
+"ASETA1",
+"FSETA2",
+"ASETA2",
+"FSETA3",
+"ASETA3",
+"FSETA4",
+"ASETA4",
+"FSETA5",
+"ASETA5",
+"FSETA6",
+"ASETA6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"AMITA1": 2,
+"AMITA2": 2,
+"AMITA3": 2,
+"AMITA4": 2,
+"AMITA5": 2,
+"AMITA6": 2,
+"FMITA1": 2,
+"FMITA2": 2,
+"FMITA3": 2,
+"FMITA4": 2,
+"FMITA5": 2,
+"FMITA6": 2
+},
+"kizami": 78,
+"ko": [
+"FMITA1",
+"AMITA1",
+"FMITA2",
+"AMITA2",
+"FMITA3",
+"AMITA3",
+"FMITA4",
+"AMITA4",
+"FMITA5",
+"AMITA5",
+"FMITA6",
+"AMITA6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"AKMKI1": 2,
+"AKMKI2": 2,
+"AKMKI3": 2,
+"AKMKI4": 2,
+"AKMKI5": 2,
+"AKMKI6": 2,
+"FKMKI1": 2,
+"FKMKI2": 2,
+"FKMKI3": 2,
+"FKMKI4": 2,
+"FKMKI5": 2,
+"FKMKI6": 2
+},
+"kizami": 78,
+"ko": [
+"FKMKI1",
+"AKMKI1",
+"FKMKI2",
+"AKMKI2",
+"FKMKI3",
+"AKMKI3",
+"FKMKI4",
+"AKMKI4",
+"FKMKI5",
+"AKMKI5",
+"FKMKI6",
+"AKMKI6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"AEDUKK": 2,
+"AEHAKK": 2,
+"AESOKK": 2,
+"AKUMIK": 2,
+"ASEKEK": 2,
+"FEDUKK": 2,
+"FEHAKK": 2,
+"FESOKK": 2,
+"FKUMIK": 2,
+"FSEKEK": 2
+},
+"kizami": 25,
+"ko": [
+"FKUMIK",
+"AKUMIK",
+"FEHAKK",
+"AEHAKK",
+"FEDUKK",
+"AEDUKK",
+"FESOKK",
+"AESOKK",
+"FSEKEK",
+"ASEKEK"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"ABANKD": 2,
+"ABANKH": 2,
+"ABANKW": 2,
+"FBANKD": 2,
+"FBANKH": 2,
+"FBANKW": 2
+},
+"kizami": 18,
+"ko": [
+"FBANKW",
+"ABANKW",
+"FBANKH",
+"ABANKH",
+"FBANKD",
+"ABANKD"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"AHAKI1": 2,
+"AHAKI2": 2,
+"AHAKI3": 2,
+"AHAKI4": 2,
+"AHAKI5": 2,
+"AHAKI6": 2,
+"FHAKI1": 2,
+"FHAKI2": 2,
+"FHAKI3": 2,
+"FHAKI4": 2,
+"FHAKI5": 2,
+"FHAKI6": 2
+},
+"kizami": 78,
+"ko": [
+"FHAKI1",
+"AHAKI1",
+"FHAKI2",
+"AHAKI2",
+"FHAKI3",
+"AHAKI3",
+"FHAKI4",
+"AHAKI4",
+"FHAKI5",
+"AHAKI5",
+"FHAKI6",
+"AHAKI6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"ADCTK1": 2,
+"ADCTK2": 2,
+"ADCTK3": 2,
+"ADCTK4": 2,
+"ADCTK5": 2,
+"ADCTK6": 2,
+"FDCTK1": 2,
+"FDCTK2": 2,
+"FDCTK3": 2,
+"FDCTK4": 2,
+"FDCTK5": 2,
+"FDCTK6": 2
+},
+"kizami": 78,
+"ko": [
+"FDCTK1",
+"ADCTK1",
+"FDCTK2",
+"ADCTK2",
+"FDCTK3",
+"ADCTK3",
+"FDCTK4",
+"ADCTK4",
+"FDCTK5",
+"ADCTK5",
+"FDCTK6",
+"ADCTK6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"ABANTO": 2,
+"AHANKA": 2,
+"AHOZAI": 2,
+"AKENSA": 2,
+"AKOJOK": 2,
+"AKUMI": 2,
+"ASEKEI": 2,
+"ASYUZI": 2,
+"AUNTIN": 2,
+"FBANTO": 2,
+"FHANKA": 2,
+"FHOZAI": 2,
+"FKANSA": 2,
+"FKOJOK": 2,
+"FKUMI": 2,
+"FSEKEI": 2,
+"FSYUZI": 2,
+"FUNTIN": 2
+},
+"kizami": 117,
+"ko": [
+"FSYUZI",
+"ASYUZI",
+"FHOZAI",
+"AHOZAI",
+"FBANTO",
+"ABANTO",
+"FKUMI",
+"AKUMI",
+"FKANSA",
+"AKENSA",
+"FSEKEI",
+"ASEKEI",
+"FKOJOK",
+"AKOJOK",
+"FUNTIN",
+"AUNTIN",
+"FHANKA",
+"AHANKA"
+],
+"na": "KAMINF"
+},
 {
 "ja": "納期情報",
 "kaisu": {},
@@ -25649,6 +37511,162 @@
 "na": "KAMOKU"
 },
 {
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"AHAEN": 5,
+"AHBAN": 5,
+"AHBANT": 5,
+"AHHANK": 5,
+"AHHEBE": 5,
+"AHHOZA": 5,
+"AHKKAN": 5,
+"AHKUMI": 5,
+"AHKUMK": 5,
+"AHSEKE": 5,
+"AHSEKO": 5,
+"AHSKAN": 5,
+"AHSOGE": 5,
+"AHSTYO": 5,
+"AHSYZA": 5,
+"AHSZGE": 5,
+"AHTOSO": 5,
+"FHAEN": 5,
+"FHBAN": 5,
+"FHBANT": 5,
+"FHHANK": 5,
+"FHHEBE": 5,
+"FHHOZA": 5,
+"FHKKAN": 5,
+"FHKUMI": 5,
+"FHKUMK": 5,
+"FHSEKE": 5,
+"FHSEKO": 5,
+"FHSKAN": 5,
+"FHSOGE": 5,
+"FHSTYO": 5,
+"FHSYZA": 5,
+"FHSZGE": 5,
+"FHTOSO": 5
+},
+"kizami": 190,
+"ko": [
+"FHSYZA",
+"AHSYZA",
+"FHHOZA",
+"AHHOZA",
+"FHBANT",
+"AHBANT",
+"FHBAN",
+"AHBAN",
+"FHTOSO",
+"AHTOSO",
+"FHAEN",
+"AHAEN",
+"FHKUMI",
+"AHKUMI",
+"FHKUMK",
+"AHKUMK",
+"FHSEKE",
+"AHSEKE",
+"FHSEKO",
+"AHSEKO",
+"FHHEBE",
+"AHHEBE",
+"FHKKAN",
+"AHKKAN",
+"FHSTYO",
+"AHSTYO",
+"FHSKAN",
+"AHSKAN",
+"FHSZGE",
+"AHSZGE",
+"FHHANK",
+"AHHANK",
+"FHSOGE",
+"AHSOGE"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"AGAEN": 5,
+"AGBAN": 5,
+"AGBANT": 5,
+"AGHANK": 5,
+"AGHEBE": 5,
+"AGHOZA": 5,
+"AGKKAN": 5,
+"AGKUMI": 5,
+"AGKUMK": 5,
+"AGSEKE": 5,
+"AGSEKO": 5,
+"AGSKAN": 5,
+"AGSOGE": 5,
+"AGSTYO": 5,
+"AGSYZA": 5,
+"AGSZGE": 5,
+"AGTOSO": 5,
+"FGAEN": 5,
+"FGBAN": 5,
+"FGBANT": 5,
+"FGHANK": 5,
+"FGHEBE": 5,
+"FGHOZA": 5,
+"FGKKAN": 5,
+"FGKUMI": 5,
+"FGKUMK": 5,
+"FGSEKE": 5,
+"FGSEKO": 5,
+"FGSKAN": 5,
+"FGSOGE": 5,
+"FGSTYO": 5,
+"FGSYZA": 5,
+"FGSZGE": 5,
+"FGTOSO": 5
+},
+"kizami": 190,
+"ko": [
+"FGSYZA",
+"AGSYZA",
+"FGHOZA",
+"AGHOZA",
+"FGBANT",
+"AGBANT",
+"FGBAN",
+"AGBAN",
+"FGTOSO",
+"AGTOSO",
+"FGAEN",
+"AGAEN",
+"FGKUMI",
+"AGKUMI",
+"FGKUMK",
+"AGKUMK",
+"FGSEKE",
+"AGSEKE",
+"FGSEKO",
+"AGSEKO",
+"FGHEBE",
+"AGHEBE",
+"FGKKAN",
+"AGKKAN",
+"FGSTYO",
+"AGSTYO",
+"FGSKAN",
+"AGSKAN",
+"FGSZGE",
+"AGSZGE",
+"FGHANK",
+"AGHANK",
+"FGSOGE",
+"AGSOGE"
+],
+"na": "GENDOG"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -25665,6 +37683,104 @@
 },
 "PJBMFS": {
 "gun": [
+{
+"ja": "名称",
+"kai": 2,
+"kaisu": {
+"ANAME": 2,
+"LNAME": 2
+},
+"kizami": 32,
+"ko": [
+"LNAME",
+"ANAME"
+],
+"na": "NAME"
+},
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"ATANK1": 2,
+"ATANK2": 2,
+"ATANK3": 2,
+"ATANK4": 2,
+"ATANK5": 2,
+"ATANK6": 2,
+"FTANK1": 2,
+"FTANK2": 2,
+"FTANK3": 2,
+"FTANK4": 2,
+"FTANK5": 2,
+"FTANK6": 2
+},
+"kizami": 60,
+"ko": [
+"FTANK1",
+"ATANK1",
+"FTANK2",
+"ATANK2",
+"FTANK3",
+"ATANK3",
+"FTANK4",
+"ATANK4",
+"FTANK5",
+"ATANK5",
+"FTANK6",
+"ATANK6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"AKING1": 2,
+"AKING2": 2,
+"AKING3": 2,
+"AKING4": 2,
+"AKING5": 2,
+"AKING6": 2,
+"FKING1": 2,
+"FKING2": 2,
+"FKING3": 2,
+"FKING4": 2,
+"FKING5": 2,
+"FKING6": 2
+},
+"kizami": 60,
+"ko": [
+"FKING1",
+"AKING1",
+"FKING2",
+"AKING2",
+"FKING3",
+"AKING3",
+"FKING4",
+"AKING4",
+"FKING5",
+"AKING5",
+"FKING6",
+"AKING6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -25800,6 +37916,28 @@
 "na": "SOSICD"
 },
 {
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -25824,6 +37962,28 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "金額テーブル",
+"kai": 4,
+"kaisu": {
+"GENDO": 4,
+"HYOGEN": 4,
+"JUCYUK": 4,
+"ZJUCYU": 4,
+"ZOUGEN": 4,
+"ZOUHYO": 4
+},
+"kizami": 36,
+"ko": [
+"JUCYUK",
+"HYOGEN",
+"GENDO",
+"ZJUCYU",
+"ZOUHYO",
+"ZOUGEN"
+],
+"na": "KINTBL"
 },
 {
 "ja": "共通仕様",
@@ -25969,6 +38129,42 @@
 "RENRK8FP": {
 "gun": [
 {
+"ja": "明細",
+"kai": 16,
+"kaisu": {
+"GAIME1": 16,
+"GAIME2": 16,
+"HINNM1": 16,
+"KOMOKU": 16,
+"MAKAT1": 16,
+"MAKAT2": 16,
+"NAIME1": 16,
+"NAIME2": 16,
+"SEIKBN": 16,
+"SONOT1": 16,
+"SONOT2": 16,
+"TOBUR1": 16,
+"TOBUR2": 16
+},
+"kizami": 176,
+"ko": [
+"SEIKBN",
+"HINNM1",
+"KOMOKU",
+"MAKAT1",
+"GAIME1",
+"NAIME1",
+"TOBUR1",
+"SONOT1",
+"MAKAT2",
+"GAIME2",
+"NAIME2",
+"TOBUR2",
+"SONOT2"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -25984,6 +38180,42 @@
 "RENRK8L1": {
 "gun": [
 {
+"ja": "明細",
+"kai": 16,
+"kaisu": {
+"GAIME1": 16,
+"GAIME2": 16,
+"HINNM1": 16,
+"KOMOKU": 16,
+"MAKAT1": 16,
+"MAKAT2": 16,
+"NAIME1": 16,
+"NAIME2": 16,
+"SEIKBN": 16,
+"SONOT1": 16,
+"SONOT2": 16,
+"TOBUR1": 16,
+"TOBUR2": 16
+},
+"kizami": 176,
+"ko": [
+"SEIKBN",
+"HINNM1",
+"KOMOKU",
+"MAKAT1",
+"GAIME1",
+"NAIME1",
+"TOBUR1",
+"SONOT1",
+"MAKAT2",
+"GAIME2",
+"NAIME2",
+"TOBUR2",
+"SONOT2"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -25998,6 +38230,180 @@
 },
 "RJBKFL1": {
 "gun": [
+{
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
 {
 "ja": "納期情報",
 "kaisu": {},
@@ -26043,6 +38449,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -26062,6 +38556,180 @@
 "RJBKFP": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -26106,6 +38774,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -26262,6 +39018,46 @@
 "na": "SOSICD"
 },
 {
+"ja": "月情報",
+"kai": 12,
+"kaisu": {
+"FKMOKG": 12,
+"FKMOKR": 12,
+"GGRIEK": 12,
+"JUMOKG": 12,
+"KAIKEI": 12,
+"KAISYU": 12,
+"KEIJSK": 12,
+"KEIYSN": 12,
+"KONFKR": 12,
+"KONFUK": 12,
+"SEMOKG": 12,
+"SYMOKG": 12,
+"URIKEI": 12,
+"URMOKG": 12,
+"ZENUKZ": 12
+},
+"kizami": 90,
+"ko": [
+"SEMOKG",
+"JUMOKG",
+"URMOKG",
+"SYMOKG",
+"KEIYSN",
+"FKMOKG",
+"GGRIEK",
+"KEIJSK",
+"ZENUKZ",
+"URIKEI",
+"KAISYU",
+"KAIKEI",
+"KONFUK",
+"FKMOKR",
+"KONFKR"
+],
+"na": "TKIINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -26286,6 +39082,46 @@
 "TANCD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "月情報",
+"kai": 12,
+"kaisu": {
+"FKMOKG": 12,
+"FKMOKR": 12,
+"GGRIEK": 12,
+"JUMOKG": 12,
+"KAIKEI": 12,
+"KAISYU": 12,
+"KEIJSK": 12,
+"KEIYSN": 12,
+"KONFKR": 12,
+"KONFUK": 12,
+"SEMOKG": 12,
+"SYMOKG": 12,
+"URIKEI": 12,
+"URMOKG": 12,
+"ZENUKZ": 12
+},
+"kizami": 90,
+"ko": [
+"SEMOKG",
+"JUMOKG",
+"URMOKG",
+"SYMOKG",
+"KEIYSN",
+"FKMOKG",
+"GGRIEK",
+"KEIJSK",
+"ZENUKZ",
+"URIKEI",
+"KAISYU",
+"KAIKEI",
+"KONFUK",
+"FKMOKR",
+"KONFKR"
+],
+"na": "TKIINF"
 },
 {
 "ja": "共通仕様",
@@ -26567,10 +39403,74 @@
 "rec": "INSREC"
 },
 "SEISANL1": {
+"gun": [
+{
+"ja": "製品区分",
+"kai": 7,
+"kaisu": {
+"SEIKEI": 7,
+"SEISN1": 7,
+"SEISN2": 7,
+"SEISN3": 7,
+"SEISN4": 7,
+"SEISN5": 7,
+"SEISN6": 7,
+"SEISN7": 7,
+"SJUTUS": 7,
+"SYOTEI": 7
+},
+"kizami": 70,
+"ko": [
+"SEIKEI",
+"SEISN1",
+"SEISN2",
+"SEISN3",
+"SEISN4",
+"SEISN5",
+"SEISN6",
+"SEISN7",
+"SYOTEI",
+"SJUTUS"
+],
+"na": "SEIKBN"
+}
+],
 "naga": 500,
 "rec": "SEIREC"
 },
 "SEISANSF": {
+"gun": [
+{
+"ja": "製品区分",
+"kai": 7,
+"kaisu": {
+"SEIKEI": 7,
+"SEISN1": 7,
+"SEISN2": 7,
+"SEISN3": 7,
+"SEISN4": 7,
+"SEISN5": 7,
+"SEISN6": 7,
+"SEISN7": 7,
+"SJUTUS": 7,
+"SYOTEI": 7
+},
+"kizami": 70,
+"ko": [
+"SEIKEI",
+"SEISN1",
+"SEISN2",
+"SEISN3",
+"SEISN4",
+"SEISN5",
+"SEISN6",
+"SEISN7",
+"SYOTEI",
+"SJUTUS"
+],
+"na": "SEIKBN"
+}
+],
 "naga": 500,
 "rec": "SEIREC"
 },
@@ -26635,6 +39535,28 @@
 "SEKJITFP": {
 "gun": [
 {
+"ja": "実績管理",
+"kai": 4,
+"kaisu": {
+"HENKOJ": 4,
+"HENKOK": 4,
+"HYOJNJ": 4,
+"HYOJNK": 4,
+"JISEKJ": 4,
+"JISEKK": 4
+},
+"kizami": 27,
+"ko": [
+"HYOJNJ",
+"HYOJNK",
+"JISEKJ",
+"JISEKK",
+"HENKOJ",
+"HENKOK"
+],
+"na": "KANRI"
+},
+{
 "ja": "作成該当年月",
 "kaisu": {},
 "ko": [
@@ -26659,6 +39581,28 @@
 },
 "SEKJITL1": {
 "gun": [
+{
+"ja": "実績管理",
+"kai": 4,
+"kaisu": {
+"HENKOJ": 4,
+"HENKOK": 4,
+"HYOJNJ": 4,
+"HYOJNK": 4,
+"JISEKJ": 4,
+"JISEKK": 4
+},
+"kizami": 27,
+"ko": [
+"HYOJNJ",
+"HYOJNK",
+"JISEKJ",
+"JISEKK",
+"HENKOJ",
+"HENKOK"
+],
+"na": "KANRI"
+},
 {
 "ja": "作成該当年月",
 "kaisu": {},
@@ -26685,6 +39629,66 @@
 "SELBANFL": {
 "gun": [
 {
+"ja": "製番指定",
+"kai": 5,
+"kaisu": {
+"SEIBAN": 5
+},
+"kizami": 6,
+"ko": [
+"SEIBAN"
+],
+"na": "SEIBNR"
+},
+{
+"ja": "見積指定",
+"kai": 5,
+"kaisu": {
+"MITUNO": 5
+},
+"kizami": 8,
+"ko": [
+"MITUNO"
+],
+"na": "MITUR"
+},
+{
+"ja": "その他指定１",
+"kai": 5,
+"kaisu": {
+"SONOT1": 5
+},
+"kizami": 8,
+"ko": [
+"SONOT1"
+],
+"na": "SONTR1"
+},
+{
+"ja": "その他指定２",
+"kai": 5,
+"kaisu": {
+"SONOT2": 5
+},
+"kizami": 8,
+"ko": [
+"SONOT2"
+],
+"na": "SONTR2"
+},
+{
+"ja": "その他指定３",
+"kai": 5,
+"kaisu": {
+"SONOT3": 5
+},
+"kizami": 8,
+"ko": [
+"SONOT3"
+],
+"na": "SONTR3"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -26700,6 +39704,66 @@
 },
 "SELBANFP": {
 "gun": [
+{
+"ja": "製番指定",
+"kai": 5,
+"kaisu": {
+"SEIBAN": 5
+},
+"kizami": 6,
+"ko": [
+"SEIBAN"
+],
+"na": "SEIBNR"
+},
+{
+"ja": "見積指定",
+"kai": 5,
+"kaisu": {
+"MITUNO": 5
+},
+"kizami": 8,
+"ko": [
+"MITUNO"
+],
+"na": "MITUR"
+},
+{
+"ja": "その他指定１",
+"kai": 5,
+"kaisu": {
+"SONOT1": 5
+},
+"kizami": 8,
+"ko": [
+"SONOT1"
+],
+"na": "SONTR1"
+},
+{
+"ja": "その他指定２",
+"kai": 5,
+"kaisu": {
+"SONOT2": 5
+},
+"kizami": 8,
+"ko": [
+"SONOT2"
+],
+"na": "SONTR2"
+},
+{
+"ja": "その他指定３",
+"kai": 5,
+"kaisu": {
+"SONOT3": 5
+},
+"kizami": 8,
+"ko": [
+"SONOT3"
+],
+"na": "SONTR3"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -26749,6 +39813,18 @@
 "SHIDELFP": {
 "gun": [
 {
+"ja": "削除対象明細",
+"kai": 8,
+"kaisu": {
+"DELNEN": 8
+},
+"kizami": 1,
+"ko": [
+"DELNEN"
+],
+"na": "DELMEI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -26765,6 +39841,18 @@
 "SHIDELL1": {
 "gun": [
 {
+"ja": "削除対象明細",
+"kai": 8,
+"kaisu": {
+"DELNEN": 8
+},
+"kizami": 1,
+"ko": [
+"DELNEN"
+],
+"na": "DELMEI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -26779,6 +39867,20 @@
 "rec": "DELREC"
 },
 "SHIHARIF": {
+"gun": [
+{
+"ja": "支払先指定コード",
+"kai": 30,
+"kaisu": {
+"SHIHAR": 30
+},
+"kizami": 5,
+"ko": [
+"SHIHAR"
+],
+"na": "SHIMEI"
+}
+],
 "naga": 200,
 "rec": "HARREC"
 },
@@ -28038,6 +41140,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -28104,6 +41218,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -28174,6 +41300,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -28240,6 +41378,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -28310,6 +41460,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -28378,6 +41540,18 @@
 "na": "CRTTAN"
 },
 {
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
+},
+{
 "ja": "備考",
 "kaisu": {},
 "ko": [
@@ -28444,6 +41618,18 @@
 "CRTKKR"
 ],
 "na": "CRTTAN"
+},
+{
+"ja": "メーカテーブル",
+"kai": 8,
+"kaisu": {
+"MEKNAM": 8
+},
+"kizami": 8,
+"ko": [
+"MEKNAM"
+],
+"na": "MEKTBL"
 },
 {
 "ja": "備考",
@@ -28815,10 +42001,46 @@
 "rec": "SYUREC"
 },
 "SYUMITL1": {
+"gun": [
+{
+"ja": "見積内容",
+"kai": 5,
+"kaisu": {
+"MITDAT": 5,
+"MITKIN": 5,
+"TEHAIK": 5
+},
+"kizami": 16,
+"ko": [
+"TEHAIK",
+"MITKIN",
+"MITDAT"
+],
+"na": "MITMEI"
+}
+],
 "naga": 160,
 "rec": "SYUREC"
 },
 "SYUMITSF": {
+"gun": [
+{
+"ja": "見積内容",
+"kai": 5,
+"kaisu": {
+"MITDAT": 5,
+"MITKIN": 5,
+"TEHAIK": 5
+},
+"kizami": 16,
+"ko": [
+"TEHAIK",
+"MITKIN",
+"MITDAT"
+],
+"na": "MITMEI"
+}
+],
 "naga": 160,
 "rec": "SYUREC"
 },
@@ -29232,6 +42454,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -29241,6 +42499,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -29377,6 +42671,42 @@
 "na": "MJUKIN"
 },
 {
+"ja": "未受注標準原価",
+"kai": 5,
+"kaisu": {
+"MBUNHY": 5,
+"MHAIHY": 5,
+"MHOKHY": 5,
+"MSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIHY",
+"MSEIHY",
+"MBUNHY",
+"MHOKHY"
+],
+"na": "MHYGEN"
+},
+{
+"ja": "未受注限度額",
+"kai": 5,
+"kaisu": {
+"MBUNGN": 5,
+"MHAIGN": 5,
+"MHOKGN": 5,
+"MSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"MHAIGN",
+"MSEIGN",
+"MBUNGN",
+"MHOKGN"
+],
+"na": "MGENDO"
+},
+{
 "ja": "受注予定金額受注",
 "kaisu": {},
 "ko": [
@@ -29386,6 +42716,42 @@
 "JHOKJU"
 ],
 "na": "JJUKIN"
+},
+{
+"ja": "受注標準原価",
+"kai": 5,
+"kaisu": {
+"JBUNHY": 5,
+"JHAIHY": 5,
+"JHOKHY": 5,
+"JSEIHY": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIHY",
+"JSEIHY",
+"JBUNHY",
+"JHOKHY"
+],
+"na": "JHYGEN"
+},
+{
+"ja": "受注限度額",
+"kai": 5,
+"kaisu": {
+"JBUNGN": 5,
+"JHAIGN": 5,
+"JHOKGN": 5,
+"JSEIGN": 5
+},
+"kizami": 24,
+"ko": [
+"JHAIGN",
+"JSEIGN",
+"JBUNGN",
+"JHOKGN"
+],
+"na": "JGENDO"
 },
 {
 "ja": "科目見積情報",
@@ -29435,6 +42801,180 @@
 "TAJBKFL1": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -29479,6 +43019,94 @@
 "KSOGEN"
 ],
 "na": "KAMOKU"
+},
+{
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
 },
 {
 "ja": "共通仕様",
@@ -29498,6 +43126,180 @@
 "TAJBKFP": {
 "gun": [
 {
+"ja": "積算単価",
+"kai": 2,
+"kaisu": {
+"SETAN1": 2,
+"SETAN2": 2,
+"SETAN3": 2,
+"SETAN4": 2,
+"SETAN5": 2,
+"SETAN6": 2
+},
+"kizami": 42,
+"ko": [
+"SETAN1",
+"SETAN2",
+"SETAN3",
+"SETAN4",
+"SETAN5",
+"SETAN6"
+],
+"na": "SEKTAN"
+},
+{
+"ja": "見積単価",
+"kai": 2,
+"kaisu": {
+"MITAN1": 2,
+"MITAN2": 2,
+"MITAN3": 2,
+"MITAN4": 2,
+"MITAN5": 2,
+"MITAN6": 2
+},
+"kizami": 42,
+"ko": [
+"MITAN1",
+"MITAN2",
+"MITAN3",
+"MITAN4",
+"MITAN5",
+"MITAN6"
+],
+"na": "MITTAN"
+},
+{
+"ja": "項目見積金額",
+"kai": 2,
+"kaisu": {
+"KMKIN1": 2,
+"KMKIN2": 2,
+"KMKIN3": 2,
+"KMKIN4": 2,
+"KMKIN5": 2,
+"KMKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"KMKIN1",
+"KMKIN2",
+"KMKIN3",
+"KMKIN4",
+"KMKIN5",
+"KMKIN6"
+],
+"na": "KOMKIN"
+},
+{
+"ja": "工数",
+"kai": 2,
+"kaisu": {
+"EDUKKO": 2,
+"EHAKKO": 2,
+"ESOKKO": 2,
+"KUMIKO": 2,
+"SEKEKO": 2
+},
+"kizami": 15,
+"ko": [
+"KUMIKO",
+"EHAKKO",
+"EDUKKO",
+"ESOKKO",
+"SEKEKO"
+],
+"na": "KOSU"
+},
+{
+"ja": "寸法",
+"kai": 2,
+"kaisu": {
+"BANKDE": 2,
+"BANKHE": 2,
+"BANKWE": 2
+},
+"kizami": 9,
+"ko": [
+"BANKWE",
+"BANKHE",
+"BANKDE"
+],
+"na": "BKSIZE"
+},
+{
+"ja": "凾体価格",
+"kai": 2,
+"kaisu": {
+"HAKIN1": 2,
+"HAKIN2": 2,
+"HAKIN3": 2,
+"HAKIN4": 2,
+"HAKIN5": 2,
+"HAKIN6": 2
+},
+"kizami": 42,
+"ko": [
+"HAKIN1",
+"HAKIN2",
+"HAKIN3",
+"HAKIN4",
+"HAKIN5",
+"HAKIN6"
+],
+"na": "HAKKIN"
+},
+{
+"ja": "ダクト金額",
+"kai": 2,
+"kaisu": {
+"DCTKI1": 2,
+"DCTKI2": 2,
+"DCTKI3": 2,
+"DCTKI4": 2,
+"DCTKI5": 2,
+"DCTKI6": 2
+},
+"kizami": 42,
+"ko": [
+"DCTKI1",
+"DCTKI2",
+"DCTKI3",
+"DCTKI4",
+"DCTKI5",
+"DCTKI6"
+],
+"na": "DCTKIN"
+},
+{
+"ja": "科目情報",
+"kai": 2,
+"kaisu": {
+"BANTOK": 2,
+"HANKAN": 2,
+"HOZAIK": 2,
+"KENSA": 2,
+"KOJOKE": 2,
+"KUMI": 2,
+"SEKEI": 2,
+"SYUZIK": 2,
+"UNTIN": 2
+},
+"kizami": 63,
+"ko": [
+"SYUZIK",
+"HOZAIK",
+"BANTOK",
+"KUMI",
+"KENSA",
+"SEKEI",
+"KOJOKE",
+"UNTIN",
+"HANKAN"
+],
+"na": "KAMINF"
+},
+{
 "ja": "納期情報",
 "kaisu": {},
 "ko": [
@@ -29544,6 +43346,94 @@
 "na": "KAMOKU"
 },
 {
+"ja": "標準金額",
+"kai": 5,
+"kaisu": {
+"HAEN": 5,
+"HBAN": 5,
+"HBANTO": 5,
+"HHANKN": 5,
+"HHEBEI": 5,
+"HHOZAI": 5,
+"HKKANS": 5,
+"HKUMI": 5,
+"HKUMKO": 5,
+"HSEKEI": 5,
+"HSEKO": 5,
+"HSKANS": 5,
+"HSOGEN": 5,
+"HSTYOK": 5,
+"HSYZAI": 5,
+"HSZGEN": 5,
+"HTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"HSYZAI",
+"HHOZAI",
+"HBANTO",
+"HBAN",
+"HTOSO",
+"HAEN",
+"HKUMI",
+"HKUMKO",
+"HSEKEI",
+"HSEKO",
+"HHEBEI",
+"HKKANS",
+"HSTYOK",
+"HSKANS",
+"HSZGEN",
+"HHANKN",
+"HSOGEN"
+],
+"na": "HYOJNG"
+},
+{
+"ja": "限度金額",
+"kai": 5,
+"kaisu": {
+"GAEN": 5,
+"GBAN": 5,
+"GBANTO": 5,
+"GHANKN": 5,
+"GHEBEI": 5,
+"GHOZAI": 5,
+"GKKANS": 5,
+"GKUMI": 5,
+"GKUMKO": 5,
+"GSEKEI": 5,
+"GSEKO": 5,
+"GSKANS": 5,
+"GSOGEN": 5,
+"GSTYOK": 5,
+"GSYZAI": 5,
+"GSZGEN": 5,
+"GTOSO": 5
+},
+"kizami": 95,
+"ko": [
+"GSYZAI",
+"GHOZAI",
+"GBANTO",
+"GBAN",
+"GTOSO",
+"GAEN",
+"GKUMI",
+"GKUMKO",
+"GSEKEI",
+"GSEKO",
+"GHEBEI",
+"GKKANS",
+"GSTYOK",
+"GSKANS",
+"GSZGEN",
+"GHANKN",
+"GSOGEN"
+],
+"na": "GENDOG"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -29561,6 +43451,66 @@
 "TAJBMFL1": {
 "gun": [
 {
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -29577,6 +43527,66 @@
 },
 "TAJBMFP": {
 "gun": [
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -30007,6 +44017,22 @@
 "TANSIJFP": {
 "gun": [
 {
+"ja": "出力対象所属",
+"kai": 13,
+"kaisu": {
+"KANRI": 13,
+"SYOHAN": 13,
+"TANMEI": 13
+},
+"kizami": 22,
+"ko": [
+"TANMEI",
+"SYOHAN",
+"KANRI"
+],
+"na": "SYOZOK"
+},
+{
 "ja": "作成対象日",
 "kaisu": {},
 "ko": [
@@ -30031,6 +44057,22 @@
 },
 "TANSIJL1": {
 "gun": [
+{
+"ja": "出力対象所属",
+"kai": 13,
+"kaisu": {
+"KANRI": 13,
+"SYOHAN": 13,
+"TANMEI": 13
+},
+"kizami": 22,
+"ko": [
+"TANMEI",
+"SYOHAN",
+"KANRI"
+],
+"na": "SYOZOK"
+},
 {
 "ja": "作成対象日",
 "kaisu": {},
@@ -30104,6 +44146,66 @@
 },
 "TJBMFL1": {
 "gun": [
+{
+"ja": "単価",
+"kai": 2,
+"kaisu": {
+"TANKA1": 2,
+"TANKA2": 2,
+"TANKA3": 2,
+"TANKA4": 2,
+"TANKA5": 2,
+"TANKA6": 2
+},
+"kizami": 30,
+"ko": [
+"TANKA1",
+"TANKA2",
+"TANKA3",
+"TANKA4",
+"TANKA5",
+"TANKA6"
+],
+"na": "TANKA"
+},
+{
+"ja": "金額",
+"kai": 2,
+"kaisu": {
+"KINGA1": 2,
+"KINGA2": 2,
+"KINGA3": 2,
+"KINGA4": 2,
+"KINGA5": 2,
+"KINGA6": 2
+},
+"kizami": 30,
+"ko": [
+"KINGA1",
+"KINGA2",
+"KINGA3",
+"KINGA4",
+"KINGA5",
+"KINGA6"
+],
+"na": "KINGAK"
+},
+{
+"ja": "ダクト類寸法",
+"kai": 2,
+"kaisu": {
+"DD": 2,
+"DH": 2,
+"DW": 2
+},
+"kizami": 15,
+"ko": [
+"DW",
+"DH",
+"DD"
+],
+"na": "DUKTSI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -30683,15 +44785,59 @@
 "rec": "UKAKRC"
 },
 "UKAKU2FP": {
+"gun": [
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"GKAISH": 50,
+"GOWARI": 50
+},
+"kizami": 8,
+"ko": [
+"GKAISH",
+"GOWARI"
+],
+"na": "KGROOP"
+}
+],
 "naga": 450,
 "rec": "UKAKRC"
 },
 "UKAKU2L1": {
+"gun": [
+{
+"ja": "項目グループ",
+"kai": 50,
+"kaisu": {
+"GKAISH": 50,
+"GOWARI": 50
+},
+"kizami": 8,
+"ko": [
+"GKAISH",
+"GOWARI"
+],
+"na": "KGROOP"
+}
+],
 "naga": 450,
 "rec": "UKAKRC"
 },
 "UKAKURFP": {
 "gun": [
+{
+"ja": "出力対象所属",
+"kai": 15,
+"kaisu": {
+"SYOHAN": 15
+},
+"kizami": 1,
+"ko": [
+"SYOHAN"
+],
+"na": "SYOZOK"
+},
 {
 "ja": "作成対象日",
 "kaisu": {},
@@ -30717,6 +44863,18 @@
 },
 "UKAKURL1": {
 "gun": [
+{
+"ja": "出力対象所属",
+"kai": 15,
+"kaisu": {
+"SYOHAN": 15
+},
+"kizami": 1,
+"ko": [
+"SYOHAN"
+],
+"na": "SYOZOK"
+},
 {
 "ja": "作成対象日",
 "kaisu": {},
@@ -30777,6 +44935,22 @@
 "UNBETUFP": {
 "gun": [
 {
+"ja": "製番項目明細",
+"kai": 20,
+"kaisu": {
+"BETKBN": 20,
+"JYUKIN": 20,
+"SEIBAN": 20
+},
+"kizami": 13,
+"ko": [
+"SEIBAN",
+"BETKBN",
+"JYUKIN"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -30795,6 +44969,22 @@
 },
 "UNBETUL1": {
 "gun": [
+{
+"ja": "製番項目明細",
+"kai": 20,
+"kaisu": {
+"BETKBN": 20,
+"JYUKIN": 20,
+"SEIBAN": 20
+},
+"kizami": 13,
+"ko": [
+"SEIBAN",
+"BETKBN",
+"JYUKIN"
+],
+"na": "MEISAI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -30853,6 +45043,18 @@
 "UNCHNKFP": {
 "gun": [
 {
+"ja": "実運賃係数",
+"kai": 20,
+"kaisu": {
+"JITKEI": 20
+},
+"kizami": 5,
+"ko": [
+"JITKEI"
+],
+"na": "KEISUU"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -30871,6 +45073,18 @@
 },
 "UNCHNKL1": {
 "gun": [
+{
+"ja": "実運賃係数",
+"kai": 20,
+"kaisu": {
+"JITKEI": 20
+},
+"kizami": 5,
+"ko": [
+"JITKEI"
+],
+"na": "KEISUU"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -31234,6 +45448,24 @@
 "UNMOCHFP": {
 "gun": [
 {
+"ja": "製番項目明細",
+"kai": 20,
+"kaisu": {
+"BIKOU": 20,
+"JYUKIN": 20,
+"KOMOKU": 20,
+"SEIKBN": 20
+},
+"kizami": 51,
+"ko": [
+"KOMOKU",
+"SEIKBN",
+"BIKOU",
+"JYUKIN"
+],
+"na": "MEISAI"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -31252,6 +45484,24 @@
 },
 "UNMOCHL1": {
 "gun": [
+{
+"ja": "製番項目明細",
+"kai": 20,
+"kaisu": {
+"BIKOU": 20,
+"JYUKIN": 20,
+"KOMOKU": 20,
+"SEIKBN": 20
+},
+"kizami": 51,
+"ko": [
+"KOMOKU",
+"SEIKBN",
+"BIKOU",
+"JYUKIN"
+],
+"na": "MEISAI"
+},
 {
 "ja": "共通仕様",
 "kaisu": {},
@@ -31278,18 +45528,138 @@
 "rec": "URIKRC"
 },
 "URIKTRF": {
+"gun": [
+{
+"ja": "月次進捗別",
+"kai": 8,
+"kaisu": {
+"GKENSU": 8,
+"GKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"GKENSU",
+"GKINGK"
+],
+"na": "GSHINK"
+},
+{
+"ja": "累積進捗別",
+"kai": 8,
+"kaisu": {
+"RKENSU": 8,
+"RKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"RKENSU",
+"RKINGK"
+],
+"na": "RSHINK"
+}
+],
 "naga": 200,
 "rec": "URIKTR"
 },
 "URIKTRL1": {
+"gun": [
+{
+"ja": "月次進捗別",
+"kai": 8,
+"kaisu": {
+"GKENSU": 8,
+"GKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"GKENSU",
+"GKINGK"
+],
+"na": "GSHINK"
+},
+{
+"ja": "累積進捗別",
+"kai": 8,
+"kaisu": {
+"RKENSU": 8,
+"RKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"RKENSU",
+"RKINGK"
+],
+"na": "RSHINK"
+}
+],
 "naga": 200,
 "rec": "URIKTR"
 },
 "URIKTRL2": {
+"gun": [
+{
+"ja": "月次進捗別",
+"kai": 8,
+"kaisu": {
+"GKENSU": 8,
+"GKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"GKENSU",
+"GKINGK"
+],
+"na": "GSHINK"
+},
+{
+"ja": "累積進捗別",
+"kai": 8,
+"kaisu": {
+"RKENSU": 8,
+"RKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"RKENSU",
+"RKINGK"
+],
+"na": "RSHINK"
+}
+],
 "naga": 200,
 "rec": "URIKTR"
 },
 "URIKTRL3": {
+"gun": [
+{
+"ja": "月次進捗別",
+"kai": 8,
+"kaisu": {
+"GKENSU": 8,
+"GKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"GKENSU",
+"GKINGK"
+],
+"na": "GSHINK"
+},
+{
+"ja": "累積進捗別",
+"kai": 8,
+"kaisu": {
+"RKENSU": 8,
+"RKINGK": 8
+},
+"kizami": 9,
+"ko": [
+"RKENSU",
+"RKINGK"
+],
+"na": "RSHINK"
+}
+],
 "naga": 200,
 "rec": "URIKTR"
 },
@@ -31649,6 +46019,42 @@
 "na": "NKHFLG"
 },
 {
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
+},
+{
 "ja": "共通仕様",
 "kaisu": {},
 "ko": [
@@ -31675,6 +46081,42 @@
 "UNIDUC"
 ],
 "na": "NKHFLG"
+},
+{
+"ja": "塗色",
+"kai": 2,
+"kaisu": {
+"GAIMEN": 2,
+"NAIMEN": 2,
+"SONOTA": 2,
+"TOBURA": 2
+},
+"kizami": 60,
+"ko": [
+"GAIMEN",
+"NAIMEN",
+"TOBURA",
+"SONOTA"
+],
+"na": "TSOINF"
+},
+{
+"ja": "納期",
+"kai": 2,
+"kaisu": {
+"BOXNOK": 2,
+"CHNOK": 2,
+"DCTNOK": 2,
+"KANNOK": 2
+},
+"kizami": 20,
+"ko": [
+"KANNOK",
+"BOXNOK",
+"CHNOK",
+"DCTNOK"
+],
+"na": "NOKINF"
 },
 {
 "ja": "共通仕様",
@@ -31826,6 +46268,32 @@
 "WFBHTML1": {
 "gun": [
 {
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
+{
 "ja": "共通",
 "kaisu": {},
 "ko": [
@@ -31842,6 +46310,32 @@
 },
 "WFBHTML2": {
 "gun": [
+{
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
 {
 "ja": "共通",
 "kaisu": {},
@@ -31860,6 +46354,32 @@
 "WFBHTML3": {
 "gun": [
 {
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
+{
 "ja": "共通",
 "kaisu": {},
 "ko": [
@@ -31876,6 +46396,32 @@
 },
 "WFBHTMP": {
 "gun": [
+{
+"ja": "定格エリア",
+"kai": 5,
+"kaisu": {
+"TEIKCI": 5,
+"TKSKBN": 5
+},
+"kizami": 10,
+"ko": [
+"TKSKBN",
+"TEIKCI"
+],
+"na": "TEKARE"
+},
+{
+"ja": "部品単価エリア",
+"kai": 5,
+"kaisu": {
+"BHNTNK": 5
+},
+"kizami": 6,
+"ko": [
+"BHNTNK"
+],
+"na": "BTNARE"
+},
 {
 "ja": "共通",
 "kaisu": {},
@@ -31894,6 +46440,26 @@
 "WFOPTML1": {
 "gun": [
 {
+"ja": "オプ単価エリア",
+"kai": 20,
+"kaisu": {
+"OPTTN1": 20,
+"OPTTN2": 20,
+"OPTTN3": 20,
+"OPTTN4": 20,
+"OPTTN5": 20
+},
+"kizami": 25,
+"ko": [
+"OPTTN1",
+"OPTTN2",
+"OPTTN3",
+"OPTTN4",
+"OPTTN5"
+],
+"na": "TNTARE"
+},
+{
 "ja": "共通",
 "kaisu": {},
 "ko": [
@@ -31910,6 +46476,26 @@
 },
 "WFOPTMP": {
 "gun": [
+{
+"ja": "オプ単価エリア",
+"kai": 20,
+"kaisu": {
+"OPTTN1": 20,
+"OPTTN2": 20,
+"OPTTN3": 20,
+"OPTTN4": 20,
+"OPTTN5": 20
+},
+"kizami": 25,
+"ko": [
+"OPTTN1",
+"OPTTN2",
+"OPTTN3",
+"OPTTN4",
+"OPTTN5"
+],
+"na": "TNTARE"
+},
 {
 "ja": "共通",
 "kaisu": {},
@@ -32148,6 +46734,20 @@
 "DATKBN"
 ],
 "na": "RECKEY"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
@@ -32163,6 +46763,20 @@
 "DATKBN"
 ],
 "na": "RECKBN"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
@@ -32178,6 +46792,20 @@
 "DATKBN"
 ],
 "na": "RECKBN"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
@@ -32193,6 +46821,20 @@
 "DATKBN"
 ],
 "na": "RECKBN"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
@@ -32208,6 +46850,20 @@
 "DATKBN"
 ],
 "na": "RECKBN"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
@@ -32223,6 +46879,20 @@
 "DATKBN"
 ],
 "na": "RECKEY"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
@@ -32238,6 +46908,20 @@
 "DATKBN"
 ],
 "na": "RECKEY"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
@@ -32253,16 +46937,174 @@
 "DATKBN"
 ],
 "na": "RECKEY"
+},
+{
+"ja": "集計内容",
+"kai": 12,
+"kaisu": {
+"HASEBI": 12,
+"YKINGK": 12
+},
+"kizami": 15,
+"ko": [
+"HASEBI",
+"YKINGK"
+],
+"na": "NAIYOU"
 }
 ],
 "naga": 256,
 "rec": "YAMAHH"
 },
 "YAMAHL1": {
+"gun": [
+{
+"ja": "前回山積",
+"kai": 12,
+"kaisu": {
+"ZKINGK": 12,
+"ZNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"ZNENGT",
+"ZKINGK"
+],
+"na": "ZENKAI"
+},
+{
+"ja": "今回山積",
+"kai": 12,
+"kaisu": {
+"KKINGK": 12,
+"KNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"KNENGT",
+"KKINGK"
+],
+"na": "KONKAI"
+},
+{
+"ja": "今回情報",
+"kai": 12,
+"kaisu": {
+"JKINGK": 12,
+"JNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"JNENGT",
+"JKINGK"
+],
+"na": "JYOHOU"
+},
+{
+"ja": "現在山積",
+"kai": 12,
+"kaisu": {
+"GKINGK": 12,
+"GNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"GNENGT",
+"GKINGK"
+],
+"na": "GENZAN"
+},
+{
+"ja": "修正山積",
+"kai": 12,
+"kaisu": {
+"HKINGK": 12,
+"HNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"HNENGT",
+"HKINGK"
+],
+"na": "SYUZAN"
+}
+],
 "naga": 1000,
 "rec": "YAMAHR"
 },
 "YAMAHSF": {
+"gun": [
+{
+"ja": "前回山積",
+"kai": 12,
+"kaisu": {
+"ZKINGK": 12,
+"ZNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"ZNENGT",
+"ZKINGK"
+],
+"na": "ZENKAI"
+},
+{
+"ja": "今回山積",
+"kai": 12,
+"kaisu": {
+"KKINGK": 12,
+"KNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"KNENGT",
+"KKINGK"
+],
+"na": "KONKAI"
+},
+{
+"ja": "今回情報",
+"kai": 12,
+"kaisu": {
+"JKINGK": 12,
+"JNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"JNENGT",
+"JKINGK"
+],
+"na": "JYOHOU"
+},
+{
+"ja": "現在山積",
+"kai": 12,
+"kaisu": {
+"GKINGK": 12,
+"GNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"GNENGT",
+"GKINGK"
+],
+"na": "GENZAN"
+},
+{
+"ja": "修正山積",
+"kai": 12,
+"kaisu": {
+"HKINGK": 12,
+"HNENGT": 12
+},
+"kizami": 15,
+"ko": [
+"HNENGT",
+"HKINGK"
+],
+"na": "SYUZAN"
+}
+],
 "naga": 1000,
 "rec": "YAMAHR"
 },
@@ -32612,6 +47454,48 @@
 "na": "SOSICD"
 },
 {
+"ja": "製品区分別受注予定金額",
+"kai": 2,
+"kaisu": {
+"JYOTEI": 2,
+"JYOTEZ": 2
+},
+"kizami": 12,
+"ko": [
+"JYOTEI",
+"JYOTEZ"
+],
+"na": "SKBNJY"
+},
+{
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJUN": 2,
+"HYOJUZ": 2
+},
+"kizami": 12,
+"ko": [
+"HYOJUN",
+"HYOJUZ"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2,
+"GENDOZ": 2
+},
+"kizami": 12,
+"ko": [
+"GENDO",
+"GENDOZ"
+],
+"na": "SKBNGD"
+},
+{
 "ja": "製番内有効項目数",
 "kaisu": {},
 "ko": [
@@ -32647,6 +47531,48 @@
 "KKRICD"
 ],
 "na": "SOSICD"
+},
+{
+"ja": "製品区分別受注予定金額",
+"kai": 2,
+"kaisu": {
+"JYOTEI": 2,
+"JYOTEZ": 2
+},
+"kizami": 12,
+"ko": [
+"JYOTEI",
+"JYOTEZ"
+],
+"na": "SKBNJY"
+},
+{
+"ja": "製品区分別標準価格",
+"kai": 2,
+"kaisu": {
+"HYOJUN": 2,
+"HYOJUZ": 2
+},
+"kizami": 12,
+"ko": [
+"HYOJUN",
+"HYOJUZ"
+],
+"na": "SKBNHK"
+},
+{
+"ja": "製品区分別限度額",
+"kai": 2,
+"kaisu": {
+"GENDO": 2,
+"GENDOZ": 2
+},
+"kizami": 12,
+"ko": [
+"GENDO",
+"GENDOZ"
+],
+"na": "SKBNGD"
 },
 {
 "ja": "製番内有効項目数",

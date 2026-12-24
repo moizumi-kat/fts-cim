@@ -473,4 +473,132 @@
   {% endif %}
 </div>
 {% endif %}
+
+{% if j.pgm == 'E20020KO' %}
+<div class="card">
+  <div class="sec">設計実績入力（画面レイアウト B2UI11 のとおり）</div>
+  {% if kekka %}
+  <div class="banner{{ '' if kekka.ok else ' ng' }}" style="margin-bottom:8px">
+    {{ kekka.shori }}：{{ kekka.nani }}<br>
+    <b>お試しなので取り消しました（ROLLBACK）。現データは変わっていません。</b>
+  </div>
+  {% endif %}
+  {% if d.shirabe and d.shirabe.ayamari %}
+  <div class="banner ng" style="margin-bottom:8px">
+    入力項目チェックで {{ d.shirabe.ayamari|length }} 件みつかりました
+    {% if d.shirabe.err_komoku %}（エラー項目 {{ d.shirabe.err_komoku }}）{% endif %}
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, no, bun in d.shirabe.ayamari %}
+      <li>{{ ran }} … <code>{{ no }}</code> {{ bun }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% elif d.shirabe %}
+  <div class="banner" style="margin-bottom:8px">
+    入力項目チェックは通りました。{{ d.msg.MSG009 }}（下の「確認」を押すと
+    出力処理まで動かします。書き込みは必ず取り消します）
+  </div>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}">
+    <input type="hidden" name="moto" value="{{ d.hyo }}">
+    <table class="t">
+      <tr><th>処理区分</th><td>
+        {% for k, v in d.shori_hyo.items() %}
+        <label><input type="radio" name="shori" value="{{ k }}"
+          {{ 'checked' if d.ire.shori == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td>
+        <th>入力元（営業所）</th><td>
+          <input name="eigcd" value="{{ d.eigcd }}" size="4" maxlength="2" list="eiglist">
+          <datalist id="eiglist">
+            {% for e in d.eigyo %}<option value="{{ e.eigcd }}">{{ e.eigcd }}（連番 {{ e.renban }}）</option>{% endfor %}
+          </datalist>
+          {% if d.tsugi_no %}<span class="path">次の実績Ｎｏ <b>{{ d.tsugi_no }}</b>
+            （連番 {{ d.tsugi_ren }}）</span>{% endif %}</td></tr>
+      <tr><th>実績Ｎｏ</th><td><input name="jiskno" value="{{ d.ire.jiskno }}" size="8" maxlength="6">
+          <span class="path">修正・削除のときに入れる</span></td>
+        <th>読む元</th><td class="path">{{ d.hyo }}（本体 {{ d.honntai_kazu }}件／
+          コピー ＣＫＪＳＣＰ {{ d.copy_kazu }}件）</td></tr>
+      <tr><th>製番</th><td><input name="seiban" value="{{ d.ire.seiban }}" size="8" maxlength="6">
+          <span class="path">件名 {{ d.midashi.kenmei }}</span></td>
+        <th>作業コード</th><td><input name="workcd" value="{{ d.ire.workcd }}" size="6" maxlength="4">
+          <span class="path">{{ d.midashi.sagyona }}</span></td></tr>
+      <tr><th>担当営業</th><td>{{ d.midashi.tantou }}</td>
+        <th>仕様</th><td>{{ d.midashi.siyou }}</td></tr>
+      <tr><th>期間</th><td><input name="kaishi_hi" value="{{ d.ire.kaishi_hi }}" size="8" maxlength="6">
+          ～ <input name="shuryo_hi" value="{{ d.ire.shuryo_hi }}" size="8" maxlength="6">
+          <span class="path">ＹＹＭＭＤＤ（6桁）</span></td>
+        <th>職場</th><td><input name="jsyok" value="{{ d.ire.jsyok }}" size="6" maxlength="4">
+          実績工数 <input name="jkosu" value="{{ d.ire.jkosu }}" size="7"></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">指示項目（ＳＥＱ 1〜{{ d.seq }}）</div>
+    <table class="t">
+      <tr>{% for c in range(3) %}<th>SEQ</th><th>開始</th><th>終了</th>{% endfor %}</tr>
+      {% for r in range(10) %}
+      <tr>
+        {% for c in range(3) %}
+        {% set i = r + 1 + c * 10 %}
+        <td>{{ i }}</td>
+        <td><input name="k{{ i }}" value="{{ d.ire.kou[i-1].kaishi }}" size="5" maxlength="4"></td>
+        <td><input name="s{{ i }}" value="{{ d.ire.kou[i-1].shuryo }}" size="5" maxlength="4"></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+
+    <div style="margin-top:10px">
+      <button class="hb" name="kakunin" value="0">入力項目チェックだけ（ＥＮＴ）</button>
+      <button class="hb main" name="kakunin" value="1">確認（ＰＦ６ 完了・出力処理まで）</button>
+    </div>
+  </form>
+</div>
+
+{% if d.moto %}
+<div class="card">
+  <div class="sec">呼び出した設計実績（実績Ｎｏ {{ d.moto.jiskno }}）</div>
+  <table class="t">
+    <tr><th>製番</th><td>{{ d.moto.seiban }}</td><th>作業コード</th><td>{{ d.moto.workcd }}</td>
+      <th>実績工数</th><td class="r">{{ d.moto.jkosu }}</td></tr>
+    <tr><th>実績開始日</th><td>{{ d.moto.jsdat }}</td><th>実績完了日</th><td>{{ d.moto.jedat }}</td>
+      <th>実績職場</th><td>{{ d.moto.jsyok }}</td></tr>
+  </table>
+  <table class="t" style="margin-top:6px">
+    <tr><th>SEQ</th><th class="r">開始項目</th><th class="r">終了項目</th></tr>
+    {% for k in d.moto.kou %}
+    <tr><td>{{ loop.index }}</td><td class="r">{{ k.kaishi }}</td><td class="r">{{ k.shuryo }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">この画面の作りかた（仕様書のどこを写したか）</div>
+  <p class="path">
+    <b>実績Ｎｏの出かた</b>：出力項目仕様は「発番ファイルの連番1＋1（値が上限を
+    越えたときは初番下限をセット）」「発番ファイルの入力キー 発番区分：5,8
+    発番コード：パラメータの営業所」。手書きの「5,8」は <b>53</b> と読んだ。
+    発番ファイルの発番区分 <code>53</code> は9件あり、発番コードは
+    03・11・12・13・20・27・41・<b>61</b>・72 ＝ 営業所。
+    <code>61</code> の連番は <b>4390</b>、設計実績ジャーナル（コピー）の
+    実績Ｎｏの最大は <b>614390</b>。
+    ＝ <b>実績Ｎｏ ＝ 発番コード(2桁)＋連番(4桁)</b>でぴたり一致した。
+  </p>
+  <p class="path">
+    <b>⚠ 村上様にご確認いただきたい点</b>：画面項目仕様の
+    「<b>製図完成コード</b>」「<b>新規作図指示</b>」は、運用条件ファイルに
+    その名前の列がありません（JCD10 製図指示コード＝<code>{{ d.unyo.sakuzu_shinki }}</code>／
+    JCD11 製図作成コード＝<code>{{ d.unyo.seizu_kansei }}</code>／
+    JCD12 製図変更コード＝<code>{{ d.unyo.seizu_henko }}</code>）。
+    ここでは <b>製図完成＝JCD11・新規作図指示＝JCD10</b> と読んでいます。
+  </p>
+  <p class="path">
+    <b>画面の進みかた</b>：現行は 処理区分→実績Ｎｏ→製番・作業コード→項目→
+    期間等→確認 と6回に分けて打ちますが、試作は<b>1枚にまとめて</b>、
+    チェックは仕様書（C1PS14）の条件をそのまま全部かけています
+    （茂泉様「画面の細かい仕様は現行に合わせなくてよい」に沿っています）。
+    書き込みは<b>必ず取り消し</b>ます。
+  </p>
+</div>
+{% endif %}
 {% endblock %}

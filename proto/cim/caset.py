@@ -23,6 +23,7 @@
      M30611KP  品名値引テーブル一覧表出力     工程396
 """
 import datetime
+import decimal
 
 from . import db as cimdb
 
@@ -173,6 +174,15 @@ KOUTEI = {
             moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
                  'C1PS13 プログラム処理定義／C1PS15 出力項目仕様／'
                  'B1SA14 項目定義表／B2UI12 帳票レイアウト（A20460P1）'),
+    43: dict(pgm='E20020KO', nm='設計実績入力',
+             shurui='nyuryoku',
+             setsu='設計実績情報を画面より入力し、設計実績入力を出力する。'
+                   '新規・修正・削除の3通りで、修正・削除は実績Ｎｏで呼び出す。'
+                   '実績Ｎｏは発番ファイルの連番＋1（発番コード＝営業所）。',
+             moto='C1SS11 プログラム概要定義／C1PS12 モジュール構成図／'
+                  'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
+                  'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
+                  'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表'),
     44: dict(pgm='E20340KP', nm='設計作業実績プルーフリスト出力',
              shurui='chouhyou',
              setsu='設計実績ジャーナルを順次入力し、1レコード毎に30テーブル'
@@ -1207,4 +1217,486 @@ def D40210KP(con, gyo, kyou=None):
 def D40210_hitotoori(con, moto=None, kyou=None):
     d = D40215KB(con, moto)
     d['cho'] = D40210KP(con, d['gyo'], kyou)
+    return d
+
+
+# ================================================================
+#  E20020KO  設計実績入力 … 工程43
+# ================================================================
+#   ■ 何をする画面か（C1SS11 処理概要）
+#     「設計実績情報を画面より入力し、設計実績入力を出力する。」
+#     新規・修正・削除の3通り。修正・削除は**実績Ｎｏで呼び出す**。
+#     使うファイル（C1SS11 資源種）
+#       画面 設計実績入力画面 E20020D
+#       参照 受注（鑑）AJUGFL1／受注（項目）AJUKFL1／作業実績 CJISFL1／
+#            運用条件 AJKNML1／設計実績ジャーナルL3 CKJSJL3／
+#            仕様マスタ ASIYML1／組織マスタ ASOSML1／名称マスタ ANAMML1／
+#            作業マスタ CSAGML1
+#       更新 設計実績ジャーナルL1 CKJSJL1／発番ファイルL1 AHATML1
+#     外部入力パラメタ … 端末ＩＤ X(8)・入力元 X(4)
+#
+#   ■ 実績Ｎｏの出かた（**実データで裏を取った**）
+#     C1PS15 出力項目仕様：
+#       「発番ファイルの連番1＋1（値が上限を越えたときは初番下限をセット）」
+#       「発番ファイルの入力キー 発番区分：5,8 発番コード：パラメータの営業所」
+#     手書きの「5,8」は **53** と読んだ。根拠：
+#       発番ファイル ＡＨＡＴＭＰ の **発番区分 '53'** は 9件あり、
+#       発番コードは 03・11・12・13・20・27・41・**61**・72 ＝ 営業所コード。
+#       '61' の連番は **4390**、更新日 2026-09-08。
+#       設計実績ジャーナル（コピー ＣＫＪＳＣＰ）の実績Ｎｏの最大は **614390**。
+#       ＝ **実績Ｎｏ ＝ 発番コード(2桁) ＋ 連番(4桁)**。ぴたり一致した。
+#     （項目定義表が 実績№ 9(04) としているのは、この**連番のほう**の桁数）
+#
+#   ■ 運用条件ファイルのコード（画面項目仕様 E-1・D-3 で使う）
+#     仕様書は「製図完成コード」「新規作図指示」と書くが、運用条件ファイルの
+#     列は JCD10 製図指示コード・JCD11 製図作成コード・JCD12 製図変更コード
+#     で、「完成」という列は無い。実データは JCD10='1402'／JCD11='1400'
+#     （製作図面作成作業）／JCD12='1401'。
+#     ここでは **製図完成コード→JCD11（製図作成）／新規作図指示→JCD10
+#     （製図指示）** と読んだ。画面にも何を使ったか出してある。
+#     **村上様にご確認いただきたい点**。
+E20020_SHORI = {'1': '新規', '2': '修正', '3': '削除'}
+E20020_KOSITEI = {'1': '追加', '2': '修正', '3': '取消'}
+E20020_SEQ = 30                  # 項目指定は1画面分（30回）
+E20020_HATKBN = '53'             # 発番区分（上の裏取り）
+E20020_JOURNAL = 'CKJSJP'
+E20020_HATUBAN = 'AHATMP'
+
+#   画面メッセージ定義 C1PS18
+E20020_ERR = {
+    'ERR001': '処理区分に誤りがあります。',
+    'ERR002': '実績Ｎｏが設計実績ファイルに存在しません。',
+    'ERR003': '製番が受注データに存在しません。',
+    'ERR004': '入力製番は受注取消になっています。',
+    'ERR005': '作業コードが作業マスタに存在しません。',
+    'ERR006': '項目指定に誤りがあります。',
+    'ERR007': 'ＳＥＱに誤りがあります。',
+    'ERR008': '開始項目が終了項目より大きくなっています。',
+    'ERR009': '開始項目と終了項目に同じ項目Ｎｏは入力できません。'
+              '開始項目だけを入力して下さい。',
+    'ERR010': '開始項目が入力されていません。',
+    'ERR011': '項目は既に入力されています。',
+    'ERR012': '項目が受注データに存在しません。',
+    'ERR013': '入力された作業実績入力は既に行われています。',
+    'ERR014': '日付に誤りがあります。',
+    'ERR015': '開始日付が終了日付より大きくなっています。',
+    'ERR016': '職場が組織マスタに存在しません。',
+    'ERR017': '職場を入力して下さい。',
+    'ERR018': 'ＳＥＱが３０件になりましたので、追加はできません',
+    'ERR019': '項目が指示されていません',
+    'ERR020': '期間、職場、実績工数のいずれかを入力してください',
+    'ERR021': '設計作業以外は入力できません',
+    'ERR022': '完了実績日に当日以降の日付は入力できません',
+    'ERR023': '製図実績では、完了実績日に当日以外の日付は入力できません',
+    'ERR024': '設計実績ジャーナルの項目と重複しています',
+}
+E20020_MSG = {
+    'MSG001': '処理区分を入力してください',
+    'MSG002': '実績Ｎｏを入力してください',
+    'MSG003': '製番と作業コードを入力してください',
+    'MSG004': '項目指定を入力してください',
+    'MSG005': 'ＳＥＱを入力してください',
+    'MSG006': '指示項目を入力してください',
+    'MSG007': '期間等の入力をしてください',
+    'MSG008': '指示項目を取消します－確認してください',
+    'MSG009': '確認してください',
+    'MSG010': '設計実績レコードを消去します－確認してください',
+}
+
+
+def _kosu(v):
+    """実績工数 9(04)V9(1)。空なら0。"""
+    s = _mo(v)
+    if s == '':
+        return decimal.Decimal(0)
+    try:
+        return decimal.Decimal(s)
+    except decimal.InvalidOperation:
+        return decimal.Decimal(0)
+
+
+def _hi_tadashii(v):
+    """ＹＹＭＭＤＤ（6桁）が本当にある日付か。0／空は「入力なし」。"""
+    s = _mo(v)
+    if s == '' or _su(s) == 0:
+        return True, 0
+    if not s.isdigit() or len(s) != 6:
+        return False, 0
+    nen = 1900 + _su(s[:2]) if _su(s[:2]) >= 80 else 2000 + _su(s[:2])
+    try:
+        datetime.date(nen, _su(s[2:4]), _su(s[4:6]))
+    except ValueError:
+        return False, 0
+    return True, nen * 10000 + _su(s[2:4]) * 100 + _su(s[4:6])
+
+
+def E20020_unyo(con):
+    """運用条件ファイルから、画面チェックで使うコードを取る。"""
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT * FROM %s' % Q('AJKNMP'))
+    d = dict(r) if r else {}
+    return {'seizu_kansei': _mo(d.get('JCD11')),   # 製図作成コード
+            'sakuzu_shinki': _mo(d.get('JCD10')),  # 製図指示コード
+            'seizu_henko': _mo(d.get('JCD12'))}
+
+
+def E20020_hatsuban(con, eigcd):
+    """発番ファイルの、その営業所のレコード。
+
+       ＊発番コードは char(06) なので、2桁の営業所は**うしろが空白**で入って
+         いる（'61    '）。読むときは `cim/db.py` が空白を落とすが、
+         ＳＱＬの比較では落ちないので、**TRIM して比べる**。
+         ここを素の `= ?` で書くと、黙って「見つからない」になる。
+    """
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT * FROM %s WHERE %s = ? AND TRIM(%s) = ?'
+                 % (Q(E20020_HATUBAN), Q('HATKBN'), Q('HATUCD')),
+                 (E20020_HATKBN, _mo(eigcd)))
+    return dict(r) if r else None
+
+
+def E20020_tsugi_no(con, eigcd):
+    """次の実績Ｎｏ（発番ファイルの連番＋1。上限を越えたら下限）。"""
+    h = E20020_hatsuban(con, eigcd)
+    if not h:
+        return None, None, None
+    ren = _su(h['RENBAN']) + 1
+    if ren > _su(h['RJOGEN']):
+        ren = _su(h['RKAGEN'])
+    return int('%s%04d' % (_mo(eigcd), ren)), ren, h
+
+
+def E20020_eigyo(con):
+    """発番ファイルにある営業所（入力元）の候補。"""
+    Q = cimdb.Q
+    out = []
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS ren FROM %s WHERE %s = ?'
+                     ' ORDER BY %s'
+                     % (Q('HATUCD'), Q('RENBAN'), Q(E20020_HATUBAN),
+                        Q('HATKBN'), Q('HATUCD')), (E20020_HATKBN,)):
+        out.append({'eigcd': _mo(r['cd']), 'renban': _su(r['ren'])})
+    return out
+
+
+def E20020_yomu(con, jiskno, moto=None):
+    """実績Ｎｏで設計実績ジャーナルを読む（修正・削除の呼び出し）。"""
+    Q = cimdb.Q
+    hyo = moto or E20020_JOURNAL
+    r = cimdb.q1(con, 'SELECT * FROM %s WHERE %s = ?' % (Q(hyo), Q('JISKNO')),
+                 (_su(jiskno),))
+    if not r:
+        return None
+    x = dict(r)
+    kou = []
+    for i in range(1, E20345_TABLE + 1):
+        s = _su(x.get('SKOMOK_%d' % i))
+        e = _su(x.get('EKOMOK_%d' % i))
+        if s == 0 and e == 0:
+            continue
+        kou.append({'kaishi': s, 'shuryo': e})
+    return {'jiskno': _su(x['JISKNO']), 'saksno': _mo(x['SAKSNO']),
+            'seiban': _mo(x['SEIBAN']), 'workcd': _mo(x['WORKCD']),
+            'kou': kou, 'jkosu': x['JKOSU'], 'jsdat': _su(x['JSDAT']),
+            'jedat': _su(x['JEDAT']), 'jsyok': _mo(x['JSYOK'])}
+
+
+def E20020_midashi(con, seiban, workcd):
+    """画面の表示だけの欄（件名・担当営業・仕様・作業内容）。
+
+       画面項目仕様 C-3〜C-6：
+         作業内容 ← 作業マスタの作業名称
+         件名     ← 受注（鑑）の件名の先頭15桁
+         担当営業 ← 受注（鑑）の組織コードで組織マスタ → 部所名漢字の先頭7文字
+         仕様     ← 受注（鑑）の仕様1・2で仕様マスタ → 先頭5文字
+    """
+    Q = cimdb.Q
+    out = {'kenmei': '', 'tantou': '', 'siyou': '', 'sagyona': '',
+           'kagami': None}
+    w = cimdb.q1(con, 'SELECT %s AS na, %s AS ry FROM %s WHERE %s = ?'
+                 % (Q('WNEI'), Q('RYAKU'), Q('CSAGMP'), Q('WORKCD')),
+                 (_mo(workcd),))
+    if w:
+        out['sagyona'] = _mo(w['ry']) or _mo(w['na'])
+    g = cimdb.q1(con, 'SELECT * FROM %s WHERE %s = ?'
+                 % (Q('AJUGFP'), Q('SEIBAN')), (_mo(seiban),))
+    if not g:
+        return out
+    x = dict(g)
+    out['kagami'] = x
+    out['kenmei'] = _mo(x.get('KENMEI'))[:15]
+    s = cimdb.q1(con, 'SELECT %s AS na FROM %s WHERE %s = ? AND %s = ?'
+                 % (Q('BSYNAM'), Q('ASOSMP'), Q('BSYOCD'), Q('TANCD')),
+                 (_mo(x.get('BSYOCD')), _mo(x.get('KKRICD'))))
+    if s:
+        out['tantou'] = _mo(s['na'])[:7]
+    si = []
+    for c in ('SIYOU1', 'SIYOU2'):
+        v = _mo(x.get(c))
+        if not v:
+            continue
+        t = cimdb.q1(con, 'SELECT %s AS na FROM %s WHERE %s = ?'
+                     % (Q('SIYONA'), Q('ASIYMP'), Q('SIYOCD')), (v,))
+        if t:
+            si.append(_mo(t['na'])[:5])
+    out['siyou'] = ' '.join(si)
+    return out
+
+
+def E20020_shiraberu(con, ire, moto=None, kyou=None):
+    """画面項目仕様（C1PS14）のチェックを、書かれているとおりに行う。
+
+       ire … {shori, jiskno, eigcd, seiban, workcd,
+               kou:[{kaishi, shuryo}, …], kaishi_hi, shuryo_hi, jsyok, jkosu}
+       返り値 … {ayamari:[(欄, 番号, 文)], err_komoku, atai}
+       **ひとつ見つけても止めず、全部見る**（画面は1つずつ出すが、
+       試作では人がまとめて直せるほうが早いので）。
+    """
+    Q = cimdb.Q
+    hyo = moto or E20020_JOURNAL
+    a = []
+    def ng(ran, no):
+        a.append((ran, no, E20020_ERR.get(no, no)))
+
+    shori = _mo(ire.get('shori'))
+    if shori not in E20020_SHORI:                      # A-3 ①
+        ng('処理区分', 'ERR001')
+    seiban = _mo(ire.get('seiban'))
+    workcd = _mo(ire.get('workcd'))
+    unyo = E20020_unyo(con)
+    ima, _ji = _nichiji(kyou)
+
+    # ── B-1 実績Ｎｏ（修正・削除のとき）
+    moto_rec = None
+    if shori in ('2', '3'):
+        moto_rec = E20020_yomu(con, ire.get('jiskno'), hyo)
+        if moto_rec is None:                           # B-1 ①
+            ng('実績Ｎｏ', 'ERR002')
+        else:
+            seiban = seiban or moto_rec['seiban']
+            workcd = workcd or moto_rec['workcd']
+
+    # ── C-1 製番
+    kagami = None
+    if seiban:
+        kagami = cimdb.q1(con, 'SELECT * FROM %s WHERE %s = ?'
+                          % (Q('AJUGFP'), Q('SEIBAN')), (seiban,))
+        if kagami is None:                             # C-1 ①
+            ng('製番', 'ERR003')
+        elif _mo(dict(kagami).get('JYOKBN')) == '3':   # C-1 ②（状態区分≠3）
+            ng('製番', 'ERR004')
+    # ── C-2 作業コード
+    if workcd:
+        w = cimdb.q1(con, 'SELECT %s AS cd FROM %s WHERE %s = ?'
+                     % (Q('WORKCD'), Q('CSAGMP'), Q('WORKCD')), (workcd,))
+        if w is None:                                  # C-2 ①
+            ng('作業コード', 'ERR005')
+        if workcd[:1] not in ('1', '3'):               # C-2 ②
+            ng('作業コード', 'ERR021')
+
+    # ── D-1 項目指定（画面では追加／修正／取消の操作。試作は行を直に持つ）
+    shitei = _mo(ire.get('koshitei'))
+    if shitei and shitei not in E20020_KOSITEI:        # D-1 ①
+        ng('項目指定', 'ERR006')
+
+    # ── D-3 指示項目
+    kou = [k for k in (ire.get('kou') or [])
+           if _su(k.get('kaishi')) or _su(k.get('shuryo'))]
+    if len(kou) > E20020_SEQ:                          # ＳＥＱは30件まで
+        ng('ＳＥＱ', 'ERR018')
+        kou = kou[:E20020_SEQ]
+    if shori in ('1', '2') and not kou:
+        ng('指示項目', 'ERR019')
+    err_komoku = 0
+    tsukatta = set()
+    for n, k in enumerate(kou, 1):
+        s, e = _su(k.get('kaishi')), _su(k.get('shuryo'))
+        if s == 0:                                     # D-3 ②
+            ng('指示項目 SEQ%d' % n, 'ERR010')
+            err_komoku = err_komoku or s
+            continue
+        if e and s > e:                                # D-3 ①
+            ng('指示項目 SEQ%d' % n, 'ERR008')
+            err_komoku = err_komoku or s
+            continue
+        han = range(s, (e or s) + 1)
+        if any(x in tsukatta for x in han):            # D-3 ③
+            ng('指示項目 SEQ%d' % n, 'ERR011')
+            err_komoku = err_komoku or s
+        tsukatta.update(han)
+        # D-3 ④ 受注（項目）ファイルに存在すること
+        if seiban:
+            for x in han:
+                t = cimdb.q1(con, 'SELECT %s AS k FROM %s WHERE %s = ? AND %s = ?'
+                             % (Q('JYUKOU'), Q('AJUKFP'), Q('SEIBAN'),
+                                Q('JYUKOU')), (seiban, x))
+                if t is None:
+                    ng('指示項目 SEQ%d（項目%d）' % (n, x), 'ERR012')
+                    err_komoku = err_komoku or x
+                    break
+        # D-3 ⑥⑦ 作業コードが新規作図指示のとき
+        if workcd and workcd == unyo['sakuzu_shinki'] and seiban:
+            for x in han:
+                j = cimdb.q1(con, 'SELECT %s AS k FROM %s WHERE %s = ? AND %s = ?'
+                             ' AND %s = ?'
+                             % (Q('KJSKBI'), Q('CJISFP'), Q('SEIBAN'),
+                                Q('KOMOKU'), Q('WORKCD')), (seiban, x, workcd))
+                if j is not None and _su(j['k']) != 0:         # ⑥
+                    ng('指示項目 SEQ%d（項目%d）' % (n, x), 'ERR013')
+                    err_komoku = err_komoku or x
+                    break
+            if _e20020_kasanaru(con, hyo, seiban, workcd, han,
+                                moto_rec['jiskno'] if moto_rec else None):
+                ng('指示項目 SEQ%d' % n, 'ERR024')             # ⑦
+                err_komoku = err_komoku or s
+
+    # ── E-1 期間
+    ok1, hi1 = _hi_tadashii(ire.get('kaishi_hi'))
+    ok2, hi2 = _hi_tadashii(ire.get('shuryo_hi'))
+    if not ok1 or not ok2:                             # E-1 ①
+        ng('期間', 'ERR014')
+    if hi1 and hi2 and hi1 > hi2:                      # E-1 ②
+        ng('期間', 'ERR015')
+    if hi2 and workcd:
+        if workcd == unyo['seizu_kansei']:             # E-1 ③
+            if hi2 != ima:
+                ng('期間（終了）', 'ERR023')
+        elif hi2 > ima:                                # E-1 ④
+            ng('期間（終了）', 'ERR022')
+    # ── E-2 職場
+    jsyok = _mo(ire.get('jsyok'))
+    if jsyok:
+        of = jsyok.ljust(4)
+        s = cimdb.q1(con, 'SELECT %s AS na FROM %s WHERE %s = ? AND %s = ?'
+                     % (Q('BSYNAM'), Q('ASOSMP'), Q('BSYOCD'), Q('TANCD')),
+                     (of[:2], of[2:4]))
+        if s is None:                                  # E-2 ①
+            ng('職場', 'ERR016')
+    elif hi2:                                          # E-2 ②
+        ng('職場', 'ERR017')
+    if shori in ('1', '2') and not (hi1 or hi2 or jsyok
+                                    or _su(ire.get('jkosu'))):
+        ng('期間・職場・実績工数', 'ERR020')
+
+    return {'ayamari': a, 'err_komoku': err_komoku,
+            'atai': {'shori': shori, 'seiban': seiban, 'workcd': workcd,
+                     'kou': kou, 'jsdat': hi1, 'jedat': hi2,
+                     'jsyok': jsyok, 'jkosu': ire.get('jkosu'),
+                     'moto': moto_rec},
+            'unyo': unyo}
+
+
+def _e20020_kasanaru(con, hyo, seiban, workcd, han, nozoku=None):
+    """D-3 ⑦ 設計実績ジャーナルの、実績完了日≠0 のレコードと項目が重なるか。"""
+    Q = cimdb.Q
+    sql = ('SELECT * FROM %s WHERE %s = ? AND %s = ? AND %s <> 0'
+           % (Q(hyo), Q('SEIBAN'), Q('WORKCD'), Q('JEDAT')))
+    for r in cimdb.q(con, sql, (seiban, workcd)):
+        x = dict(r)
+        if nozoku is not None and _su(x['JISKNO']) == _su(nozoku):
+            continue
+        for i in range(1, E20345_TABLE + 1):
+            s = _su(x.get('SKOMOK_%d' % i))
+            e = _su(x.get('EKOMOK_%d' % i))
+            if s == 0 and e == 0:
+                continue
+            for y in range(s, (e or s) + 1):
+                if y in han:
+                    return True
+    return False
+
+
+def E20020_dasu(con, ire, eigcd='', wsid='GAMEN', moto=None, kyou=None):
+    """2.6.1 データ出力処理（登録・更新・削除）。
+
+       **呼ぶ側が必ず ROLLBACK する**（お試し画面のため）。
+
+       C1PS13 2.6.1 のとおり
+         (1)新規 … ①設計実績ジャーナルを出力項目仕様に従って登録する
+                    ②発番ファイルを検索し連番1＋1を設計実績ジャーナルにセット
+                    ③発番ファイルを連番1＋1した値で更新する
+                    （故に画面に表示した実績Ｎｏと更新した実績Ｎｏが違う時がある）
+         (2)修正 … 設計実績ジャーナルを出力項目仕様に従って更新する
+         (3)削除 … 該当する実績Ｎｏのデータを削除する
+       出力項目仕様 C1PS15（設計実績ジャーナル）
+         作図指示Ｎｏ＝ブランク／作成日＝システム日付／更新日＝0／
+         更新時間＝システム時間／端末ＩＤ＝パラメータより
+    """
+    Q = cimdb.Q
+    hyo = moto or E20020_JOURNAL
+    hi, ji = _nichiji(kyou)
+    at = ire['atai'] if 'atai' in ire else ire
+    shori = _mo(at.get('shori'))
+    kou = at.get('kou') or []
+
+    if shori == '3':                                   # 削除
+        no = _su((at.get('moto') or {}).get('jiskno'))
+        c = cimdb.ex(con, 'DELETE FROM %s WHERE %s = ?' % (Q(hyo), Q('JISKNO')),
+                     (no,))
+        return {'shori': '削除', 'jiskno': no, 'kensu': c.rowcount,
+                'nani': '実績Ｎｏ %d を消しました（OUT=0 DLT=%d）' % (no, c.rowcount)}
+
+    retsu = {'SAKSNO': '', 'SEIBAN': at.get('seiban'),
+             'WORKCD': at.get('workcd'), 'JKOSU': _kosu(at.get('jkosu')),
+             'JSDAT': _su(at.get('jsdat')), 'JEDAT': _su(at.get('jedat')),
+             'JSYOK': at.get('jsyok'), 'UPDTIM': ji, 'WSID': wsid}
+    for i in range(1, E20345_TABLE + 1):
+        k = kou[i - 1] if i <= len(kou) else None
+        retsu['SKOMOK_%d' % i] = _su(k.get('kaishi')) if k else 0
+        retsu['EKOMOK_%d' % i] = _su(k.get('shuryo')) if k else 0
+
+    if shori == '2':                                   # 修正
+        no = _su((at.get('moto') or {}).get('jiskno'))
+        retsu['UPDDAY'] = hi
+        sets = ', '.join('%s = ?' % Q(k) for k in retsu)
+        c = cimdb.ex(con, 'UPDATE %s SET %s WHERE %s = ?'
+                     % (Q(hyo), sets, Q('JISKNO')),
+                     tuple(retsu.values()) + (no,))
+        return {'shori': '修正', 'jiskno': no, 'kensu': c.rowcount,
+                'nani': '実績Ｎｏ %d を直しました' % no}
+
+    # 新規 … 発番ファイルから採番して登録、発番ファイルを更新
+    no, ren, h = E20020_tsugi_no(con, eigcd)
+    if no is None:
+        return {'shori': '新規', 'jiskno': None, 'kensu': 0,
+                'nani': '発番ファイルに 発番区分%s・発番コード%s がありません'
+                        % (E20020_HATKBN, eigcd)}
+    retsu['JISKNO'] = no
+    retsu['CRTDAY'] = hi
+    retsu['UPDDAY'] = 0                                # 出力項目仕様 A-11
+    na = ', '.join(Q(k) for k in retsu)
+    ato = ', '.join('?' for _ in retsu)
+    c = cimdb.ex(con, 'INSERT INTO %s (%s) VALUES (%s)' % (Q(hyo), na, ato),
+                 tuple(retsu.values()))
+    cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?'
+             ' WHERE %s = ? AND TRIM(%s) = ?'
+             % (Q(E20020_HATUBAN), Q('RENBAN'), Q('UPDDAY'), Q('UPDTIM'),
+                Q('WSID'), Q('HATKBN'), Q('HATUCD')),
+             (ren, hi, ji, wsid, E20020_HATKBN, _mo(eigcd)))
+    return {'shori': '新規', 'jiskno': no, 'renban': ren, 'kensu': c.rowcount,
+            'nani': '実績Ｎｏ %d で入れました（発番ファイルの連番を %d にしました）'
+                    % (no, ren)}
+
+
+def E20020_gamen(con, ire=None, moto=None, kyou=None):
+    """設計実績入力の画面1枚ぶんを組み立てる。"""
+    ire = dict(ire or {})
+    hyo = moto or E20020_JOURNAL
+    eig = _mo(ire.get('eigcd'))
+    d = {'ire': ire, 'hyo': hyo, 'eigcd': eig,
+         'shori_hyo': E20020_SHORI, 'koshitei_hyo': E20020_KOSITEI,
+         'eigyo': E20020_eigyo(con), 'unyo': E20020_unyo(con),
+         'seq': E20020_SEQ, 'msg': E20020_MSG}
+    d['honntai_kazu'] = _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % cimdb.Q(E20020_JOURNAL))['n'])
+    d['copy_kazu'] = _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % cimdb.Q(E20345_COPY))['n'])
+    if eig:
+        no, ren, h = E20020_tsugi_no(con, eig)
+        d['tsugi_no'], d['tsugi_ren'], d['hatsuban'] = no, ren, h
+    if _mo(ire.get('shori')) in ('2', '3') and _su(ire.get('jiskno')):
+        d['moto'] = E20020_yomu(con, ire.get('jiskno'), hyo)
+    d['midashi'] = E20020_midashi(con, ire.get('seiban') or
+                                  (d.get('moto') or {}).get('seiban', ''),
+                                  ire.get('workcd') or
+                                  (d.get('moto') or {}).get('workcd', ''))
     return d

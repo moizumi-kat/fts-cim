@@ -43,6 +43,13 @@ def _gun(d):
          `SERTBL`（設計配分率ＴＢＬ・12バイト）＝ `SERITU`（4バイト）×3。
          列は `SERITU_1`〜`SERITU_3` に展開されるので、`kaisu` を添えて
          返し、範囲は**展開後の列の位置**から出す（_gun_teigitai）。
+       ■ **集団項目そのものが繰返す**ものも返す（2026-12-24）
+         `TEKARE`（定格エリア・6バイト）× 5 ＝ `TNKKBN`＋`TEIKCD`。
+         原文は `TEKARE OF FTKSML1(IX-01)` と**添字つき**で書く。
+         これまでは `if g.get('kaisu'): continue` で落としていたため
+         「知らない項目 TEKARE」で止まっていた（工程385）。
+         繰返しの回数 `kai` と刻み `kizami`（＝集団項目の長さ）を添えて返し、
+         位置は**展開後の列の位置**から出す（_gun_teigitai）。
        ■ 子に集団項目がある（入れ子）ものは対象外（安全側）
          範囲を推測することになるため。
     """
@@ -61,11 +68,16 @@ def _gun(d):
         # 子に集団項目があるもの（入れ子）は入れない（安全側）
         if any(k['kata'] == 'G' for k in ks):
             continue
+        x = {'na': g['na'], 'ja': g.get('midashi') or '',
+             'ko': [k['na'] for k in ks],
+             'kaisu': {k['na']: k['kaisu'] for k in ks if k.get('kaisu')}}
         if g.get('kaisu'):
-            continue
-        out.append({'na': g['na'], 'ja': g.get('midashi') or '',
-                    'ko': [k['na'] for k in ks],
-                    'kaisu': {k['na']: k['kaisu'] for k in ks if k.get('kaisu')}})
+            # 集団項目そのものが繰返す。刻みは集団項目の長さ。
+            if not g.get('naga'):
+                continue
+            x['kai'] = g['kaisu']
+            x['kizami'] = g['naga']
+        out.append(x)
     return out
 
 

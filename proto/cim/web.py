@@ -513,6 +513,39 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'E20020KO':
+            moto = (request.values.get('moto') or '').strip()
+            if moto not in (casetmod.E20020_JOURNAL, casetmod.E20345_COPY):
+                moto = casetmod.E20020_JOURNAL
+            ire = {'shori': request.values.get('shori') or '1',
+                   'eigcd': request.values.get('eigcd') or '',
+                   'jiskno': request.values.get('jiskno') or '',
+                   'seiban': request.values.get('seiban') or '',
+                   'workcd': request.values.get('workcd') or '',
+                   'koshitei': request.values.get('koshitei') or '',
+                   'kaishi_hi': request.values.get('kaishi_hi') or '',
+                   'shuryo_hi': request.values.get('shuryo_hi') or '',
+                   'jsyok': request.values.get('jsyok') or '',
+                   'jkosu': request.values.get('jkosu') or ''}
+            kou = []
+            for i in range(1, casetmod.E20020_SEQ + 1):
+                kou.append({'kaishi': request.values.get('k%d' % i) or '',
+                            'shuryo': request.values.get('s%d' % i) or ''})
+            ire['kou'] = kou
+            d = casetmod.E20020_gamen(con, ire, moto)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.E20020_shiraberu(con, ire, moto)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.E20020_dasu(
+                            con, d['shirabe'], ire['eigcd'], 'GAMEN', moto)
+                        kekka['ok'] = True
+                        kekka['ato'] = casetmod.E20020_yomu(
+                            con, kekka.get('jiskno'), moto)
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'D20730KP':
             d = casetmod.D20730_hitotoori(con)
         elif j['pgm'] == 'D40210KP':
