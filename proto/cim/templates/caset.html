@@ -1027,4 +1027,142 @@
 </div>
 {% endif %}
 
+
+{% if j.pgm == 'D40010KO' %}
+<div class="card">
+  <div class="sec">完成品出荷指示入力（画面レイアウト B2UI11 のとおり）</div>
+  {% if d.shirabe and d.shirabe.ayamari %}
+  <div class="banner ng" style="margin-bottom:8px">
+    入力項目チェックで {{ d.shirabe.ayamari|length }} 件みつかりました
+    {% if d.shirabe.err_komoku %}（エラー項目 {{ d.shirabe.err_komoku }}）{% endif %}
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban in d.shirabe.ayamari %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] }}
+        {% if d.shirabe.chuki[ban] %}<br><span class="path">{{ d.shirabe.chuki[ban] }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% elif d.shirabe %}
+  <div class="banner" style="margin-bottom:8px">
+    入力項目チェックは通りました。{{ d.msg.MSG010 }}
+    （出す項目 {{ d.shirabe.atai.deta|length }} 件）
+  </div>
+  {% endif %}
+  {% if d.shirabe and d.shirabe.keikoku %}
+  <div class="banner ng" style="margin-bottom:8px">
+    警告（出力は止めません）
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban in d.shirabe.keikoku %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>処理区分</th><td>
+        {% for k, v in d.shori_hyo.items() %}
+        <label><input type="radio" name="shori" value="{{ k }}"
+          {{ 'checked' if d.ire.shori == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td>
+        <th>取消指示書発行</th><td>
+        {% for k, v in d.torisi_hyo.items() %}
+        <label><input type="radio" name="torisi" value="{{ k }}"
+          {{ 'checked' if d.ire.torisi == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}
+        <span class="path">処理区分が 3.取消 のとき入力</span></td></tr>
+      <tr><th>製番</th><td>
+          <input name="seiban" value="{{ d.ire.seiban }}" size="8" maxlength="6" list="reilist66">
+          <datalist id="reilist66">
+            {% for r in d.rei %}<option value="{{ r.seiban }}">{{ r.seiban }}（{{ r.hi }}・{{ r.kazu }}項目）</option>{% endfor %}
+          </datalist></td>
+        <th>出荷予定日</th><td><input name="skydat" value="{{ d.ire.skydat }}" size="10" maxlength="8">
+          <span class="path">ＹＹＭＭＤＤ か ＹＹＹＹＭＭＤＤ。新規・再出荷は当日（{{ d.kyou }}）以降</span></td></tr>
+      <tr><th>件名</th><td>{{ d.midashi.kenmei }}</td>
+        <th>担当営業／仕様</th><td>{{ d.midashi.tantou }}　{{ d.midashi.siyou }}</td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">指示内容（処理区分が 1.新規 か 2.再出荷 のとき）</div>
+    <table class="t">
+      <tr><th>搬入日</th><td><input name="handat" value="{{ d.ire.handat }}" size="10" maxlength="8"></td>
+        <th>搬入時間</th><td><input name="hantim" value="{{ d.ire.hantim }}" size="6" maxlength="4">
+          <span class="path">00:00〜23:59。未入力は9999</span></td></tr>
+      <tr><th>立会検査日</th><td><input name="tacdat" value="{{ d.ire.tacdat }}" size="10" maxlength="8"></td>
+        <th>立会時間</th><td><input name="tactim" value="{{ d.ire.tactim }}" size="6" maxlength="4"></td></tr>
+      <tr><th>数量</th><td><input name="suryo" value="{{ d.ire.suryo }}" size="6" maxlength="4">
+          <span class="path">1以上。取消のときは使わない</span></td>
+        <th>項目指定／ＳＥＱ</th><td>
+        {% for k, v in d.koshitei_hyo.items() %}
+        <label><input type="radio" name="koshitei" value="{{ k }}"
+          {{ 'checked' if d.ire.koshitei == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}
+        <input name="seq" value="{{ d.ire.seq }}" size="4" maxlength="2"></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">指示項目（ＳＥＱ 1〜{{ d.seq }}・開始〜終了）</div>
+    <table class="t">
+      <tr>{% for c in range(3) %}<th>SEQ</th><th>開始</th><th>終了</th>{% endfor %}</tr>
+      {% for r in range(10) %}
+      <tr>
+        {% for c in range(3) %}
+        {% set i = r + 1 + c * 10 %}
+        <td>{{ i }}</td>
+        <td><input name="k{{ i }}" value="{{ d.ire.kou[i-1].kaishi }}" size="5" maxlength="4"></td>
+        <td><input name="s{{ i }}" value="{{ d.ire.kou[i-1].shuryo }}" size="5" maxlength="4"></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:10px">
+      <button class="hb" name="kakunin" value="0">入力項目チェックだけ</button>
+      <button class="hb main" name="kakunin" value="1">確認（データ出力まで）</button>
+    </div>
+  </form>
+</div>
+
+{% if d.shirabe and d.shirabe.atai.deta %}
+<div class="card">
+  <div class="sec">出す行（出力項目仕様 C1PS15 のとおり組み立てたもの）</div>
+  <table class="t">
+    <tr><th class="r">項目</th><th class="r">出荷予定日</th><th>出荷区分</th>
+      <th>ユニットコード</th><th>作業コード</th><th class="path">ユニット（枠{{ d.shirabe.atai.waku }}の予定／実績）</th></tr>
+    {% for x in d.shirabe.atai.deta %}
+    <tr><td class="r">{{ x.komoku }}</td><td class="r">{{ x.skydat }}</td>
+      <td>{{ x.skkbn }}:{{ d.skkbn_hyo[x.skkbn] }}</td>
+      <td>{% for c in x.unitcd %}{{ c }} {% endfor %}</td>
+      <td>{{ x.workcd }}</td>
+      <td class="path">{% for u in x.units %}{{ u.cd }}({{ u.yotei }}/{{ u.jisseki }}) {% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="path" style="margin-top:6px">
+    <b>出荷区分（A-5）</b>＝構成しているユニットの作業完了予定日・実績日が
+    <b>双方とも全て0なら 1 完成品出荷</b>／それ以外は 2 先出し後完成品出荷／
+    ユニット構成がないときは 1。<br>
+    <b>ユニットコード（A-8）</b>＝作業完了予定日＝0 かつ作業完了実績日＝0 のユニットを全て。</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">このとおりに作りました（実データで裏を取ったところ）</div>
+  <ul class="path" style="margin-left:18px">
+    <li><b>出荷・再出荷の作業コードは運用条件ファイルから</b>（仕様書「出荷、再出荷
+      コードは運用条件より」）。いまの値は <b>出荷 {{ d.code['1'] }}／再出荷 {{ d.code['2'] }}</b>
+      （ＪＣＤ２３／ＪＣＤ２４）。画面を開くたび読み直します。</li>
+    <li><b>ユニット管理ファイルの枠9＝出荷・枠10＝再出荷。</b>定義体は12組とも
+      同じ名前なので、`D2011XPO.COB` が ＣＵＮＩＦＬ１(9)→ＳＹＪＳＫ１ に移している
+      ことと、<b>実データ 286件すべてで「出荷指示ファイルのユニットコードの枠9予定日
+      ＝出荷予定日」</b>だったことで裏を取りました（枠10は0件・枠7は1件）。</li>
+    <li><b>取消指示Ｎｏの発番は 発番区分 {{ d.hatkbn }}・発番コードはブランク。</b>
+      発番ファイルのその行の連番と、取消出荷指示ファイルの取消指示Ｎｏの最大が
+      ぴたり一致しました。次に出る番号は <b>{{ d.tsugi_tdenno }}</b>。</li>
+    <li><b>取消は出荷区分 1・2 だけ消します。</b>実データには出荷区分 3
+      （ユニット出荷＝工程67のぶん）が211件あり、これは消しません。</li>
+    <li><b>{{ d.err.ERR021 }}</b>…仕様書 E-3 ⑥には ＥＲＲ０２０ と印字されていますが、
+      その本文は「数量を入力してください」（E-5 ① のもの）で条件に合わないため、
+      ＥＲＲ０２１ を当てています。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

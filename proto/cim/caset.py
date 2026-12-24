@@ -183,6 +183,19 @@ KOUTEI = {
                   'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
                   'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
                   'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表'),
+    66: dict(pgm='D40010KO', nm='完成品出荷指示入力',
+             shurui='nyuryoku',
+             setsu='画面より完成品の出荷指示・再出荷指示・出荷取消を入力する。'
+                   '製番と出荷予定日を決め、項目を開始〜終了で30行まで指定すると、'
+                   '出荷指示ファイル・作業実績ファイル（出荷作業エリア）・'
+                   'ユニット管理ファイル（枠9＝出荷／枠10＝再出荷）・'
+                   '当日出荷指示ジャーナルを一度に更新する。取消は出荷区分1・2の'
+                   '出荷指示を消し、取消指示書を発行するときだけ取消出荷指示'
+                   'ファイルへ回す（取消指示Ｎｏは発番ファイル 区分64）。',
+             moto='C1SS11 プログラム概要定義／C1PS12 モジュール構成図／'
+                  'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
+                  'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
+                  'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表'),
     50: dict(pgm='E20350KO', nm='作図指示取消入力',
              shurui='nyuryoku',
              setsu='画面より作図指示取消情報を入力し、作図指示取消データを'
@@ -2938,3 +2951,604 @@ def E20360KP(con, kyou=None):
     return {'midashi': '作図指示取消プルーフリスト', 'id': 'B20360P1',
             'hi': hi, 'ji': ji, 'gyo': gyo, 'kensu': len(gyo),
             'page': (len(gyo) + 59) // 60 or 1}
+
+
+# ================================================================
+#  D40010KO  完成品出荷指示入力 … 工程66
+# ================================================================
+#   仕様書 Ｄ４００１０ＫＯ（20ページ）
+#     C1SS11 概要／C1PS12 モジュール構成図／C1PS13 処理定義×4／
+#     C1PS14 画面項目仕様×2／C1PS15 出力項目仕様×6／C1PS18 メッセージ×3／
+#     B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表
+#
+#   ■ 処理概要（C1SS11）
+#     ・出荷指示   画面より完成品出荷指示情報を入力し、出荷指示データを作成する。
+#     ・再出荷指示 画面より完成品再出荷指示情報を入力し、出荷指示データを作成する。
+#     ・出荷取消   画面より取消項目番号を入力し、出荷指示データの削除と、
+#                  取消出荷指示データの作成を行う。
+#
+#   ■ 使うファイル
+#     参照  受注（鑑）ＡＪＵＧＦＰ／受注（項目）ＡＪＵＫＦＰ／
+#           組織マスタ ＡＳＯＳＭＰ／仕様マスタ ＡＳＩＹＭＰ／
+#           運用条件ファイル ＡＪＫＮＭＰ
+#     更新  出荷指示ファイル ＣＳＳＪＦＰ／作業実績ファイル ＣＪＩＳＦＰ／
+#           ユニット管理ファイル ＣＵＮＩＦＰ／取消出荷指示ファイル ＣＴＳＪＦＰ／
+#           当日出荷指示ジャーナル ＣＳＳＴＪＰ／発番ファイル ＡＨＡＴＭＰ
+#
+#   ■ 実データで裏を取ったこと
+#     (1) **出荷・再出荷の作業コードは運用条件ファイルから読む**（仕様書の
+#         「出荷、再出荷コードは運用条件より」）。現物は ＪＣＤ２３＝2700（出荷）・
+#         ＪＣＤ２４＝2701（再出荷）。画面を開くたび読み直すので古くならない。
+#     (2) **ユニット管理ファイルの枠9＝出荷・枠10＝再出荷**。
+#         定義体は12組とも同じ名前なので、`D2011XPO.COB` が
+#         `CUNIFL1(9)`→ＳＹＪＳＫ１・`CUNIFL1(10)`→ＳＹＪＳＫ２ に移しているのと、
+#         ＪＣＤ２３／ＪＣＤ２４を続けて読んでいることで裏を取った
+#         （`cim/unit.py` の調べと同じ）。
+#     (3) **取消指示Ｎｏの発番は 発番区分 64・発番コード ブランク**。
+#         発番ファイルの該当行の連番は **2727**、取消出荷指示ファイルの
+#         取消指示Ｎｏの最大も **2727** でぴたり一致した。
+#     (4) 出荷区分には実データに **3** がある（211件）。仕様書の取消は
+#         「出荷区分＝1（完成品）2（先出し後完成品）のデータを削除する」なので、
+#         3（＝ユニット出荷・工程67のぶん）は消さない。
+D40010_SHORI = {'1': '新規', '2': '再出荷', '3': '取消'}
+D40010_TORISI = {'1': 'する', '2': 'しない'}        # 取消指示書発行
+D40010_KOSITEI = {'1': '追加', '2': '修正', '3': '取消'}
+D40010_SKKBN = {'1': '完成品出荷', '2': '先出し後完成品出荷',
+                '3': 'ユニット出荷（工程67のぶん・ここでは消さない）'}
+D40010_SEQ = 30
+D40010_WAKU = {'1': 9, '2': 10}     # 処理区分→ユニット管理の枠（9＝出荷・10＝再出荷）
+D40010_HATKBN = '64'                # 取消指示Ｎｏの発番区分（発番コードはブランク）
+D40010_SIJI = 'CSSJFP'              # 出荷指示ファイル
+D40010_TORI = 'CTSJFP'              # 取消出荷指示ファイル
+D40010_TOJITSU = 'CSSTJP'           # 当日出荷指示ジャーナル
+D40010_JISSEKI = 'CJISFP'           # 作業実績ファイル
+D40010_UNIT = 'CUNIFP'              # ユニット管理ファイル
+D40010_HATUBAN = 'AHATMP'           # 発番ファイル
+D40010_KESU_SKKBN = ('1', '2')      # 取消で消す出荷区分
+D40010_DTKBN = {'1': '1', '2': '2', '3': '3'}   # 処理区分→当日ジャーナルのデータ区分
+
+D40010_ERR = {
+    'ERR001': '処理区分が誤っています。',
+    'ERR002': '取消指示書発行区分が誤っています。',
+    'ERR003': '該当製番が受注データに存在しません。',
+    'ERR004': '該当製番は受注取消になっています。',
+    'ERR005': '日付に誤りがあります。',
+    'ERR006': '当日以前の日付は入力できません。',
+    'ERR007': '時間に誤りがあります。',
+    'ERR008': '項目指定に誤りがあります。',
+    'ERR009': 'ＳＥＱ指定に誤りがあります。',
+    'ERR010': '開始項目が終了項目より大きくなっています。',
+    'ERR011': '開始項目と終了項目に同じ項目Ｎｏは入力できません。'
+              '開始項目だけを入力してください。',
+    'ERR012': '開始項目が入力されていません。',
+    'ERR013': 'その項目は既に入力されています。',
+    'ERR014': '入力された項目は取消になっています。',
+    'ERR015': '入力された日付に既に出荷指示データが存在します。',
+    'ERR016': '出荷中止済の項目です。新規出荷として指示できません。',
+    'ERR017': 'その項目には完成品指示が存在します。',
+    'ERR018': '出荷中止項目です。再出荷として指示できません。',
+    'ERR019': '完成品出荷指示データが存在しません。',
+    'ERR020': '数量を入力してください',
+    'ERR021': 'ＳＥＱが３０件になりましたので追加はできません',
+    'ERR022': '該当項目は受注データに存在しません',
+    'ERR023': '項目が指示されていません',
+    'WRN001': '受注数量をオーバーしています。',
+}
+D40010_MSG = {
+    'MSG001': '処理区分を入力してください',
+    'MSG002': '取消指示書発行を入力してください',
+    'MSG003': '製番と出荷予定日を入力してください',
+    'MSG004': '指示内容を入力してください',
+    'MSG005': '項目指定を入力してください',
+    'MSG006': 'ＳＥＱを入力してください',
+    'MSG007': '指示項目と数量を入力してください',
+    'MSG008': '指示項目を入力してください',
+    'MSG009': '指示項目を取消します。確認してください',
+    'MSG010': '確認してください',
+}
+#   画面項目仕様 E-3 ⑥「追加件数は30件以内であること」には ＥＲＲ０２０ と
+#   印字されているが、ＥＲＲ０２０の本文は「数量を入力してください」で
+#   （E-5 ① にも同じ番号が振ってある）、条件に合わない。
+#   本文が合う ＥＲＲ０２１「ＳＥＱが３０件になりましたので追加はできません」を当てた。
+D40010_E3_6_CHUKI = ('仕様書 C1PS14 の E-3 ⑥には ＥＲＲ０２０ と印字されていますが、'
+                     'ＥＲＲ０２０の本文「数量を入力してください」は E-5 ① の'
+                     'もので条件に合わないため、ＥＲＲ０２１'
+                     '「ＳＥＱが３０件になりましたので追加はできません」を当てています。')
+
+
+def D40010_unyo_code(con):
+    """運用条件ファイルの ＪＣＤ２３（出荷）・ＪＣＤ２４（再出荷）作業コード。"""
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT %s AS a, %s AS b FROM %s'
+                 % (Q('JCD23'), Q('JCD24'), Q(UNYO)))
+    return {'1': _mo(r['a']) if r else '', '2': _mo(r['b']) if r else '',
+            '3': ''}
+
+
+def _d40010_hi(v):
+    """日付チェック関数（ＹＹＭＭＤＤ／ＹＹＹＹＭＭＤＤ）。だめなら None。"""
+    s = _mo(v)
+    if not s or _su(s) == 0:
+        return 0
+    if len(s) == 6:
+        y = _su(s[:2])
+        s = '%04d%s' % (1900 + y if y >= 90 else 2000 + y, s[2:])
+    if len(s) != 8:
+        return None
+    y, m, d = _su(s[:4]), _su(s[4:6]), _su(s[6:8])
+    try:
+        datetime.date(y, m, d)
+    except ValueError:
+        return None
+    return y * 10000 + m * 100 + d
+
+
+def _d40010_jikan(v):
+    """時間チェック（00:00〜23:59）。未入力は 9999。だめなら None。"""
+    s = _mo(v)
+    if not s:
+        return 9999
+    n = _su(s)
+    if n == 9999:
+        return 9999
+    if 0 <= n // 100 <= 23 and 0 <= n % 100 <= 59:
+        return n
+    return None
+
+
+def D40010_unit_jyokyo(con, seiban, komoku, waku):
+    """ユニット管理ファイルの、この製番・項目のユニットと出荷枠の日付。"""
+    Q = cimdb.Q
+    out = []
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS yo, %s AS ji FROM %s'
+                     ' WHERE TRIM(%s) = ? AND %s = ? ORDER BY %s'
+                     % (Q('UNITCD'), Q('WYOTEI_%d' % waku),
+                        Q('WKANBI_%d' % waku), Q(D40010_UNIT),
+                        Q('SEIBAN'), Q('KOMOKU'), Q('UNITCD')),
+                     (_mo(seiban), _su(komoku))):
+        out.append({'cd': _mo(r['cd']), 'yotei': _su(r['yo']),
+                    'jisseki': _su(r['ji'])})
+    return out
+
+
+def D40010_shukka_kbn(units):
+    """出力項目仕様 A-5 出荷区分。
+
+      構成しているユニットの作業完了予定日（出荷予定日）・作業完了実績日
+      （出荷実績日）を見て、**双方とも全てのユニットが0のときは 1 完成品出荷**、
+      それ以外は 2 先出し後完成品出荷。ユニット構成がないときは 1。
+    """
+    if not units:
+        return '1'
+    if all(u['yotei'] == 0 and u['jisseki'] == 0 for u in units):
+        return '1'
+    return '2'
+
+
+def D40010_unitcd(units):
+    """出力項目仕様 A-8 ユニットコード。
+
+      構成しているユニットで作業完了予定日＝0 かつ作業完了実績日＝0 のものを
+      全てセットする（最高10件）。
+    """
+    return [u['cd'] for u in units
+            if u['yotei'] == 0 and u['jisseki'] == 0][:10]
+
+
+def D40010_siji_aru(con, seiban, komoku, hi=None):
+    """出荷指示ファイルに、この製番・項目（・出荷予定日）の行があるか。"""
+    Q = cimdb.Q
+    w = 'TRIM(%s) = ? AND %s = ?' % (Q('SEIBAN'), Q('KOMOKU'))
+    h = [_mo(seiban), _su(komoku)]
+    if hi is not None:
+        w += ' AND %s = ?' % Q('SKYDAT')
+        h.append(_su(hi))
+    return list(cimdb.q(con, 'SELECT * FROM %s WHERE %s'
+                        % (Q(D40010_SIJI), w), tuple(h)))
+
+
+def D40010_jisseki(con, seiban, komoku, workcd):
+    """作業実績ファイルの1行（製番＋項目＋作業コード）。"""
+    Q = cimdb.Q
+    return cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                    ' AND TRIM(%s) = ?'
+                    % (Q(D40010_JISSEKI), Q('SEIBAN'), Q('KOMOKU'),
+                       Q('WORKCD')),
+                    (_mo(seiban), _su(komoku), _mo(workcd)))
+
+
+def D40010_rei(con, kazu=12):
+    """画面の練習用に、出荷指示が入っている製番・出荷予定日をいくつか。"""
+    Q = cimdb.Q
+    sql = ('SELECT %s AS s, %s AS h, COUNT(*) AS n FROM %s'
+           ' GROUP BY %s, %s ORDER BY %s DESC'
+           % (Q('SEIBAN'), Q('SKYDAT'), Q(D40010_SIJI), Q('SEIBAN'),
+              Q('SKYDAT'), Q('SKYDAT')))
+    out = []
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu)):
+        out.append({'seiban': _mo(r['s']), 'hi': _su(r['h']),
+                    'kazu': _su(r['n'])})
+    return out
+
+
+def D40010_shiraberu(con, ire, kyou=None):
+    """画面の入力をひととおり調べる（C1PS14 のとおり）。"""
+    Q = cimdb.Q
+    ire = dict(ire or {})
+    a = []
+    chuki = {}
+
+    def ng(ran, ban, me=''):
+        a.append((ran, ban))
+        if me:
+            chuki[ban] = me
+
+    hi_kyou, _ji = _nichiji(kyou)
+    shori = _mo(ire.get('shori'))
+    torisi = _mo(ire.get('torisi'))
+    seiban = _mo(ire.get('seiban'))
+
+    #   A-3 処理区分（1・2・3）
+    if shori not in D40010_SHORI:
+        ng('処理区分', 'ERR001')
+    #   B-1 取消指示書発行（処理区分が3のとき入力・1か2）
+    if shori == '3' and torisi not in D40010_TORISI:
+        ng('取消指示書発行', 'ERR002')
+    #   C-1 製番
+    kami = E20030_kami(con, seiban) if seiban else None
+    if not kami:
+        ng('製番', 'ERR003')
+    elif _mo(kami['JYOKBN']) == E20350_TORIKESI:
+        ng('製番', 'ERR004')
+    #   C-2 出荷予定日
+    hi = _d40010_hi(ire.get('skydat'))
+    if hi is None:
+        ng('出荷予定日', 'ERR005')
+        hi = 0
+    elif shori in ('1', '2') and hi < hi_kyou:
+        ng('出荷予定日', 'ERR006')
+    #   D-1〜D-4 搬入日・搬入時間・立会検査日・立会時間（処理区分1・2のとき）
+    handat = hantim = tacdat = tactim = 0
+    if shori in ('1', '2'):
+        handat = _d40010_hi(ire.get('handat'))
+        if handat is None:
+            ng('搬入日', 'ERR005')
+            handat = 0
+        hantim = _d40010_jikan(ire.get('hantim'))
+        if hantim is None:
+            ng('搬入時間', 'ERR007')
+            hantim = 9999
+        tacdat = _d40010_hi(ire.get('tacdat'))
+        if tacdat is None:
+            ng('立会検査日', 'ERR005')
+            tacdat = 0
+        tactim = _d40010_jikan(ire.get('tactim'))
+        if tactim is None:
+            ng('立会時間', 'ERR007')
+            tactim = 9999
+    #   E-1 項目指定
+    koshitei = _mo(ire.get('koshitei'))
+    if koshitei not in D40010_KOSITEI:
+        ng('項目指定', 'ERR008')
+    #   E-2 ＳＥＱ（項目指定が2・3のとき）
+    kou = list(ire.get('kou') or [])
+    sumi = [i + 1 for i, k in enumerate(kou) if _mo(k.get('kaishi'))]
+    if koshitei in ('2', '3') and _su(ire.get('seq')) not in sumi:
+        ng('ＳＥＱ', 'ERR009')
+    #   E-5 数量（取消のときは非入力。1以上であること）
+    suryo = _su(ire.get('suryo'))
+    if shori != '3' and suryo < 1:
+        ng('数量', 'ERR020')
+
+    waku = D40010_WAKU.get(shori, 9)
+    code = D40010_unyo_code(con)
+    deta, mita, err_komoku, keikoku = [], set(), None, []
+    #   E-3 指示項目（項目指定が1・2のとき入力）
+    for i, k in enumerate(kou, 1):
+        kai, syu = _mo(k.get('kaishi')), _mo(k.get('shuryo'))
+        if not kai and not syu:
+            continue
+        #   ② 開始項目 ≠ ブランク
+        if not kai:
+            ng('ＳＥＱ%d の開始項目' % i, 'ERR012')
+            err_komoku = err_komoku or syu
+            continue
+        ka, sy = _su(kai), _su(syu)
+        #   ① 開始項目 ＜ 終了項目
+        if sy and ka > sy:
+            ng('ＳＥＱ%d の項目' % i, 'ERR010')
+            err_komoku = err_komoku or kai
+            continue
+        if sy and ka == sy:
+            ng('ＳＥＱ%d の項目' % i, 'ERR011')
+            err_komoku = err_komoku or kai
+            continue
+        for n in range(ka, (sy or ka) + 1):
+            #   ③ 入力済の項目と重複しない
+            if n in mita:
+                ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR013')
+                err_komoku = err_komoku or n
+                continue
+            mita.add(n)
+            #   ④ 受注（項目）ファイルに存在する／1・2のとき取消でない
+            kr = E20030_komoku(con, seiban, n) if kami else None
+            if not kr:
+                ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR022')
+                err_komoku = err_komoku or n
+                continue
+            if shori in ('1', '2') and (_su(kr['TRIDAY'])
+                                        or _mo(kr['DELFLG']) == '1'):
+                ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR014')
+                err_komoku = err_komoku or n
+                continue
+            jr = D40010_jisseki(con, seiban, n, code.get(shori, ''))
+            if shori in ('1', '2'):
+                #   ⑤ 製番・項目・出荷予定日で出荷指示データがないこと
+                if D40010_siji_aru(con, seiban, n, hi):
+                    ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR015')
+                    err_komoku = err_komoku or n
+                    continue
+            if shori == '1':
+                #   ⑦ 作業実績データが存在するとき、完了実績日＝0
+                if jr and _su(jr['KJSKBI']):
+                    ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR016')
+                    err_komoku = err_komoku or n
+                    continue
+                #   ⑧ 作業実績データが存在するとき、完了予定日＝0
+                if jr and _su(jr['KYOTEI']):
+                    ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR017')
+                    err_komoku = err_komoku or n
+                    continue
+            elif shori == '2':
+                #   ⑨ 作業実績データが存在して、完了実績日≠0 または 完了予定日≠0
+                if not jr or not (_su(jr['KJSKBI']) or _su(jr['KYOTEI'])):
+                    ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR018')
+                    err_komoku = err_komoku or n
+                    continue
+            else:
+                #   ⑩ 製番・項目・出荷予定日で完成品出荷指示が存在すること
+                kesu = [x for x in D40010_siji_aru(con, seiban, n, hi)
+                        if _mo(x['SKKBN']) in D40010_KESU_SKKBN]
+                if not kesu:
+                    ng('ＳＥＱ%d の項目 %d' % (i, n), 'ERR019')
+                    err_komoku = err_komoku or n
+                    continue
+            #   E-5 ② 受注（項目）の数量 − 作業実績の出荷済数 より小さいこと
+            if shori in ('1', '2'):
+                nokori = _su(kr['SURYO']) - _su(jr['SUMISU'] if jr else 0)
+                if suryo > nokori:
+                    keikoku.append(('ＳＥＱ%d の項目 %d（残り %d）' % (i, n, nokori),
+                                    'WRN001'))
+            u = D40010_unit_jyokyo(con, seiban, n, waku)
+            deta.append({'seiban': seiban, 'komoku': n, 'skydat': hi,
+                         'units': u, 'skkbn': D40010_shukka_kbn(u),
+                         'unitcd': D40010_unitcd(u), 'workcd': code.get(shori, ''),
+                         'kr': kr})
+    #   ⑥ 追加件数は30件以内であること（仕様書は ERR020 と印字・下の註参照）
+    if shori == '1' and len(deta) > D40010_SEQ:
+        ng('指示項目', 'ERR021', D40010_E3_6_CHUKI)
+    if not deta and not a:
+        ng('指示項目', 'ERR023')
+    return {'ayamari': a, 'chuki': chuki, 'keikoku': keikoku,
+            'kami': kami, 'err_komoku': err_komoku,
+            'atai': {'shori': shori, 'torisi': torisi, 'seiban': seiban,
+                     'skydat': hi, 'handat': handat, 'hantim': hantim,
+                     'tacdat': tacdat, 'tactim': tactim, 'suryo': suryo,
+                     'waku': waku, 'workcd': code.get(shori, ''),
+                     'deta': deta}}
+
+
+def D40010_tsugi_tdenno(con):
+    """発番ファイル（区分64・コードはブランク）の次の取消指示Ｎｏ。"""
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT %s AS r FROM %s WHERE TRIM(%s) = ?'
+                 ' AND TRIM(%s) = %s'
+                 % (Q('RENBAN'), Q(D40010_HATUBAN), Q('HATKBN'),
+                    Q('HATUCD'), "''"), (D40010_HATKBN,))
+    return (_su(r['r']) + 1) if r else None
+
+
+def D40010_dasu(con, shirabe, wsid='GAMEN', kyou=None):
+    """2・6・1 データ出力処理。処理区分で3通り（新規／再出荷／取消）。"""
+    Q = cimdb.Q
+    if shirabe['ayamari']:
+        raise ValueError('誤りがあるので出力しません')
+    at = shirabe['atai']
+    hi, ji = _nichiji(kyou)
+    shori, waku, workcd = at['shori'], at['waku'], at['workcd']
+    out = dlt = jup = uup = tout = tjout = tjdlt = 0
+    tdenno = None
+
+    for x in at['deta']:
+        sb, km, sky = x['seiban'], x['komoku'], x['skydat']
+        if shori in ('1', '2'):
+            #   出荷指示ファイル（データ追加あり）
+            cimdb.ex(con, 'INSERT INTO %s (%s) VALUES (%s)'
+                     % (Q(D40010_SIJI),
+                        ', '.join(Q(c) for c in (
+                            'SKYDAT', 'SEIBAN', 'KOMOKU', 'SRKBN', 'SKKBN',
+                            'KMSYOK', 'SURYO', 'HANDAT', 'HANTIM', 'TACDAT',
+                            'TACTIM', 'SHAKOF', 'JNYUF', 'CRTDAY', 'UPDDAY',
+                            'UPDTIM', 'WSID')
+                            + tuple('UNITCD_%d' % i for i in range(1, 11))),
+                        ', '.join('?' for _ in range(27))),
+                     (sky, sb, km, shori, x['skkbn'], '', at['suryo'],
+                      at['handat'], at['hantim'], at['tacdat'], at['tactim'],
+                      '', '', hi, 0, ji, wsid)
+                     + tuple((x['unitcd'] + [''] * 10)[:10]))
+            out += 1
+            #   作業実績ファイル（出荷／再出荷作業エリアの完了予定日）
+            jup += _d40010_jisseki_upd(con, sb, km, workcd, sky, hi, ji, wsid)
+            #   ユニット管理ファイル（作業完了予定日＝0 かつ実績日＝0 のものだけ）
+            uup += _d40010_unit_upd(con, sb, km, waku, x['unitcd'], sky,
+                                    hi, ji, wsid)
+            #   当日出荷指示ジャーナル
+            cimdb.ex(con, 'INSERT INTO %s (%s, %s, %s, %s, %s, %s, %s,'
+                     ' %s, %s, %s, %s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                     % (Q(D40010_TOJITSU), Q('SKYDAT'), Q('SEIBAN'),
+                        Q('KOMOKU'), Q('DTKBN'), Q('SKKBN'), Q('TACDAT'),
+                        Q('TACTIM'), Q('CRTDAY'), Q('UPDDAY'), Q('UPDTIM'),
+                        Q('WSID')),
+                     (sky, sb, km, D40010_DTKBN[shori], '1', at['tacdat'],
+                      at['tactim'], hi, 0, ji, wsid))
+            tjout += 1
+        else:
+            #   ③ 取消：出荷区分＝1・2 のデータを削除し、取消出荷指示へ回す
+            kesu = [r for r in D40010_siji_aru(con, sb, km, sky)
+                    if _mo(r['SKKBN']) in D40010_KESU_SKKBN]
+            for r in kesu:
+                if at['torisi'] == '1':
+                    if tdenno is None:
+                        tdenno = D40010_tsugi_tdenno(con)
+                    if tdenno is None:
+                        raise ValueError('発番ファイルに 発番区分 %s の行が'
+                                         'ありません' % D40010_HATKBN)
+                    cimdb.ex(con, 'INSERT INTO %s (%s) VALUES (%s)'
+                             % (Q(D40010_TORI),
+                                ', '.join(Q(c) for c in (
+                                    'TDENNO', 'SKYDAT', 'SEIBAN', 'KOMOKU',
+                                    'SRKBN', 'SKKBN', 'KMSYOK', 'SURYO',
+                                    'HANDAT', 'HANTIM', 'TACDAT', 'TACTIM',
+                                    'SHAKOF', 'JNYUF', 'CRTDAY', 'UPDDAY',
+                                    'UPDTIM', 'WSID')
+                                    + tuple('UNITCD_%d' % i
+                                            for i in range(1, 11))),
+                                ', '.join('?' for _ in range(28))),
+                             (tdenno, _su(r['SKYDAT']), _mo(r['SEIBAN']),
+                              _su(r['KOMOKU']), _mo(r['SRKBN']),
+                              _mo(r['SKKBN']), _mo(r['KMSYOK']),
+                              _su(r['SURYO']), _su(r['HANDAT']),
+                              _su(r['HANTIM']), _su(r['TACDAT']),
+                              _su(r['TACTIM']), '', '', hi, 0, ji, wsid)
+                             + tuple(_mo(r['UNITCD_%d' % i])
+                                     for i in range(1, 11)))
+                    tout += 1
+                    tdenno += 1
+                #   消した行の処理区分で、出荷／再出荷どちらの枠を戻すか決まる
+                w = D40010_WAKU.get(_mo(r['SRKBN']), 9)
+                wc = D40010_unyo_code(con).get(_mo(r['SRKBN']), '')
+                jup += _d40010_jisseki_upd(con, sb, km, wc, 0, hi, ji, wsid)
+                uup += _d40010_unit_upd(
+                    con, sb, km, w,
+                    [_mo(r['UNITCD_%d' % i]) for i in range(1, 11)
+                     if _mo(r['UNITCD_%d' % i])], 0, hi, ji, wsid, torikesi=True)
+                c = cimdb.ex(con, 'DELETE FROM %s WHERE %s = ? AND TRIM(%s) = ?'
+                             ' AND %s = ? AND TRIM(%s) = ?'
+                             % (Q(D40010_SIJI), Q('SKYDAT'), Q('SEIBAN'),
+                                Q('KOMOKU'), Q('SKKBN')),
+                             (sky, sb, km, _mo(r['SKKBN'])))
+                dlt += c.rowcount
+            #   当日出荷指示ジャーナル：あれば消す、無ければ取消で出す
+            c = cimdb.ex(con, 'DELETE FROM %s WHERE %s = ? AND TRIM(%s) = ?'
+                         ' AND %s = ?'
+                         % (Q(D40010_TOJITSU), Q('SKYDAT'), Q('SEIBAN'),
+                            Q('KOMOKU')), (sky, sb, km))
+            if c.rowcount:
+                tjdlt += c.rowcount
+            else:
+                cimdb.ex(con, 'INSERT INTO %s (%s, %s, %s, %s, %s, %s, %s,'
+                         ' %s, %s, %s, %s)'
+                         ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                         % (Q(D40010_TOJITSU), Q('SKYDAT'), Q('SEIBAN'),
+                            Q('KOMOKU'), Q('DTKBN'), Q('SKKBN'), Q('TACDAT'),
+                            Q('TACTIM'), Q('CRTDAY'), Q('UPDDAY'), Q('UPDTIM'),
+                            Q('WSID')),
+                         (sky, sb, km, '3', '1', 0, 9999, hi, 0, ji, wsid))
+                tjout += 1
+    if tdenno is not None:
+        cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?'
+                 ' WHERE TRIM(%s) = ? AND TRIM(%s) = %s'
+                 % (Q(D40010_HATUBAN), Q('RENBAN'), Q('UPDDAY'), Q('UPDTIM'),
+                    Q('WSID'), Q('HATKBN'), Q('HATUCD'), "''"),
+                 (tdenno - 1, hi, ji, wsid, D40010_HATKBN))
+    nani = []
+    if out:
+        nani.append('出荷指示ファイルへ %d件 追加' % out)
+    if dlt:
+        nani.append('出荷指示ファイルから %d件 削除' % dlt)
+    if tout:
+        nani.append('取消出荷指示ファイルへ %d件（取消指示Ｎｏ %d〜）'
+                    % (tout, tdenno - tout))
+    nani.append('作業実績ファイル %d件 更新／ユニット管理ファイル %d件 更新'
+                % (jup, uup))
+    if tjout or tjdlt:
+        nani.append('当日出荷指示ジャーナル 追加%d件・削除%d件' % (tjout, tjdlt))
+    return {'out': out, 'dlt': dlt, 'tori': tout, 'jisseki': jup,
+            'unit': uup, 'tojitsu_out': tjout, 'tojitsu_dlt': tjdlt,
+            'tdenno': tdenno, 'nani': '／'.join(nani)}
+
+
+def _d40010_jisseki_upd(con, seiban, komoku, workcd, kanryo, hi, ji, wsid):
+    """作業実績ファイルの出荷（再出荷）作業エリアの完了予定日を入れる。
+
+      出力項目仕様（作業実績ファイル）：
+        C-1 着手予定日 … 新規／再出荷／取消 とも更新しない
+        C-2 完了予定日 … 新規・再出荷＝画面の出荷予定日／取消＝0
+    """
+    Q = cimdb.Q
+    if not _mo(workcd):
+        return 0
+    c = cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?'
+                 ' WHERE TRIM(%s) = ? AND %s = ? AND TRIM(%s) = ?'
+                 % (Q(D40010_JISSEKI), Q('KYOTEI'), Q('UPDDAY'), Q('UPDTIM'),
+                    Q('WSID'), Q('SEIBAN'), Q('KOMOKU'), Q('WORKCD')),
+                 (_su(kanryo), hi, ji, wsid, _mo(seiban), _su(komoku),
+                  _mo(workcd)))
+    if c.rowcount:
+        return c.rowcount
+    #   データ追加あり（無ければ作る）
+    cimdb.ex(con, 'INSERT INTO %s (%s, %s, %s, %s, %s, %s, %s)'
+             ' VALUES (?, ?, ?, ?, ?, ?, ?)'
+             % (Q(D40010_JISSEKI), Q('SEIBAN'), Q('KOMOKU'), Q('WORKCD'),
+                Q('KYOTEI'), Q('CRTDAY'), Q('UPDTIM'), Q('WSID')),
+             (_mo(seiban), _su(komoku), _mo(workcd), _su(kanryo), hi, ji,
+              wsid))
+    return 1
+
+
+def _d40010_unit_upd(con, seiban, komoku, waku, unitcd, kanryo, hi, ji, wsid,
+                     torikesi=False):
+    """ユニット管理ファイルの出荷（再出荷）枠の作業完了予定日を入れる。
+
+      新規・再出荷：作業完了予定日＝0 かつ作業完了実績日＝0 のユニットだけ。
+      取消：出荷指示ファイルにセットされていたユニットだけ（日付は0に戻す）。
+    """
+    Q = cimdb.Q
+    n = 0
+    for cd in unitcd:
+        if not _mo(cd):
+            continue
+        w = ('TRIM(%s) = ? AND %s = ? AND TRIM(%s) = ?'
+             % (Q('SEIBAN'), Q('KOMOKU'), Q('UNITCD')))
+        h = [_mo(seiban), _su(komoku), _mo(cd)]
+        if not torikesi:
+            w += ' AND %s = 0 AND %s = 0' % (Q('WYOTEI_%d' % waku),
+                                             Q('WKANBI_%d' % waku))
+        c = cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?'
+                     ' WHERE %s' % (Q(D40010_UNIT), Q('WYOTEI_%d' % waku),
+                                    Q('UPDDAY'), Q('UPDTIM'), Q('WSID'), w),
+                     tuple([_su(kanryo), hi, ji, wsid] + h))
+        n += c.rowcount
+    return n
+
+
+def D40010_gamen(con, ire=None, kyou=None):
+    """完成品出荷指示入力の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    code = D40010_unyo_code(con)
+    d = {'ire': ire, 'shori_hyo': D40010_SHORI, 'torisi_hyo': D40010_TORISI,
+         'koshitei_hyo': D40010_KOSITEI, 'skkbn_hyo': D40010_SKKBN,
+         'seq': D40010_SEQ, 'err': D40010_ERR, 'msg': D40010_MSG,
+         'rei': D40010_rei(con), 'kyou': hi, 'code': code,
+         'waku': D40010_WAKU, 'hatkbn': D40010_HATKBN,
+         'tsugi_tdenno': D40010_tsugi_tdenno(con)}
+    seiban = _mo(ire.get('seiban'))
+    kami = E20030_kami(con, seiban) if seiban else None
+    d['kami'] = kami
+    d['midashi'] = E20350_midashi(con, seiban, '') if kami else {}
+    d['ima'] = D40010_siji_aru(con, seiban, _su(ire.get('miru_komoku'))) \
+        if (kami and _mo(ire.get('miru_komoku'))) else []
+    d['siji_kazu'] = _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % cimdb.Q(D40010_SIJI))['n'])
+    return d

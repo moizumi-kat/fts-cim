@@ -513,6 +513,36 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'D40010KO':
+            ire = {'shori': request.values.get('shori') or '1',
+                   'torisi': request.values.get('torisi') or '2',
+                   'seiban': request.values.get('seiban') or '',
+                   'skydat': request.values.get('skydat') or '',
+                   'handat': request.values.get('handat') or '',
+                   'hantim': request.values.get('hantim') or '',
+                   'tacdat': request.values.get('tacdat') or '',
+                   'tactim': request.values.get('tactim') or '',
+                   'koshitei': request.values.get('koshitei') or '1',
+                   'seq': request.values.get('seq') or '',
+                   'suryo': request.values.get('suryo') or '1',
+                   'miru_komoku': request.values.get('miru_komoku') or ''}
+            kou = []
+            for i in range(1, casetmod.D40010_SEQ + 1):
+                kou.append({'kaishi': request.values.get('k%d' % i) or '',
+                            'shuryo': request.values.get('s%d' % i) or ''})
+            ire['kou'] = kou
+            d = casetmod.D40010_gamen(con, ire)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.D40010_shiraberu(con, ire)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.D40010_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'E20350KO':
             ire = {'saksno': request.values.get('saksno') or '',
                    'koshitei': request.values.get('koshitei') or '1',

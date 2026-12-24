@@ -773,7 +773,176 @@ def main():
          _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
                       % Q(caset.E20350_TORI))['n']), mae)
 
-    print('■ 12 工程との結びつき')
+    print('■ 12 D40010KO 完成品出荷指示入力（工程66）')
+    code = caset.D40010_unyo_code(con)
+    miru('出荷の作業コードは運用条件のＪＣＤ２３', bool(code['1']), True)
+    miru('再出荷の作業コードは運用条件のＪＣＤ２４', bool(code['2']), True)
+    print('      いまの値 … 出荷 %s ／ 再出荷 %s' % (code['1'], code['2']))
+
+    #   ★ ユニット管理ファイルの枠9＝出荷 を実データで裏取り
+    #     出荷指示ファイルのユニットコードの、枠Ｎの作業完了予定日が
+    #     出荷予定日と一致するか、枠を変えて数える。
+    kazoe = {}
+    for w in (7, 9, 10):
+        at = ch = 0
+        for r in cimdb.q(con, "SELECT * FROM %s WHERE TRIM(%s) = '1'"
+                         % (Q(caset.D40010_SIJI), Q('SRKBN'))):
+            cds = [_mo(r['UNITCD_%d' % i]) for i in range(1, 11)]
+            cds = [c for c in cds if c]
+            if not cds:
+                continue
+            u = {x['cd']: x for x in caset.D40010_unit_jyokyo(
+                con, r['SEIBAN'], r['KOMOKU'], w)}
+            if all(c in u and u[c]['yotei'] == _su(r['SKYDAT']) for c in cds):
+                at += 1
+            else:
+                ch += 1
+        kazoe[w] = (at, ch)
+    miru('枠9（出荷）は全件が出荷予定日と一致', kazoe[9][1], 0)
+    miru('枠9 の一致件数は200件以上', kazoe[9][0] > 200, True)
+    miru('枠10（再出荷）では一致しない', kazoe[10][0], 0)
+    miru('枠7（組立）でもほとんど一致しない', kazoe[7][0] <= 1, True)
+    print('      枠9 %s ／ 枠10 %s ／ 枠7 %s （一致, 違い）'
+          % (kazoe[9], kazoe[10], kazoe[7]))
+
+    #   ★ 取消指示Ｎｏの発番（区分64・コードはブランク）
+    hr = cimdb.q1(con, "SELECT %s AS r FROM %s WHERE TRIM(%s) = ?"
+                  " AND TRIM(%s) = ''"
+                  % (Q('RENBAN'), Q(caset.D40010_HATUBAN), Q('HATKBN'),
+                     Q('HATUCD')), (caset.D40010_HATKBN,))
+    mx = cimdb.q1(con, 'SELECT MAX(%s) AS m FROM %s'
+                  % (Q('TDENNO'), Q(caset.D40010_TORI)))
+    miru('発番ファイルに 区分64・コード空 の行がある', bool(hr), True)
+    miru('その連番＝取消出荷指示ファイルの取消指示Ｎｏの最大',
+         _su(hr['r']) if hr else -1, _su(mx['m']))
+    miru('次に出る取消指示Ｎｏ', caset.D40010_tsugi_tdenno(con),
+         _su(mx['m']) + 1)
+
+    #   出荷区分（A-5）とユニットコード（A-8）
+    miru('ユニット構成が無ければ 1 完成品出荷',
+         caset.D40010_shukka_kbn([]), '1')
+    zero = [{'cd': '12', 'yotei': 0, 'jisseki': 0},
+            {'cd': '60', 'yotei': 0, 'jisseki': 0}]
+    miru('全部0なら 1 完成品出荷', caset.D40010_shukka_kbn(zero), '1')
+    ichibu = [{'cd': '12', 'yotei': 20260101, 'jisseki': 0},
+              {'cd': '60', 'yotei': 0, 'jisseki': 0}]
+    miru('1つでも0でなければ 2 先出し後完成品出荷',
+         caset.D40010_shukka_kbn(ichibu), '2')
+    miru('実績日だけ入っていても 2',
+         caset.D40010_shukka_kbn([{'cd': '12', 'yotei': 0,
+                                   'jisseki': 20260101}]), '2')
+    miru('ユニットコードは双方0のものだけ', caset.D40010_unitcd(ichibu), ['60'])
+    miru('ユニットコードは10件まで',
+         len(caset.D40010_unitcd([{'cd': '%02d' % i, 'yotei': 0,
+                                   'jisseki': 0} for i in range(20)])), 10)
+
+    #   日付・時間チェック関数
+    miru('ＹＹＭＭＤＤ を4桁年に', caset._d40010_hi('271231'), 20271231)
+    miru('90以上は1900年代', caset._d40010_hi('901231'), 19901231)
+    miru('8桁はそのまま', caset._d40010_hi('20271231'), 20271231)
+    miru('ありえない日付は None', caset._d40010_hi('271345'), None)
+    miru('空は0', caset._d40010_hi(''), 0)
+    miru('時間 未入力は9999', caset._d40010_jikan(''), 9999)
+    miru('時間 2359 は通る', caset._d40010_jikan('2359'), 2359)
+    miru('時間 2400 はだめ', caset._d40010_jikan('2400'), None)
+    miru('時間 1260 はだめ', caset._d40010_jikan('1260'), None)
+    miru('時間 9999 は通る', caset._d40010_jikan('9999'), 9999)
+
+    #   入力項目チェック（実データから材料を取る）
+    sin = cimdb.q1(con, 'SELECT K.%s AS s, K.%s AS k FROM %s K JOIN %s G'
+                   ' ON TRIM(G.%s) = TRIM(K.%s) LEFT JOIN %s S'
+                   ' ON TRIM(S.%s) = TRIM(K.%s) AND S.%s = K.%s'
+                   " WHERE S.%s IS NULL AND K.%s = 0 AND TRIM(K.%s) <> '1'"
+                   " AND TRIM(G.%s) <> '3'"
+                   #   新規は「作業実績が無い」か「完了予定日も実績日も0」でないと
+                   #   ＥＲＲ０１６／０１７に当たるので、そこまで絞って選ぶ
+                   ' AND NOT EXISTS (SELECT 1 FROM %s J WHERE'
+                   ' TRIM(J.%s) = TRIM(K.%s) AND J.%s = K.%s'
+                   ' AND TRIM(J.%s) = ? AND (J.%s <> 0 OR J.%s <> 0))'
+                   % (Q('SEIBAN'), Q('JYUKOU'), Q(caset.E20030_KOMOKU),
+                      Q(caset.E20030_KAMI), Q('SEIBAN'), Q('SEIBAN'),
+                      Q(caset.D40010_SIJI), Q('SEIBAN'), Q('SEIBAN'),
+                      Q('KOMOKU'), Q('JYUKOU'), Q('SEIBAN'), Q('TRIDAY'),
+                      Q('DELFLG'), Q('JYOKBN'), Q(caset.D40010_JISSEKI),
+                      Q('SEIBAN'), Q('SEIBAN'), Q('KOMOKU'), Q('JYUKOU'),
+                      Q('WORKCD'), Q('KJSKBI'), Q('KYOTEI')),
+                   (code['1'],))
+    kesu = cimdb.q1(con, "SELECT %s AS s, %s AS k, %s AS h FROM %s"
+                    " WHERE TRIM(%s) IN ('1','2')"
+                    % (Q('SEIBAN'), Q('KOMOKU'), Q('SKYDAT'),
+                       Q(caset.D40010_SIJI), Q('SKKBN')))
+    miru('新規に使える製番・項目が実データにある', bool(sin), True)
+    miru('取消に使える出荷指示が実データにある', bool(kesu), True)
+    sakki = 20991231
+
+    def shi66(**k):
+        kou = [{'kaishi': '', 'shuryo': ''} for _ in range(caset.D40010_SEQ)]
+        ire = {'shori': '1', 'torisi': '2', 'seiban': _mo(sin['s']),
+               'skydat': str(sakki), 'handat': str(sakki), 'hantim': '',
+               'tacdat': '', 'tactim': '', 'koshitei': '1', 'seq': '',
+               'suryo': '1', 'kou': kou}
+        for i, (x, y) in enumerate(k.pop('kou', [(_su(sin['k']), '')])):
+            kou[i] = {'kaishi': str(x), 'shuryo': str(y)}
+        ire.update(k)
+        r = caset.D40010_shiraberu(con, ire)
+        return [b for _a, b in r['ayamari']], r
+    miru('処理区分が1/2/3以外 → ERR001', 'ERR001' in shi66(shori='9')[0], True)
+    miru('取消で発行区分が1/2以外 → ERR002',
+         'ERR002' in shi66(shori='3', torisi='9')[0], True)
+    miru('製番が無い → ERR003', 'ERR003' in shi66(seiban='ZZZZZZ')[0], True)
+    miru('日付が変 → ERR005', 'ERR005' in shi66(skydat='271345')[0], True)
+    miru('当日以前 → ERR006', 'ERR006' in shi66(skydat='900101')[0], True)
+    miru('時間が変 → ERR007', 'ERR007' in shi66(hantim='2599')[0], True)
+    miru('項目指定が1/2/3以外 → ERR008',
+         'ERR008' in shi66(koshitei='9')[0], True)
+    miru('修正で入力済でないＳＥＱ → ERR009',
+         'ERR009' in shi66(koshitei='2', seq='9')[0], True)
+    miru('開始＞終了 → ERR010', 'ERR010' in shi66(kou=[(9, 2)])[0], True)
+    miru('開始＝終了 → ERR011', 'ERR011' in shi66(kou=[(2, 2)])[0], True)
+    miru('開始が空 → ERR012', 'ERR012' in shi66(kou=[('', 2)])[0], True)
+    miru('受注に無い項目 → ERR022', 'ERR022' in shi66(kou=[(9000, '')])[0],
+         True)
+    miru('数量が0 → ERR020', 'ERR020' in shi66(suryo='0')[0], True)
+    miru('項目を1つも指示しない → ERR023',
+         'ERR023' in shi66(kou=[])[0], True)
+    miru('同じ日に指示がある → ERR015',
+         'ERR015' in shi66(seiban=_mo(kesu['s']), skydat=str(_su(kesu['h'])),
+                           kou=[(_su(kesu['k']), '')])[0], True)
+    miru('取消で完成品指示が無い → ERR019',
+         'ERR019' in shi66(shori='3', torisi='1',
+                           skydat=str(_su(kesu['h'])))[0], True)
+    b66, r66 = shi66()
+    miru('ふつうの新規はエラー無し', b66, [])
+
+    #   出力（お試し。必ず取り消す）
+    mae = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                       % Q(caset.D40010_SIJI))['n'])
+    cimdb.tr_hajime(con)
+    try:
+        k66 = caset.D40010_dasu(con, r66, 'TENKEN')
+        miru('出荷指示ファイルへ入れた件数', k66['out'], len(r66['atai']['deta']))
+        miru('当日出荷指示ジャーナルへも出す', k66['tojitsu_out'] >= 1, True)
+        miru('作業実績ファイルも更新する', k66['jisseki'] >= 1, True)
+    finally:
+        con.rollback()
+    miru('お試しなので元どおり',
+         _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                      % Q(caset.D40010_SIJI))['n']), mae)
+    #   取消（取消指示書を発行する）
+    _b, r66t = shi66(shori='3', torisi='1', seiban=_mo(kesu['s']),
+                     skydat=str(_su(kesu['h'])), kou=[(_su(kesu['k']), '')])
+    miru('取消もエラー無しで通る', _b, [])
+    cimdb.tr_hajime(con)
+    try:
+        k66t = caset.D40010_dasu(con, r66t, 'TENKEN')
+        miru('出荷指示ファイルから消す', k66t['dlt'] >= 1, True)
+        miru('取消出荷指示ファイルへ回す', k66t['tori'] >= 1, True)
+        miru('取消指示Ｎｏは発番の次から', k66t['tdenno'] - k66t['tori'],
+             _su(mx['m']) + 1)
+    finally:
+        con.rollback()
+
+    print('■ 13 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
@@ -787,6 +956,7 @@ def main():
     miru('工程45 は E20040KO', caset.KOUTEI[45]['pgm'], 'E20040KO')
     miru('工程60 は E20030KO', caset.KOUTEI[60]['pgm'], 'E20030KO')
     miru('工程50 は E20350KO', caset.KOUTEI[50]['pgm'], 'E20350KO')
+    miru('工程66 は D40010KO', caset.KOUTEI[66]['pgm'], 'D40010KO')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()
