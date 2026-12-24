@@ -237,4 +237,92 @@
 </div>
 {% endif %}
 {% endif %}
+
+{% if j.pgm in ('D20700KB','D20710KP') %}
+<div class="card">
+  <div class="sec">読む元（生産実績ジャーナル）</div>
+  <p class="path">
+    仕様書の資源種の欄は手書きで「ＣＳＥＩＦＬ１」とも読めますが、
+    <b>テーブル30（開始項目・終了項目が各30本）を持つのは
+    ＣＳＥＩＪＰ 生産実績ジャーナル（論理 CSEIJL1）</b>のほうで、
+    出力する完成品実績ファイルの10列とぴったり対応します。
+    ＣＬ（CD2Z0705）も <code>OVRF FILE-CSEIJL1</code> と書いています。
+    ＣＳＥＩＦＬ１＝生産実績ファイル ＣＳＥＩＦＰ は58列の別の形です。
+    <b>ここは村上様にご確認いただきたい点です。</b>
+  </p>
+  <form method="get" action="/caset/{{ no }}">
+    <label><input type="radio" name="moto" value="CSEIJP"
+      {{ 'checked' if d.hyo == 'CSEIJP' }}> 本体 ＣＳＥＩＪＰ（{{ d.honntai_kazu }}件）</label>
+    <label style="margin-left:12px"><input type="radio" name="moto" value="CSEICP"
+      {{ 'checked' if d.hyo == 'CSEICP' }}> 前日コピー ＣＳＥＩＣＰ（{{ d.copy_kazu }}件）</label>
+    <button class="hb">読みかえる</button>
+  </form>
+  <p class="path" style="margin-top:8px">
+    ジャーナルは流したあと空になるファイルです。日次更新 <code>CKORNCL1.CL</code> が
+    <code>SETPF FILE-CSEIJP.FCDLIB,TOFILE-CSEICP.FCDLIB</code> で
+    <b>前日ぶんをＣＳＥＩＣＰへ写して</b>いるので、動きを見るときはそちらを選んでください。
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">テーブル30の展開（Ｄ２０７００ＫＢ）</div>
+  <table class="t">
+    <tr><td>読んだジャーナル（{{ d.hyo }}）</td><td class="r">{{ d.moto_kazu }} 件</td></tr>
+    <tr><td>展開した完成品実績ファイル（Ｄ２０７００Ｓ１）</td>
+      <td class="r">{{ d.gyo|length }} 行</td></tr>
+  </table>
+  <p class="path">
+    1レコードの中に「開始項目〜終了項目」の組が最大30ある。
+    <b>開始も終了もゼロの組はとばし</b>、それ以外を1行ずつに開く。
+    共通項目（実績番号・実績区分・製番・作業コード・実績工数・実績開始日・
+    実績完了日・実績職場）はそのまま写す。
+    ＊この展開のしかたは、同じファイルを作るＣＯＢＯＬ
+    <code>Ｄ２０７５０ＰＢ</code>（工程72）の KOUMOKU-TENKAI-RTN で裏を取っている。
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">{{ d.cho.midashi }}（<code>{{ d.cho.na }}</code>）
+    {{ d.cho.kazu }}行／{{ d.cho.pages|length }}頁</div>
+  {% if d.cho.pages %}
+  {% for p in d.cho.pages %}
+  <div style="margin-top:10px">
+    <div class="path">作成日 {{ p.hiduke }}　時間 {{ p.jikan }}　PAGE {{ p.page }}</div>
+    <table class="t">
+      <tr><th class="r">実績番号</th><th>実績区分</th><th>製番</th><th>作業</th>
+        <th class="r">開始</th><th class="r">終了</th><th class="r">実績工数</th>
+        <th class="r">開始実績日</th><th class="r">終了実績日</th><th>実績職場</th></tr>
+      {% for x in p.gyo %}
+      <tr{{ '' if x.atama else ' class=hai' }}>
+        <td class="r">{{ x.jskno }}</td><td>{{ x.jskkbn }}</td><td>{{ x.seiban }}</td>
+        <td>{{ x.sagyona }}</td><td class="r">{{ x.kaisik }}</td>
+        <td class="r">{{ x.syryok }}</td><td class="r">{{ x.jskosu }}</td>
+        <td class="r">{{ x.kaisid }}</td><td class="r">{{ x.kanryd }}</td>
+        <td>{{ x.shokubana }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+  <p class="path" style="margin-top:8px">
+    <b>実績番号でコントロールブレイク</b>し、開始項目・終了項目いがいは
+    <b>1件目にだけ</b>出す（うすい行＝2件目から）。工数も先頭の1行だけ。
+  </p>
+  {% else %}
+  <div class="empty">読んだジャーナルが空なので、プルーフも空になります。</div>
+  {% endif %}
+</div>
+
+{% if no == 105 %}
+<div class="card">
+  <div class="sec">工程105 の残り（ＣＯＢＯＬの原文あり）</div>
+  <p class="path">
+    ＣＬ（<code>KANPCL01.CL</code>）は この展開のあと
+    <code>SORTD</code>（レコード長42）で並べかえ、
+    <code>KANPR01O</code>・<code>NIPPR01O</code> で生産仮日報を印刷します。
+    この2本は<b>ＣＯＢＯＬの原文がある</b>ので、ＣＡＳＥＴから起こすのは
+    ここ（Ｄ２０７００ＫＢ）だけです。
+  </p>
+</div>
+{% endif %}
+{% endif %}
 {% endblock %}

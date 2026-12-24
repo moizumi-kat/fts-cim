@@ -181,6 +181,22 @@ KOUTEI = {
                    '中間ファイルCに出力する。',
              moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
                   'C1PS15 出力項目仕様（＋ 帳票は原文 SYUSI1CF・SYUSI2CP）'),
+    72: dict(pgm='D20710KP', nm='完成品実績プルーフリスト出力',
+             shurui='chouhyou',
+             setsu='テーブル展開されたデータをもとにプルーフ出力処理を行う。'
+                   '実績番号でコントロールブレイクを行い、開始項目・終了項目'
+                   '以外は1件目にのみ印字する。職場名・作業名は各マスタから、'
+                   '工数は先頭に1レコードのみ印刷する。',
+             moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
+                  'C1PS13 プログラム処理定義／B2UI12 帳票レイアウト'),
+    105: dict(pgm='D20700KB', nm='生産仮日報出力（完成品実績ＰＬ）',
+              shurui='chouhyou',
+              setsu='生産実績ジャーナルのテーブル30を展開し、'
+                    'プルーフ出力用データ（完成品実績ファイル）を作成する。'
+                    '1レコードで項目の範囲指定30テーブル分を展開する。',
+              moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
+                   'C1PS13 プログラム処理定義（展開のしかたは工程72の'
+                   'Ｄ２０７５０ＰＢ＝ＣＯＢＯＬ原文で裏取り）'),
     396: dict(pgm='M30611KP', nm='品名値引テーブル一覧表出力',
               shurui='chouhyou',
               setsu='品名値引テーブルマスタの品名値引き情報を元に、'
@@ -739,3 +755,132 @@ def A20460_rei(con, kazu=12):
         if len(out) >= kazu:
             break
     return out
+
+
+# ================================================================
+#  D20700KB / D20710KP  完成品ジャーナル展開・完成品実績プルーフ … 工程105・72
+# ================================================================
+#   ■ D20700KB 完成品ジャーナル展開（工程105 の1本目）
+#     C1SS11「処理概要」：生産実績ジャーナルのテーブル30を展開し
+#       プルーフ出力用データを作成する。
+#     C1PS11：完了実績ジャーナルを読み込み項目の範囲指定で30テーブル分
+#       入力されているデータをテーブル分解する。1レコードで項目の範囲指定
+#       30テーブ分を展開する。
+#     C1PS13：3 展開処理 … 生産実績ジャーナルを読み込み、テーブル30を
+#       1件毎のデータに展開する。
+#     資源種：入力 生産実績ジャーナル CSEIJL1（＝**ＣＳＥＩＪＰ**）
+#             出力 完成品実績ファイル D20700S1（順・ワーク）
+#
+#     ※仕様書の資源種の欄は手書きで「ＣＳＥＩＦＬ１」とも読めるが、
+#       ＣＳＥＩＦＬ１は**生産実績ファイル ＣＳＥＩＦＰ**（58列・別の形）で
+#       テーブル30を持たない。テーブル30（開始項目・終了項目が各30）を
+#       持つのは **ＣＳＥＩＪＰ 生産実績ジャーナル（論理 CSEIJL1）** のほうで、
+#       D20700S1 の10列とぴったり対応する。ＣＬ（CD2Z0705）も
+#       `OVRF FILE-CSEIJL1` と書いている。∴ＣＳＥＩＪＬ１が正しい。
+#
+#     ★展開のしかたは **ＣＯＢＯＬの原文で裏が取れている**：
+#       工程72 の Ｄ２０７５０ＰＢ（同じ D20700S1 を作る）が
+#         共通項目（実績番号・実績区分・製番・作業コード・実績工数・
+#                   実績開始日・実績完了日・実績職場）をそのまま移し、
+#         IX=1〜30 について「開始項目＝0 かつ 終了項目＝0 ならとばす。
+#         それ以外は開始項目・終了項目を入れて1行書く」
+#       としている（KOUMOKU-TENKAI-RTN）。ここもそのとおりにした。
+#
+#   ■ D20710KP 完成品実績プルーフ（工程72 の帳票）
+#     C1PS11：完了実績ジャーナルのテーブル展開済データを読み込み印刷する。
+#       1.職場名、作業名を各マスタより取得する。
+#       2.工数は先頭に1レコードのみを印刷する。
+#     C1PS13：実績番号でコントロールブレイクを行い、
+#       **開始項目・終了項目以外は1件目にのみ印字する**。
+#     帳票レイアウト B2UI12（完成品実績プルーフリスト）：
+#       実績番号／実績区分／製番（1桁目-残り5桁）／作業／項目 開始〜終了／
+#       実績工数／開始実績日／終了実績日／実績職場
+#
+#   ■ いまのデータ（2026-12 実測）
+#     ＣＳＥＩＪＰ（本体）は **0件**。日次更新 CKORNCL1.CL が
+#       `SETPF FILE-CSEIJP.FCDLIB,TOFILE-CSEICP.FCDLIB` で
+#     **ＣＳＥＩＣＰ へ前日ぶんを写して**いて、そちらに 17件 残っている。
+#     画面ではどちらを読むか選べるようにした（既定は本体＝ＣＳＥＩＪＰ）。
+D20700_JOURNAL = 'CSEIJP'     # 生産実績ジャーナル（本体・論理 CSEIJL1）
+D20700_COPY = 'CSEICP'        # 同・前日コピー（日次更新 CKORNCL1 が作る）
+D20700_TABLE = 30             # テーブル30
+#   実績区分は、journal を書くプログラムで決まる
+#     Ｄ２００８０ＰＯ 工数実績情報の登録 → '1'
+#     Ｄ２００９０ＰＯ 完了実績情報の登録 → '2'（帳票の見本は「完成品」と出している）
+D20700_KBN = {'1': '工数実績', '2': '完成品'}
+D20710_GYO = 59               # 帳票1頁の行（B2UI12 は8行目から66行目まで）
+
+
+def D20700KB(con, moto=None):
+    """完成品ジャーナル展開（テーブル30を1件ずつにほどく）。"""
+    Q = cimdb.Q
+    hyo = moto or D20700_JOURNAL
+    out = []
+    for r in cimdb.q(con, 'SELECT * FROM %s ORDER BY %s' % (Q(hyo), Q('JSKNO'))):
+        x = dict(r)
+        for i in range(1, D20700_TABLE + 1):
+            kai = _su(x.get('KAISIK_%d' % i))
+            syu = _su(x.get('SYRYOK_%d' % i))
+            if kai == 0 and syu == 0:          # 両方ゼロならとばす
+                continue
+            out.append({'jskno': _su(x['JSKNO']), 'jskkbn': _mo(x['JSKKBN']),
+                        'seiban': _mo(x['SEIBAN']), 'workny': _mo(x['WORKNY']),
+                        'kaisik': kai, 'syryok': syu,
+                        'jskosu': x['JSKOSU'], 'kaisid': _su(x['KAISID']),
+                        'kanryd': _su(x['KANRYD']), 'jskofc': _mo(x['JSKOFC']),
+                        'tbl': i})
+    return {'hyo': hyo, 'gyo': out,
+            'moto_kazu': _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                                      % Q(hyo))['n'])}
+
+
+def D20700_narabi(gyo):
+    """ＣＬ（KANPCL01）の SORTD と同じ並び（完成品実績ファイルの鍵順）。"""
+    return sorted(gyo, key=lambda g: (g['jskno'], g['kaisik'], g['syryok']))
+
+
+def D20710KP(con, gyo, kyou=None):
+    """完成品実績プルーフリスト（帳票 ＸＵ０４ＬＰ）。"""
+    Q = cimdb.Q
+    sagyo = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('WORKCD'), Q('WNEI'), Q('CSAGMP'))):
+        sagyo[_mo(r['cd'])] = _mo(r['na'])
+    sosiki = {}
+    for r in cimdb.q(con, 'SELECT %s AS b, %s AS t, %s AS na FROM %s'
+                     % (Q('BSYOCD'), Q('TANCD'), Q('BSYNAM'), Q('ASOSMP'))):
+        sosiki[_mo(r['b']) + _mo(r['t'])] = _mo(r['na'])
+    hi, ji = _nichiji(kyou)
+    pages, ima = [], None
+    mae = None
+    for g in D20700_narabi(gyo):
+        if ima is None or len(ima['gyo']) >= D20710_GYO:
+            ima = {'hiduke': hi, 'jikan': ji, 'gyo': []}
+            pages.append(ima)
+            mae = None                      # 頁が変わったら先頭あつかい
+        atama = (g['jskno'] != mae)         # 実績番号でコントロールブレイク
+        of = (g['jskofc'] or '').ljust(4)
+        ima['gyo'].append({
+            'atama': atama,
+            'jskno': g['jskno'] if atama else '',
+            'jskkbn': (D20700_KBN.get(g['jskkbn'], g['jskkbn'])) if atama else '',
+            'seiban': _seiban_hyouji(g['seiban']) if atama else '',
+            'sagyona': sagyo.get(g['workny'], '') if atama else '',
+            'workny': g['workny'] if atama else '',
+            'kaisik': g['kaisik'], 'syryok': g['syryok'],
+            'jskosu': g['jskosu'] if atama else '',   # 工数は先頭1件のみ
+            'kaisid': g['kaisid'] if atama else '',
+            'kanryd': g['kanryd'] if atama else '',
+            'shokubana': sosiki.get(of[:2] + of[2:4], '') if atama else ''})
+        mae = g['jskno']
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+    return {'na': 'ＸＵ０４ＬＰ', 'midashi': '完成品実績プルーフリスト',
+            'hiduke': hi, 'jikan': ji, 'pages': pages, 'kazu': len(gyo)}
+
+
+def D20700_hitotoori(con, moto=None, kyou=None):
+    """工程105／72 を1本に通す（展開 → 整列 → プルーフ）。"""
+    d = D20700KB(con, moto)
+    return {'hyo': d['hyo'], 'moto_kazu': d['moto_kazu'], 'gyo': d['gyo'],
+            'cho': D20710KP(con, d['gyo'], kyou)}

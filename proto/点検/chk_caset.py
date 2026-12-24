@@ -253,11 +253,65 @@ def main():
          all(x['seikbnna'] in ('', 'その他') for p in cho['pages']
              for x in p['gyo'] if x['seikbn'] == '99'), True)
 
-    print('■ 5 工程との結びつき')
+    print('■ 5 D20700KB／D20710KP 完成品ジャーナル展開・プルーフ（工程105・72）')
+    hon = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                       % Q(caset.D20700_JOURNAL))['n'])
+    kop = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                       % Q(caset.D20700_COPY))['n'])
+    print('   生産実績ジャーナル 本体 %d件／前日コピー %d件' % (hon, kop))
+    hyo = caset.D20700_COPY if kop > hon else caset.D20700_JOURNAL
+    d = caset.D20700KB(con, hyo)
+    #   展開の行数を素のＳＱＬで数えて突き合わせる
+    joken = ' + '.join("(CASE WHEN %s <> 0 OR %s <> 0 THEN 1 ELSE 0 END)"
+                       % (Q('KAISIK_%d' % i), Q('SYRYOK_%d' % i))
+                       for i in range(1, caset.D20700_TABLE + 1))
+    miru('展開した行数（開始も終了もゼロの組はとばす）', len(d['gyo']),
+         _su(cimdb.q1(con, 'SELECT SUM(%s) AS n FROM %s' % (joken, Q(hyo)))['n']))
+    _kazu = {}
+    for g in d['gyo']:
+        _kazu[g['jskno']] = _kazu.get(g['jskno'], 0) + 1
+    miru('1件あたり最大30行', max(list(_kazu.values()) or [0])
+         <= caset.D20700_TABLE, True)
+    #   共通項目はジャーナルのまま
+    warui = []
+    for g in d['gyo'][:200]:
+        x = cimdb.q1(con, 'SELECT * FROM %s WHERE %s = ?' % (Q(hyo), Q('JSKNO')),
+                     (g['jskno'],))
+        if (_mo(x['SEIBAN']) != g['seiban'] or _mo(x['WORKNY']) != g['workny']
+                or _su(x['KANRYD']) != g['kanryd']
+                or _mo(x['JSKOFC']) != g['jskofc']):
+            warui.append(g['jskno'])
+        if (_su(x['KAISIK_%d' % g['tbl']]) != g['kaisik']
+                or _su(x['SYRYOK_%d' % g['tbl']]) != g['syryok']):
+            warui.append(g['jskno'])
+    miru('共通項目とテーブルの値がジャーナルのまま', len(warui), 0)
+
+    cho = caset.D20710KP(con, d['gyo'])
+    miru('プルーフの行数＝展開した行数',
+         sum(len(p['gyo']) for p in cho['pages']), len(d['gyo']))
+    #   実績番号でコントロールブレイク＝先頭行だけ中身が出る
+    warui = [x for p in cho['pages'] for x in p['gyo']
+             if x['jskno'] == '' and (x['jskkbn'] or x['seiban']
+                                      or x['sagyona'] or x['jskosu'] != ''
+                                      or x['shokubana'])]
+    miru('2件目から先は開始項目・終了項目だけ', len(warui), 0)
+    kazu = sum(1 for p in cho['pages'] for x in p['gyo'] if x['jskno'] != '')
+    miru('先頭行の数＝実績番号の種類（頁またぎを足す）',
+         kazu >= len(set(g['jskno'] for g in d['gyo'])), True)
+    miru('1頁は %d行まで' % caset.D20710_GYO,
+         max([len(p['gyo']) for p in cho['pages']] or [0]) <= caset.D20710_GYO, True)
+    miru('並びは実績番号・開始項目・終了項目順',
+         [(g['jskno'], g['kaisik'], g['syryok'])
+          for g in caset.D20700_narabi(d['gyo'])] ==
+         sorted((g['jskno'], g['kaisik'], g['syryok']) for g in d['gyo']), True)
+
+    print('■ 6 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
     miru('工程5 は A20460KP', caset.KOUTEI[5]['pgm'], 'A20460KP')
+    miru('工程72 は D20710KP', caset.KOUTEI[72]['pgm'], 'D20710KP')
+    miru('工程105 は D20700KB', caset.KOUTEI[105]['pgm'], 'D20700KB')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()
