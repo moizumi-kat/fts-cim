@@ -163,6 +163,24 @@ KOUTEI = {
                     '実行後、処理月度が12より大きくなった場合、'
                     '処理年度を1カウントアップし、処理月度を1にする。',
               moto='C1SS11 プログラム概要定義「処理概要」'),
+    5: dict(pgm='A20460KP', nm='部品一覧表出力',
+            shurui='chouhyou',
+            setsu='仮受注履歴ファイルの中で出力対象になるデータをパラメタファイルに'
+                  '出力する。パラメタが入力された時は、パラメタをパラメタファイルに'
+                  '出力する（A20440KB）。そのファイルを元に情報物件データ項目と明細から'
+                  '部品を抜き出し（A20450KB）、見積№・製品区分・部品コードごとに'
+                  '数量を集計して部品一覧表を出す（A20460KP）。',
+            moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
+                 'C1PS13 プログラム処理定義／C1PS15 出力項目仕様／'
+                 'B1SA14 項目定義表／B2UI12 帳票レイアウト（A20460P1）'),
+    59: dict(pgm='E10040KB', nm='作図指示状況一覧表出力',
+             shurui='chouhyou',
+             setsu='作図指示ファイルを順次入力し、(1)中間ファイルA・Bを出力し、'
+                   '削除区分が"1"の時 作図指示削除ファイルを出力する。'
+                   '(2)指示No.・製品区分・削除区分毎に受注金額、工数を集計し、'
+                   '中間ファイルCに出力する。',
+             moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
+                  'C1PS15 出力項目仕様（＋ 帳票は原文 SYUSI1CF・SYUSI2CP）'),
     396: dict(pgm='M30611KP', nm='品名値引テーブル一覧表出力',
               shurui='chouhyou',
               setsu='品名値引テーブルマスタの品名値引き情報を元に、'
@@ -176,3 +194,548 @@ KOUTEI = {
 
 def aru(no):
     return no in KOUTEI
+
+
+# ================================================================
+#  E10040KB  作図指示状況一覧抽出集計 … 工程59
+# ================================================================
+#   仕様書 C1SS11「処理概要」：
+#     1.作図指示ファイルを順次入力し、以下の処理を行う。
+#       (1)中間ファイルA、中間ファイルBを出力し、削除区分が"1"の時
+#          作図指示削除ファイルを出力する。
+#       (2)指示No.・製品区分・削除区分毎に受注金額、工数を集計し、
+#          中間ファイルCに出力する。
+#   使うファイル（C1SS11 資源種）：
+#     入力 作図指示ファイル        CZSJFL1（＝ＣＺＳＪＦＰ・順 I）
+#     出力 集計作図指示ファイル    E10040S3（ワーク）
+#     副成 作図指示削除ファイル    ＣＺＤＬＦＰ
+#     参照 作業実績ファイル        CJISFL1（＝ＣＪＩＳＦＰ）
+#          受注（項目）ファイル    AJUKFL1（＝ＡＪＵＫＦＰ）
+#          原価（項目）ファイル    AGEKFL1（＝ＡＧＥＫＦＰ）
+#          運用条件ファイル        AJKNFL1
+#     更新 編集作図指示ファイル2   E1004012（ワーク）
+#
+#   ■ ＣＡＰＥユニットは3段（C1PS11）
+#       編集 → 整列（製品区分・指示No.・削除区分順）→ 集計
+#       さらにもう1段の編集で、編集作図指示ファイル2 の
+#       次工程着手日・完成品納期・作業指示職場 を集計結果へ移す。
+#
+#   ■ 工程59 の残り2本はＣＯＢＯＬの原文がある
+#       SYUSI1CF … 集計結果を **新集計作図指示ファイル ＮＳＹＵＳＩＦＰ** へ写す
+#                   （作業コード＋製番＋製品区分＋作図指示ＮＯ で重複は書かない）
+#       SYUSI2CP … そのファイルから帳票 ＸＵ０４ＬＰ を出す
+#   ∴ **ＮＳＹＵＳＩＦＰ（338行）＝前回流したときの答**。
+#      これと突き合わせれば、ＣＡＳＥＴ側の読みが合っているか裏が取れる
+#      （点検/chk_caset.py・方針1-1）。
+E10040_SIJI = 'CZSJFP'       # 作図指示ファイル
+E10040_SAKUJO = 'CZDLFP'     # 作図指示削除ファイル
+E10040_KIROKU = 'NSYUSIFP'   # 新集計作図指示ファイル（前回の答）
+
+#   標準工数をどの費目から取るか。
+#   仕様書 C1PS15（編集作図指示ファイル1 項目11）は
+#     「作業コードが承認図作成の時 社内承認図工数」
+#     「作業コードが製図作成の時   社内製作図工数」
+#     「上記以外は 初期値(ZERO)」
+#   と読める。**実データ（ＮＳＹＵＳＩＦＰ 338行）で裏を取った**：
+#     1112 非ゼロ2/ゼロ0 ・1122 非ゼロ19/ゼロ1 ・1222 非ゼロ66/ゼロ1
+#     1402 非ゼロ18/ゼロ7
+#     1123 ・1223 ・1403 ・1413 ・1622 は **全部ゼロ**
+#   ＝ 末尾が「2」の作成だけ工数が付き、末尾「3」の検図は付かない。
+#   （作図指示連携 SAKZU1CF は検図にも付ける。**同じ作業コードでも使い分けが違う**
+#     ので、cim/sakuzu.py の KOSU_MOTO と混ぜないこと。）
+E10040_KOSU = [(('1112', '1122'), 'IUSEKO_1', '社内打合図工数'),
+               (('1212', '1222'), 'IYSEKO_1', '社内承認図工数'),
+               (('1402',), 'ISSEKO_1', '社内製作図工数')]
+
+
+def _e10040_kosu_hashira(workcd):
+    for codes, hashira, _na in E10040_KOSU:
+        if workcd in codes:
+            return hashira
+    return None
+
+
+def E10040KB(con):
+    """作図指示状況一覧の抽出・集計（ＣＡＳＥＴ 3ユニット分）。
+
+       返すもの
+         gyo     … 集計作図指示ファイル（指示No.・製品区分・削除区分ごと）
+         sakujo  … 作図指示削除ファイル（削除区分が"1"の行）
+         kazu    … 読んだ作図指示の行数
+    """
+    Q = cimdb.Q
+    # --- 参照表をまとめて読む（1件ずつ引くと作図指示3,993行×4回になるため）
+    juchu = {}
+    for r in cimdb.q(con, 'SELECT %s AS sb, %s AS km, %s AS kin, %s AS nok,'
+                     ' %s AS up, %s AS cr FROM %s'
+                     % (Q('SEIBAN'), Q('JYUKOU'), Q('JYOTEI'), Q('KANNOK'),
+                        Q('UPDDAY'), Q('CRTDAY'), Q('AJUKFP'))):
+        juchu[(_mo(r['sb']), _su(r['km']))] = (r['kin'], _su(r['nok']),
+                                               max(_su(r['up']), _su(r['cr'])))
+    genka = {}
+    for r in cimdb.q(con, 'SELECT %s AS sb, %s AS km, %s AS u, %s AS y, %s AS s,'
+                     ' %s AS up, %s AS cr FROM %s'
+                     % (Q('SEIBAN'), Q('KOMOKU'), Q('IUSEKO_1'), Q('IYSEKO_1'),
+                        Q('ISSEKO_1'), Q('UPDDAY'), Q('CRTDAY'), Q('AGEKFP'))):
+        genka[(_mo(r['sb']), _su(r['km']))] = {'IUSEKO_1': r['u'], 'IYSEKO_1': r['y'],
+                                               'ISSEKO_1': r['s'],
+                                               'hi': max(_su(r['up']), _su(r['cr']))}
+    #   作業実績は81万行あるので、**指示職場に値がある行だけ**読む
+    #   （空なら設定しても空のままなので結果は変わらない）。
+    shokuba = {}
+    for r in cimdb.q(con, "SELECT %s AS sb, %s AS km, %s AS wc, %s AS of FROM %s"
+                     " WHERE %s IS NOT NULL AND %s <> ''"
+                     % (Q('SEIBAN'), Q('KOMOKU'), Q('WORKCD'), Q('SJIOFC'), Q('CJISFP'),
+                        Q('SJIOFC'), Q('SJIOFC'))):
+        shokuba.setdefault((_mo(r['sb']), _su(r['km']), _mo(r['wc'])), _mo(r['of']))
+
+    siji = [dict(r) for r in cimdb.q(con, 'SELECT * FROM %s' % Q(E10040_SIJI))]
+
+    # --- 編集ユニット：編集作図指示ファイル1（1行1行）と2（指示No.・製品区分）
+    hen1, hen2, sakujo = [], {}, []
+    for x in siji:
+        sb, km = _mo(x['SEIBAN']), _su(x['KOMOKU'])
+        wc = _mo(x['WORKCD'])
+        kin, nok, juhi = juchu.get((sb, km), (0, 0, 0))
+        g = genka.get((sb, km))
+        h = _e10040_kosu_hashira(wc)
+        kosu = (g or {}).get(h) if h else None
+        #   「前回流したあとで元が動いたか」を見るための日付
+        #   （作図指示・受注・原価のうち、いちばん新しい作成日／更新日）
+        ugoki = max(_su(x['UPDDAY']), _su(x['CRTDAY']), juhi, (g or {}).get('hi', 0))
+        hen1.append({'workcd': wc, 'delkbn': _mo(x['DELKBN']), 'seikbn': _mo(x['SEIKBN']),
+                     'sijdat': _su(x['SIJDAT']), 'saksno': _mo(x['SAKSNO']),
+                     'seiban': sb, 'komoku': km, 'dzydat': _su(x['DZYDAT']),
+                     'jyukin': kin or 0, 'jskosu': kosu or 0, 'ugoki': ugoki})
+        if _mo(x['DELKBN']) == '1':          # 削除区分が"1"の時
+            sakujo.append({'saksno': _mo(x['SAKSNO']), 'seiban': sb,
+                           'komoku': km, 'workcd': wc})
+        # 編集作図指示ファイル2（指示No.・製品区分）＝ 未設定のときだけ入れる
+        k2 = (_mo(x['SAKSNO']), _mo(x['SEIKBN']))
+        t = hen2.setdefault(k2, {'jkcybi': 0, 'kannok': 0, 'shokuba': ''})
+        if nok:                              # 完成品納期は「ゼロ以外で小さいほう」
+            if not t['kannok'] or nok < t['kannok']:
+                t['kannok'] = nok
+        if not t['shokuba']:
+            t['shokuba'] = shokuba.get((sb, km, wc), '')
+
+    # --- 整列＋集計ユニット：指示No.・製品区分・削除区分ごとに足す
+    #     足さない項目（作業コード・製番・指示日・出図要求日）は
+    #     **その組の最初の行**の値が残る（実データ131/133で確認）。
+    matome = {}
+    junjo = []
+    for h in hen1:
+        k = (h['saksno'], h['seikbn'], h['delkbn'])
+        m = matome.get(k)
+        if m is None:
+            t = hen2[(h['saksno'], h['seikbn'])]
+            m = matome[k] = {'saksno': h['saksno'], 'seikbn': h['seikbn'],
+                             'delkbn': h['delkbn'], 'workcd': h['workcd'],
+                             'seiban': h['seiban'], 'sijdat': h['sijdat'],
+                             'dzydat': h['dzydat'], 'jyukin': 0, 'jskosu': 0,
+                             'jkcybi': t['jkcybi'], 'kannok': t['kannok'],
+                             'shokuba': t['shokuba'], 'gyosu': 0, 'ugoki': 0}
+            junjo.append(k)
+        m['jyukin'] += h['jyukin'] or 0
+        m['jskosu'] += h['jskosu'] or 0
+        m['gyosu'] += 1
+        m['ugoki'] = max(m['ugoki'], h['ugoki'])
+    gyo = [matome[k] for k in junjo]
+    return {'gyo': gyo, 'sakujo': sakujo, 'kazu': len(siji)}
+
+
+def E10040_shiji_file(shukei):
+    """ＳＹＵＳＩ１ＣＦ：集計結果を新集計作図指示ファイルの形に写す。
+
+       キーは **作業コード＋製番＋製品区分＋作図指示ＮＯ**で、
+       すでに在る鍵は書かない（原文 SYUSI1CF.COB 主処理０１０〜０２０）。
+       ＣＬ（SYUSICL1）が先に CLRFILE するので、実質「鍵で重複を落とす」。
+    """
+    mita, out = set(), []
+    for g in shukei:
+        k = (g['workcd'], g['seiban'], g['seikbn'], g['saksno'])
+        if k in mita:
+            continue
+        mita.add(k)
+        out.append(g)
+    return out
+
+
+def _e10040_meisho(con):
+    """帳票で引く名前（作業マスタ・製品区分マスタ・組織マスタ・受注鑑）。"""
+    Q = cimdb.Q
+    sagyo = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('WORKCD'), Q('WNEI'), Q('CSAGMP'))):
+        sagyo[_mo(r['cd'])] = _mo(r['na'])
+    kubun = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('SEIKBN'), Q('SRYAKU'), Q('CSHKMP'))):
+        kubun[_mo(r['cd'])] = _mo(r['na'])
+    sosiki = {}
+    for r in cimdb.q(con, 'SELECT %s AS b, %s AS t, %s AS na FROM %s'
+                     % (Q('BSYOCD'), Q('TANCD'), Q('BSYNAM'), Q('ASOSMP'))):
+        sosiki[_mo(r['b']) + _mo(r['t'])] = _mo(r['na'])
+    kenmei = {}
+    for r in cimdb.q(con, 'SELECT %s AS sb, %s AS na FROM %s'
+                     % (Q('SEIBAN'), Q('KENMEI'), Q('AJUGFP'))):
+        kenmei[_mo(r['sb'])] = _mo(r['na'])
+    return sagyo, kubun, sosiki, kenmei
+
+
+def SYUSI2CP(con, gyo, kyou=None):
+    """作図指示状況一覧表（帳票 ＸＵ０４ＬＰ）。
+
+       原文 SYUSI2CP.COB のとおりに組み立てる。
+         並び    … 作業コード・製番・製品区分・作図指示ＮＯ（ファイルの鍵順）
+         改頁    … **作業コードが変わるたび**（見出しに作業名称）
+         小計    … 製番が変わるたび（受注金額・工数）
+         合計    … 作業コードが変わるとき
+         受注金額 … **千円単位**（原文 COMPUTE ＝ 受注金額 / 1000）
+         職場名  … 承認図職場の前2桁＝部所コード・後2桁＝係コードで組織マスタ
+    """
+    sagyo, kubun, sosiki, kenmei = _e10040_meisho(con)
+    narabi = sorted(gyo, key=lambda g: (g['workcd'], g['seiban'], g['seikbn'],
+                                        g['saksno']))
+    hi, _ji = _nichiji(kyou)
+    pages, ima = [], None
+    wc = sb = None
+    for g in narabi:
+        if g['workcd'] != wc:
+            ima = {'workcd': g['workcd'], 'sagyona': sagyo.get(g['workcd'], ''),
+                   'hiduke': hi, 'gyo': [], 'goukei': {'kin': 0, 'kosu': 0}}
+            pages.append(ima)
+            wc, sb = g['workcd'], None
+        if sb is not None and g['seiban'] != sb:
+            ima['gyo'].append({'shu': 'shoukei', 'seiban': sb})
+        sb = g['seiban']
+        sen = (g['shokuba'] or '').ljust(4)
+        kin = int(g['jyukin'] or 0) // 1000          # 千円（原文どおり切捨て）
+        ima['gyo'].append({
+            'shu': 'meisai', 'sakujo': '削除' if g['delkbn'] else '',
+            'seiban': g['seiban'], 'seiban_h': _seiban_hyouji(g['seiban']),
+            'kenmei': kenmei.get(g['seiban'], ''),
+            'seikbn': g['seikbn'], 'seikbnna': kubun.get(g['seikbn'], ''),
+            'sijdat': g['sijdat'], 'saksno': g['saksno'],
+            'jyukin': g['jyukin'], 'sen': kin, 'dzydat': g['dzydat'],
+            'kannok': g['kannok'], 'jskosu': g['jskosu'],
+            'shokuba': g['shokuba'],
+            'shokubana': sosiki.get(sen[:2] + sen[2:4], '')})
+        ima['goukei']['kin'] += kin
+        ima['goukei']['kosu'] += g['jskosu'] or 0
+    for p in pages:                       # 最後の製番の小計
+        for i in range(len(p['gyo']) - 1, -1, -1):
+            if p['gyo'][i]['shu'] == 'meisai':
+                p['gyo'].insert(i + 1, {'shu': 'shoukei',
+                                        'seiban': p['gyo'][i]['seiban']})
+                break
+    for p in pages:                       # 小計の中身を足す
+        kin = kosu = 0
+        for x in p['gyo']:
+            if x['shu'] == 'meisai':
+                kin += x['sen']
+                kosu += x['jskosu'] or 0
+            else:
+                x['kin'], x['kosu'] = kin, kosu
+                kin = kosu = 0
+    return {'na': 'ＸＵ０４ＬＰ', 'midashi': '作図指示状況一覧表',
+            'hiduke': hi, 'pages': pages, 'kazu': len(narabi)}
+
+
+def _seiban_hyouji(sb):
+    """製番は帳票では 1桁目 - 残り5桁（原文 PR-SEIBAN）。"""
+    sb = _mo(sb)
+    return (sb[:1] + '-' + sb[1:]) if len(sb) >= 6 else sb
+
+
+def E10040_awase(con, shiji):
+    """前回の答（新集計作図指示ファイル）と突き合わせる。
+
+       作図指示ファイルは終わったものが消されるので、**今あるぶん**しか
+       照合できない。食い違いの向きも一緒に返して、人が見て判断できるようにする。
+    """
+    Q = cimdb.Q
+    kiroku = {}
+    for r in cimdb.q(con, 'SELECT * FROM %s' % Q(E10040_KIROKU)):
+        x = dict(r)
+        kiroku[(_mo(x['SAKSNO']), _mo(x['SEIKBN']), _mo(x['DELKBN']))] = x
+    ima = {(g['saksno'], g['seikbn'], g['delkbn']): g for g in shiji}
+    #   前回いつ流したかは記録に残っていないので、**記録のいちばん新しい指示日**を
+    #   「少なくともこの日以降」の目安に使う。これより後に元が動いた組は、
+    #   中身が変わっているのが当たり前なので別に数える。
+    shimekiri = max([_su(x['SIJDAT']) for x in kiroku.values()] or [0])
+    au = chigau = nashi = 0
+    ugoita = suemaru = suechigau = 0
+    chi = []
+    for k, x in kiroku.items():
+        g = ima.get(k)
+        if g is None:
+            nashi += 1
+            continue
+        dk = _su(x['JYUKIN']) == _su(g['jyukin'])
+        ds = float(x['JSKOSU'] or 0) == float(g['jskosu'] or 0)
+        dn = _su(x['KANNOK']) == _su(g['kannok'])
+        atode = g['ugoki'] > shimekiri
+        if dk and ds and dn:
+            au += 1
+        else:
+            chigau += 1
+            chi.append({'saksno': k[0], 'seikbn': k[1], 'delkbn': k[2],
+                        'kiroku_kin': _su(x['JYUKIN']), 'ima_kin': _su(g['jyukin']),
+                        'kiroku_kosu': x['JSKOSU'], 'ima_kosu': g['jskosu'],
+                        'kiroku_nok': _su(x['KANNOK']), 'ima_nok': _su(g['kannok']),
+                        'gyosu': g['gyosu'], 'ugoki': g['ugoki'], 'atode': atode})
+        if atode:
+            ugoita += 1
+        elif dk and ds and dn:
+            suemaru += 1
+        else:
+            suechigau += 1
+    return {'kiroku': len(kiroku), 'au': au, 'chigau': chigau,
+            'nashi': nashi, 'chi': chi[:40], 'shimekiri': shimekiri,
+            'ugoita': ugoita, 'suemaru': suemaru, 'suechigau': suechigau}
+
+
+# ================================================================
+#  A20440KB / A20450KB / A20460KP  部品一覧表出力 … 工程5
+# ================================================================
+#   ＣＬ（CA2Z0440）は **見積№（８桁）を聞く画面**から始まり、
+#     A20440KB パラメタファイル作成 → A20450KB 部品データ抽出
+#     → SORTF（見積№・製品区分・部品コード順に分類して数量を集計）
+#     → A20460KP 部品一覧表出力
+#   と続く。ここでは3本ぜんぶを起こしてある。
+#
+#   ■ A20440KB（C1SS11 処理概要・C1PS11 ＣＡＰＥユニット定義）
+#     「仮受注履歴ファイルの中で出力対象になるデータをパラメタファイルに出力する。
+#       パラメタが入力された時は、パラメタをパラメタファイルに出力する。」
+#     ・パラメタ（見積№）が入力されている場合
+#         → その見積№をパラメタ連結表に出し、**仮受注履歴ファイルは読まない**
+#     ・入力されていない場合 → 仮受注履歴ファイルの処理区分＝1 かつ
+#         情報物件データ（鑑）の標準原価が３００万以上 かつ
+#         不注区分＝空白 かつ 削除フラグ≠1 を出力する。
+#       ☆鑑のたどり方：仮受注履歴の製番 → 仮受注ファイル鑑 → その見積№ →
+#         情報物件データ鑑。どちらかが ＩＮＶＡＬＩＤ なら次の履歴へ。
+#       ☆標準原価は「配電盤・制御盤・分電盤・その他の**未受注分と受注分を全部足した値**」。
+#     ・整列（見積№）→ 集計（見積№ごとに件数）でパラメタファイルになる。
+#
+#     ※ **仮受注履歴ファイル ＡＲＫＪＪＰ は今 0 件**（＝夜間に流したあと空になる）。
+#       ですので実際に動かすときは、ＣＬと同じく**見積№を入れて使う**。
+#
+#   ■ A20450KB（C1PS11・C1PS15）部品データ抽出
+#     情報物件データ項目はパラメタの見積№で、明細は項目の見積№＋見積項番で順に読む。
+#     出力条件）項目の削除フラグ≠1 かつ 明細の削除フラグ≠1 かつ
+#               明細の部品コード(1)≠空白 かつ 明細区分≠0 かつ
+#               部品コード(1)の上2桁 ≠ 90,96,97
+#     明細データ1 … 見積№／製品区分（01・02・03 以外は '99'）／部品コード／
+#                    数量＝項目の数量(1)×明細の数量(1)
+#     ★修正履歴（93.11.19）：**単位が面一式・基一式のときは項目の数量を掛けない**
+#       （掛けると実際の部品数より多く出るため）。単位コードは "2 "＝面一式・"4 "＝基一式
+#       （名称マスタ 名称区分01 で確認。Ａ１００４０ＰＯ も同じ判定をしている）。
+#
+#   ■ A20460KP（C1SS11 前提条件・C1PS13 ブレイクユニット・B1SA14 項目定義表）
+#     部品一覧ファイル（見積№・製品区分・部品コードごとに数量を集計したもの）を読み、
+#     品名を部品マスタから、製品区分名を製品区分マスタから引いて帳票にする。
+#     製品区分が '99' の時は 'その他'。**見積№が変わったら改ページ**。
+#     ＣＡＳＥＴの連結表は1レコードに明細2件（(1)(2)）を持ち、30レコード＝60明細で改頁。
+A20440_RIREKI = 'ARKJJP'      # 仮受注履歴ファイル
+A20440_KARIKAGAMI = 'AKJGFP'  # 仮受注ファイル鑑
+A20440_JOHO = 'AJBGFP'        # 情報物件データ鑑
+A20450_KOMOKU = 'AJBKFP'      # 情報物件データ項目
+A20450_MEISAI = 'AJBMFP'      # 情報物件データ明細
+A20460_BUHIN = 'ABUHMP'       # 部品マスタ
+A20460_KUBUN = 'CSHKMP'       # 製品区分マスタ
+A20440_SHIKII = 3000000       # 標準原価３００万
+#   面一式・基一式（名称マスタ 名称区分01 の名称コード 2 と 4）。
+#   原文は X(02) の項目を "2 " "4 " と比べているが、取り込んだデータは
+#   うしろの空白が落ちて '2' '4' になっているので、**前後の空白を取って**比べる
+#   （'10' などと取り違えないよう、丸ごと一致で見る）。
+A20450_ICHIJIKI = ('2', '4')
+A20450_NOZOKU = ('90', '96', '97')   # 部品コードの上2桁で外すもの
+A20460_GYO = 60               # 1頁の明細行（連結表30レコード×2件）
+
+
+def _a20440_hyojun(kagami):
+    """情報物件データ鑑の標準原価（配電盤・制御盤・分電盤・その他／未受注＋受注）。
+
+       8本が価格区分ぶん（1〜5）に分かれているので、鑑の**価格区分**の組を足す。
+    """
+    k = _su(kagami.get('KAKKBN'))
+    if k < 1 or k > 5:
+        k = 1
+    return sum(_su(kagami.get('%s_%d' % (c, k)))
+               for c in ('MHAIHY', 'MSEIHY', 'MBUNHY', 'MHOKHY',
+                         'JHAIHY', 'JSEIHY', 'JBUNHY', 'JHOKHY'))
+
+
+def A20440KB(con, mituno=''):
+    """パラメタファイル作成（工程5の1本目）。"""
+    Q = cimdb.Q
+    mituno = _mo(mituno)
+    renketsu = []                                  # パラメタ連結表
+    if mituno:
+        renketsu.append({'mituno': mituno, 'kazu': 0, 'moto': 'パラメタ'})
+        moto = 'パラメタ（見積№）が入力されたので、仮受注履歴ファイルは読まない'
+    else:
+        kagami = {}
+        for r in cimdb.q(con, 'SELECT * FROM %s' % Q(A20440_KARIKAGAMI)):
+            x = dict(r)
+            kagami[_mo(x['SEIBAN'])] = x
+        joho = {}
+        for r in cimdb.q(con, 'SELECT * FROM %s' % Q(A20440_JOHO)):
+            x = dict(r)
+            joho.setdefault(_mo(x['MITUNO']), x)
+        for r in cimdb.q(con, "SELECT * FROM %s WHERE %s = '1'"
+                         % (Q(A20440_RIREKI), Q('SYOKBN'))):
+            x = dict(r)
+            k = kagami.get(_mo(x['SEIBAN']))
+            if k is None:                          # ＩＮＶＡＬＩＤ→次の履歴へ
+                continue
+            j = joho.get(_mo(k['MITUNO']))
+            if j is None:
+                continue
+            if _a20440_hyojun(j) < A20440_SHIKII:
+                continue
+            if _mo(j.get('HTYKBN')) != '':         # 不注区分＝空白
+                continue
+            if _mo(j.get('DELFLG')) == '1':        # 削除フラグ≠1
+                continue
+            renketsu.append({'mituno': _mo(k['MITUNO']), 'kazu': 0,
+                             'moto': '仮受注履歴 ' + _mo(x['SEIBAN'])})
+        moto = ('仮受注履歴ファイル（%s）から選ぶ'
+                % A20440_RIREKI)
+    # 整列（見積№）→ 集計（見積№ごとに数える）
+    renketsu.sort(key=lambda a: a['mituno'])
+    param, mita = [], {}
+    for a in renketsu:
+        p = mita.get(a['mituno'])
+        if p is None:
+            p = mita[a['mituno']] = {'mituno': a['mituno'], 'kazu': 0,
+                                     'moto': a['moto']}
+            param.append(p)
+        p['kazu'] += 1
+    return {'param': param, 'renketsu': renketsu, 'moto': moto}
+
+
+def A20450KB(con, param):
+    """部品データ抽出（工程5の2本目）＝明細データ1。"""
+    Q = cimdb.Q
+    out = []
+    for p in param:
+        mit = p['mituno']
+        komoku = [dict(r) for r in cimdb.q(
+            con, 'SELECT %s AS mitkob, %s AS delflg, %s AS seikbn, %s AS suryo,'
+            ' %s AS tanicd FROM %s WHERE %s = ? ORDER BY %s'
+            % (Q('MITKOB'), Q('DELFLG'), Q('SEIKBN_1'), Q('SURYO__1'),
+               Q('TANICD_1'), Q(A20450_KOMOKU), Q('MITUNO'), Q('MITKOB')), (mit,))]
+        for k in komoku:
+            if _mo(k['delflg']) == '1':            # 項目の削除フラグ≠1
+                continue
+            tani = _mo(k['tanicd'])
+            #   面一式・基一式は項目の数量を掛けない（93.11.19 の修正）
+            kosu = 1 if tani in A20450_ICHIJIKI else _su(k['suryo'])
+            kbn = _mo(k['seikbn'])
+            if kbn not in ('01', '02', '03'):      # 01/02/03 以外は '99'
+                kbn = '99'
+            for r in cimdb.q(
+                    con, 'SELECT %s AS gyoban, %s AS delflg, %s AS meskbn,'
+                    ' %s AS partcd, %s AS suryo FROM %s WHERE %s = ? AND %s = ?'
+                    ' ORDER BY %s'
+                    % (Q('GYOBAN'), Q('DELFLG'), Q('MESKBN_1'), Q('PARTCD_1'),
+                       Q('SURYO__1'), Q(A20450_MEISAI), Q('MITUNO'), Q('MITKOB'),
+                       Q('GYOBAN')), (mit, k['mitkob'])):
+                m = dict(r)
+                if _mo(m['delflg']) == '1':        # 明細の削除フラグ≠1
+                    continue
+                pc = _mo(m['partcd'])
+                if pc == '':                       # 部品コード(1)≠空白
+                    continue
+                if _su(m['meskbn']) == 0:          # 明細区分≠0
+                    continue
+                if pc[:2] in A20450_NOZOKU:        # 上2桁 ≠ 90,96,97
+                    continue
+                out.append({'mituno': mit, 'seikbn': kbn, 'partcd': pc,
+                            'suryo': kosu * _su(m['suryo']),
+                            'mitkob': _su(k['mitkob']), 'gyoban': _su(m['gyoban']),
+                            'tanicd': tani})
+    return out
+
+
+def A20450_shukei(meisai):
+    """ＳＯＲＴＦ：見積№・製品区分・部品コード順に分類し、数量を集計する。"""
+    matome, junjo = {}, []
+    for m in meisai:
+        k = (m['mituno'], m['seikbn'], m['partcd'])
+        a = matome.get(k)
+        if a is None:
+            a = matome[k] = {'mituno': k[0], 'seikbn': k[1], 'partcd': k[2],
+                             'suryo': 0}
+            junjo.append(k)
+        a['suryo'] += m['suryo']
+    junjo.sort()
+    return [matome[k] for k in junjo]
+
+
+def A20460KP(con, buhin, kyou=None):
+    """部品一覧表出力（工程5の3本目・帳票 Ａ２０４６０Ｐ１）。"""
+    Q = cimdb.Q
+    na = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('PARTCD'), Q('PARTNA'), Q(A20460_BUHIN))):
+        na[_mo(r['cd'])] = _mo(r['na'])
+    kubun = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('SEIKBN'), Q('SEINAM'), Q(A20460_KUBUN))):
+        kubun[_mo(r['cd'])] = _mo(r['na'])
+    hi, _ji = _nichiji(kyou)
+    pages, ima = [], None
+    mae_mit = mae_kbn = None
+    nakatta = []
+    for b in buhin:
+        if b['mituno'] != mae_mit or ima is None or len(ima['gyo']) >= A20460_GYO:
+            if b['mituno'] != mae_mit:
+                mae_kbn = None
+            ima = {'mituno': b['mituno'], 'hiduke': hi, 'gyo': []}
+            pages.append(ima)
+            mae_mit = b['mituno']
+        kbn = b['seikbn']
+        #   製品区分名は、頁の先頭と、製品区分が変わったときだけ出す
+        kna = ''
+        if not ima['gyo'] or kbn != mae_kbn:
+            kna = 'その他' if kbn == '99' else kubun.get(kbn, '')
+        mae_kbn = kbn
+        hin = na.get(b['partcd'])
+        if hin is None:
+            #   原文は部品マスタが ＩＮＶＡＬＩＤ なら異常終了させる。
+            #   試作では落とさず、あとで人が見られるように控えておく。
+            nakatta.append(b['partcd'])
+            hin = ''
+        ima['gyo'].append({'seikbn': kbn, 'seikbnna': kna, 'partcd': b['partcd'],
+                           'hinmei': hin, 'suryo': b['suryo']})
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+    return {'na': 'Ａ２０４６０Ｐ１', 'midashi': '部品一覧表', 'hiduke': hi,
+            'pages': pages, 'kazu': len(buhin),
+            'nakatta': sorted(set(nakatta))}
+
+
+def A20460_hitotoori(con, mituno='', kyou=None):
+    """工程5 を1本に通す（パラメタ作成→抽出→集計→帳票）。"""
+    a = A20440KB(con, mituno)
+    meisai = A20450KB(con, a['param'])
+    buhin = A20450_shukei(meisai)
+    return {'param': a['param'], 'moto': a['moto'], 'meisai_kazu': len(meisai),
+            'buhin': buhin, 'cho': A20460KP(con, buhin, kyou),
+            'meisai': meisai[:200]}
+
+
+def A20460_rei(con, kazu=12):
+    """画面で選べるように、部品の付いている見積№をいくつか出す。"""
+    Q = cimdb.Q
+    out = []
+    for r in cimdb.q(con, 'SELECT %s AS mituno, COUNT(*) AS n FROM %s'
+                     ' GROUP BY %s ORDER BY n DESC'
+                     % (Q('MITUNO'), Q(A20450_KOMOKU), Q('MITUNO'))):
+        out.append({'mituno': _mo(r['mituno']), 'komoku': _su(r['n'])})
+        if len(out) >= kazu:
+            break
+    return out

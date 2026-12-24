@@ -69,4 +69,172 @@
   </p>
 </div>
 {% endif %}
+
+{% if j.pgm == 'E10040KB' %}
+<div class="card">
+  <div class="sec">前回流したときの答と突き合わせ（裏取り）</div>
+  <p class="path">
+    工程59 は <code>E10040KB</code>（ＣＡＳＥＴ・原文なし）で集計し、
+    そのあと原文のある <code>SYUSI1CF</code> が
+    <b>新集計作図指示ファイル ＮＳＹＵＳＩＦＰ</b> へ写し、<code>SYUSI2CP</code> が帳票を出す。
+    そのファイルが<b>前回流したときの答</b>として残っているので、ここで突き合わせている。
+  </p>
+  <table class="t">
+    <tr><th>前回の答</th><th class="r">{{ d.awase.kiroku }} 行</th><td></td></tr>
+    <tr><td>いま照合できた組</td><td class="r">{{ d.awase.au + d.awase.chigau }}</td>
+      <td class="path">作図指示ファイルは終わったものが消されるため</td></tr>
+    <tr><td>　うち、前回以降に元（作図指示・受注・原価）が動いた組</td>
+      <td class="r">{{ d.awase.ugoita }}</td>
+      <td class="path">中身が変わって当たり前（しめきり目安 {{ d.awase.shimekiri }}）</td></tr>
+    <tr><td>　<b>動いていない組でぴたり一致</b></td>
+      <td class="r"><b>{{ d.awase.suemaru }}</b></td><td class="path">受注金額・標準工数・完成品納期の3つとも</td></tr>
+    <tr><td>　動いていないのに違う組</td><td class="r">{{ d.awase.suechigau }}</td>
+      <td class="path">いずれも<b>記録のほうが大きく、完成品納期も古い</b>＝
+        その組にあった古い製番の作図指示行が、そのあと消されたもの</td></tr>
+    <tr><td>今の作図指示ファイルに無い組</td><td class="r">{{ d.awase.nashi }}</td>
+      <td class="path">照合できない</td></tr>
+  </table>
+  {% if d.awase.chi %}
+  <table class="t" style="margin-top:8px">
+    <tr><th>指示Ｎｏ</th><th>製品区分</th><th>削除</th><th class="r">記録 受注金額</th>
+      <th class="r">いま</th><th class="r">記録 完成品納期</th><th class="r">いま</th>
+      <th class="r">行数</th><th>元が動いた日</th></tr>
+    {% for c in d.awase.chi %}
+    <tr{{ ' class=hai' if c.atode }}><td>{{ c.saksno }}</td><td>{{ c.seikbn }}</td>
+      <td>{{ c.delkbn }}</td><td class="r">{{ '{:,}'.format(c.kiroku_kin) }}</td>
+      <td class="r">{{ '{:,}'.format(c.ima_kin) }}</td>
+      <td class="r">{{ c.kiroku_nok }}</td><td class="r">{{ c.ima_nok }}</td>
+      <td class="r">{{ c.gyosu }}</td><td>{{ c.ugoki }}{{ '（前回以降）' if c.atode }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="path">うすい行＝前回以降に元が動いたもの（違って当たり前）。</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">抽出・集計の結果</div>
+  <table class="t">
+    <tr><td>作図指示ファイル（ＣＺＳＪＦＰ）を読んだ行</td><td class="r">{{ '{:,}'.format(d.kazu) }}</td></tr>
+    <tr><td>集計（指示Ｎｏ・製品区分・削除区分ごと）</td><td class="r">{{ d.shukei|length }} 組</td></tr>
+    <tr><td>新集計作図指示ファイルへ写した行</td><td class="r">{{ d.shiji|length }}</td></tr>
+    <tr><td>作図指示削除ファイル（削除区分が"1"）</td><td class="r">{{ d.sakujo|length }}</td></tr>
+  </table>
+  <p class="path">
+    標準工数は原価（項目）ファイルの<b>標準</b>から取る。作業コードで費目が変わり、
+    <b>末尾が「2」の作成だけ</b>付く（1112・1122＝打合図／1212・1222＝承認図／1402＝製作図。
+    検図 1123・1223・1403 や 1413・1622 はゼロ）。これは前回の答 338 行で裏を取った。
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">{{ d.cho.midashi }}（<code>{{ d.cho.na }}</code>）
+    {{ d.cho.kazu }}行／{{ d.cho.pages|length }}頁</div>
+  <p class="path">作業コードごとに改頁（原文 SYUSI2CP）。受注金額は<b>千円単位</b>。</p>
+  {% for p in d.cho.pages %}
+  <div style="margin-top:12px">
+    <div class="path">頁 {{ loop.index }}／作業 <code>{{ p.workcd }}</code> {{ p.sagyona }}
+      ／作成日 {{ p.hiduke }}</div>
+    <table class="t">
+      <tr><th></th><th>製番</th><th>件名</th><th>製品区分</th><th class="r">作図指示日</th>
+        <th>指示番号</th><th class="r">受注金額(千円)</th><th class="r">出図要求日</th>
+        <th class="r">完成品納期</th><th class="r">工数</th><th>職場</th></tr>
+      {% for x in p.gyo %}
+      {% if x.shu == 'meisai' %}
+      <tr><td>{{ x.sakujo }}</td><td>{{ x.seiban_h }}</td><td>{{ x.kenmei }}</td>
+        <td>{{ x.seikbnna }}</td><td class="r">{{ x.sijdat }}</td><td>{{ x.saksno }}</td>
+        <td class="r">{{ '{:,}'.format(x.sen) }}</td><td class="r">{{ x.dzydat }}</td>
+        <td class="r">{{ x.kannok }}</td><td class="r">{{ x.jskosu }}</td>
+        <td>{{ x.shokubana }}</td></tr>
+      {% else %}
+      <tr class="hai"><td></td><td>小計</td><td colspan="4">{{ x.seiban }}</td>
+        <td class="r">{{ '{:,}'.format(x.kin) }}</td><td></td><td></td>
+        <td class="r">{{ x.kosu }}</td><td></td></tr>
+      {% endif %}
+      {% endfor %}
+      <tr><td></td><td><b>合計</b></td><td colspan="4"></td>
+        <td class="r"><b>{{ '{:,}'.format(p.goukei.kin) }}</b></td><td></td><td></td>
+        <td class="r"><b>{{ p.goukei.kosu }}</b></td><td></td></tr>
+    </table>
+  </div>
+  {% endfor %}
+</div>
+
+{% if d.sakujo %}
+<div class="card">
+  <div class="sec">作図指示削除ファイル（ＣＺＤＬＦＰ）{{ d.sakujo|length }}行</div>
+  <table class="t">
+    <tr><th>作図指示ＮＯ</th><th>製番</th><th class="r">項目</th><th>作業コード</th></tr>
+    {% for x in d.sakujo %}
+    <tr><td>{{ x.saksno }}</td><td>{{ x.seiban }}</td><td class="r">{{ x.komoku }}</td>
+      <td>{{ x.workcd }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endif %}
+
+{% if j.pgm == 'A20460KP' %}
+<div class="card">
+  <div class="sec">見積№を入れて出す（ＣＬ＝CA2Z0440 の「部品一覧表 出力指示画面」と同じ）</div>
+  <form method="get" action="/caset/{{ no }}">
+    <label>見積№（８桁）
+      <input name="mituno" value="{{ d.mituno }}" list="mitrei" size="12" maxlength="8"></label>
+    <datalist id="mitrei">
+      {% for r in d.rei %}<option value="{{ r.mituno }}">{{ r.mituno }}（項目 {{ r.komoku }}）</option>{% endfor %}
+    </datalist>
+    <button class="hb main">部品一覧表を出す</button>
+  </form>
+  <p class="path" style="margin-top:8px">
+    見積№を空にすると、原文どおり<b>仮受注履歴ファイル（ＡＲＫＪＪＰ）</b>から
+    「処理区分＝1・標準原価３００万以上・不注区分が空白・削除フラグ≠1」を選ぶ動きになる。
+    ただし<b>ＡＲＫＪＪＰは今 0 件</b>（夜間に流したあと空になるファイル）なので、
+    ＣＬと同じく<b>見積№を入れて使う</b>のが実際の使い方。
+  </p>
+</div>
+
+{% if d.cho %}
+<div class="card">
+  <div class="sec">通した結果</div>
+  <table class="t">
+    <tr><td>パラメタファイル（Ａ２０４４０ＫＢ）</td>
+      <td class="r">{{ d.param|length }} 件</td><td class="path">{{ d.moto }}</td></tr>
+    <tr><td>明細データ1（Ａ２０４５０ＫＢ ＝ 抜き出した部品）</td>
+      <td class="r">{{ '{:,}'.format(d.meisai_kazu) }} 行</td>
+      <td class="path">項目の削除≠1・明細の削除≠1・部品コード≠空白・明細区分≠0・
+        部品コードの上2桁が 90/96/97 でない もの</td></tr>
+    <tr><td>部品一覧ファイル（見積№・製品区分・部品コードで集計）</td>
+      <td class="r">{{ d.buhin|length }} 行</td><td></td></tr>
+    <tr><td>帳票 {{ d.cho.na }}</td><td class="r">{{ d.cho.pages|length }} 頁</td>
+      <td class="path">見積№が変わったら改頁。1頁 {{ 60 }} 明細</td></tr>
+  </table>
+  {% if d.cho.nakatta %}
+  <div class="banner ng" style="margin-top:8px">部品マスタに無い部品コードが
+    {{ d.cho.nakatta|length }} 種ありました（原文はここで異常終了させる作りです）：
+    {{ d.cho.nakatta[:20]|join('、') }}</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">{{ d.cho.midashi }}（<code>{{ d.cho.na }}</code>）</div>
+  {% for p in d.cho.pages %}
+  <div style="margin-top:12px">
+    <div class="path">見積№ <code>{{ p.mituno }}</code>／出力日付 {{ p.hiduke }}／PAGE {{ p.page }}</div>
+    <table class="t">
+      <tr><th>製品区分</th><th>部品コード</th><th>品　名</th><th class="r">数量</th>
+        <th class="r">単価</th><th class="r">金額</th></tr>
+      {% for x in p.gyo %}
+      <tr><td>{{ x.seikbnna }}</td><td>{{ x.partcd }}</td><td>{{ x.hinmei }}</td>
+        <td class="r">{{ '{:,}'.format(x.suryo) }}</td><td></td><td></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+  <p class="path" style="margin-top:8px">
+    単価・金額の欄は帳票でも<b>空欄</b>（手で書き入れる欄）。
+    製品区分名は変わったときだけ出す（原文のブレイクユニット）。
+    製品区分が <code>99</code>（＝01・02・03 以外）のときは「その他」。
+  </p>
+</div>
+{% endif %}
+{% endif %}
 {% endblock %}

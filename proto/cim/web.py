@@ -513,6 +513,17 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'A20460KP':
+            mit = (request.values.get('mituno') or '').strip()
+            d = {'mituno': mit, 'rei': casetmod.A20460_rei(con)}
+            if mit:
+                d.update(casetmod.A20460_hitotoori(con, mit))
+        elif j['pgm'] == 'E10040KB':
+            r = casetmod.E10040KB(con)
+            shiji = casetmod.E10040_shiji_file(r['gyo'])
+            d = {'kazu': r['kazu'], 'shukei': r['gyo'], 'sakujo': r['sakujo'],
+                 'shiji': shiji, 'awase': casetmod.E10040_awase(con, shiji),
+                 'cho': casetmod.SYUSI2CP(con, shiji)}
         return render_template('caset.html', j=j, no=no, d=d, kekka=kekka,
                                **_nav(no))
     finally:

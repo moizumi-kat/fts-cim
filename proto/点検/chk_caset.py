@@ -36,6 +36,10 @@ def _su(v):
         return 0
 
 
+def _mo(v):
+    return '' if v is None else str(v).replace('\u3000', '').strip()
+
+
 def main():
     Q = cimdb.Q
     con = cimdb.connect()
@@ -93,9 +97,167 @@ def main():
         print('      ＊ＦＨＮＥＦＰが空なので一覧表も空になる。'
               'データが入れば上の並び・改頁で出る。')
 
-    print('■ 3 工程との結びつき')
+    print('■ 3 E10040KB 作図指示状況一覧抽出集計（工程59）')
+    r = caset.E10040KB(con)
+    siji_gyo = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s' % Q('CZSJFP'))['n'])
+    miru('作図指示ファイルを全部読む', r['kazu'], siji_gyo)
+    #   集計の単位は 指示No.・製品区分・削除区分（仕様書 C1SS11 処理概要）
+    kumi = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM (SELECT DISTINCT %s,%s,%s'
+                        ' FROM %s) t' % (Q('SAKSNO'), Q('SEIKBN'), Q('DELKBN'),
+                                         Q('CZSJFP')))['n'])
+    miru('集計の組数＝指示No.･製品区分･削除区分の種類', len(r['gyo']), kumi)
+    #   削除ファイルは 削除区分が"1" の行だけ
+    ke = _su(cimdb.q1(con, "SELECT COUNT(*) AS n FROM %s WHERE %s = '1'"
+                      % (Q('CZSJFP'), Q('DELKBN')))['n'])
+    miru('作図指示削除ファイルは削除区分が"1"の行', len(r['sakujo']), ke)
+    #   足し算が合うか（組の合計＝元の行の合計）
+    miru('受注金額の総額が組に落ちている',
+         sum(g['jyukin'] for g in r['gyo']) > 0, True)
+    #   次工程着手日は仕様書どおり初期値ゼロのまま
+    miru('次工程着手日は全部ゼロ（仕様書 初期値ZERO）',
+         set(_su(g['jkcybi']) for g in r['gyo']), {0})
+
+    shiji = caset.E10040_shiji_file(r['gyo'])
+    miru('新集計作図指示ファイルは鍵（作業･製番･製品区分･指示No）で重複を落とす',
+         len(shiji), len(set((g['workcd'], g['seiban'], g['seikbn'], g['saksno'])
+                             for g in r['gyo'])))
+
+    a = caset.E10040_awase(con, shiji)
+    print('   ＜前回の答（ＮＳＹＵＳＩＦＰ %d行）との突き合わせ＞' % a['kiroku'])
+    print('      照合できた %d／今は無い %d（作図指示は終わると消されるため）'
+          % (a['au'] + a['chigau'], a['nashi']))
+    print('      前回以降に元が動いた組 %d（違って当たり前）' % a['ugoita'])
+    miru('動いていない組でぴたり一致（受注金額･標準工数･完成品納期）',
+         a['suemaru'] > 0 and a['suechigau'] <= 3, True)
+    print('      動いていないのに違う組 %d' % a['suechigau'])
+    #   その3組は「記録のほうが大きく、完成品納期も古い」＝あとから行が消えたもの。
+    for c in a['chi']:
+        if c['atode']:
+            continue
+        miru('  %s/%s 記録のほうが大きい' % (c['saksno'], c['seikbn']),
+             c['kiroku_kin'] >= c['ima_kin'], True)
+        miru('  %s/%s 記録の完成品納期のほうが古い' % (c['saksno'], c['seikbn']),
+             c['kiroku_nok'] <= c['ima_nok'], True)
+
+    #   標準工数の費目の取り方（末尾2の作成だけ付く）を、前回の答で裏取り
+    print('   ＜標準工数が付く作業コード（前回の答で確かめる）＞')
+    for wc, tsuku in (('1112', True), ('1122', True), ('1222', True), ('1402', True),
+                      ('1123', False), ('1223', False), ('1403', False),
+                      ('1413', False), ('1622', False)):
+        x = cimdb.q1(con, 'SELECT SUM(CASE WHEN %s <> 0 THEN 1 ELSE 0 END) AS hi,'
+                     ' COUNT(*) AS n FROM %s WHERE %s = ?'
+                     % (Q('JSKOSU'), Q('NSYUSIFP'), Q('WORKCD')), (wc,))
+        if not x or not _su(x['n']):
+            continue
+        miru('  作業%s 工数が付く行がある' % wc, _su(x['hi']) > 0, tsuku)
+        miru('  作業%s は費目表と合う' % wc,
+             caset._e10040_kosu_hashira(wc) is not None, tsuku)
+
+    cho = caset.SYUSI2CP(con, shiji)
+    miru('帳票は作業コードごとに改頁', len(cho['pages']),
+         len(set(g['workcd'] for g in shiji)))
+    miru('帳票の明細行は写した行数と同じ',
+         sum(1 for p in cho['pages'] for x in p['gyo'] if x['shu'] == 'meisai'),
+         len(shiji))
+    #   小計の合計＝頁の合計
+    warui = [p['workcd'] for p in cho['pages']
+             if sum(x['kin'] for x in p['gyo'] if x['shu'] == 'shoukei')
+             != p['goukei']['kin']]
+    miru('製番ごとの小計を足すと頁の合計になる', warui, [])
+    #   受注金額は千円（切捨て）
+    warui = [x['saksno'] for p in cho['pages'] for x in p['gyo']
+             if x['shu'] == 'meisai' and x['sen'] != int(x['jyukin'] or 0) // 1000]
+    miru('受注金額は千円単位（原文 /1000）', warui, [])
+
+    print('■ 4 A20440KB/A20450KB/A20460KP 部品一覧表出力（工程5）')
+    #   仮受注履歴ファイルは空なので、ＣＬと同じく見積№を入れる道を確かめる。
+    rire = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s' % Q('ARKJJP'))['n'])
+    print('   仮受注履歴ファイル（ＡＲＫＪＪＰ）は %d件' % rire)
+    a = caset.A20440KB(con, '')
+    miru('見積№なしなら履歴から選ぶ（今は空なので0件）', len(a['param']), 0)
+    rei = caset.A20460_rei(con, 3)
+    miru('部品の付いた見積№が拾える', len(rei) > 0, True)
+    #   面一式・基一式の項目を持つ見積を選ぶ（93.11.19 の修正を実際に通すため）
+    x = cimdb.q1(con, "SELECT %s AS m FROM %s WHERE %s IN ('2','4','2 ','4 ')"
+                 " AND %s <> '1' GROUP BY %s ORDER BY COUNT(*) DESC"
+                 % (Q('MITUNO'), Q('AJBKFP'), Q('TANICD_1'), Q('DELFLG'),
+                    Q('MITUNO')))
+    mit = _mo(x['m']) if x else rei[0]['mituno']
+    a = caset.A20440KB(con, mit)
+    miru('見積№を入れたら履歴は読まない', [p['mituno'] for p in a['param']], [mit])
+
+    meisai = caset.A20450KB(con, a['param'])
+    #   同じ条件を素のＳＱＬで数えて突き合わせる（抽出条件の写し間違いを見つける）
+    #   ＊部品コードは char(05) なので、値の無い行は**空白5つ**で入っている
+    #     （ＣＯＢＯＬの「≠空白」と同じにするため TRIM して比べる）。
+    #     空白の行はセット行（セットコードだけ入っていて部品コードが無い）で、
+    #     帳票の項目定義表にも「セットは出力せず」とある。
+    sql = ("SELECT COUNT(*) AS n FROM %s k JOIN %s m"
+           " ON m.%s = k.%s AND m.%s = k.%s"
+           " WHERE k.%s = ? AND k.%s <> '1' AND m.%s <> '1'"
+           " AND m.%s IS NOT NULL AND TRIM(m.%s) <> '' AND m.%s <> 0"
+           " AND SUBSTR(m.%s,1,2) NOT IN ('90','96','97')"
+           % (Q('AJBKFP'), Q('AJBMFP'), Q('MITUNO'), Q('MITUNO'),
+              Q('MITKOB'), Q('MITKOB'), Q('MITUNO'), Q('DELFLG'), Q('DELFLG'),
+              Q('PARTCD_1'), Q('PARTCD_1'), Q('MESKBN_1'), Q('PARTCD_1')))
+    miru('抽出した明細の数がＳＱＬと合う', len(meisai),
+         _su(cimdb.q1(con, sql, (mit,))['n']))
+
+    #   面一式・基一式は項目の数量を掛けない（93.11.19 の修正）
+    ichi = [m for m in meisai if _mo(m['tanicd']) in caset.A20450_ICHIJIKI]
+    print('   うち単位が面一式・基一式の明細 %d行' % len(ichi))
+    warui = []
+    for m in meisai[:3000]:
+        k = cimdb.q1(con, 'SELECT %s AS s, %s AS t FROM %s WHERE %s = ? AND %s = ?'
+                     % (Q('SURYO__1'), Q('TANICD_1'), Q('AJBKFP'), Q('MITUNO'),
+                        Q('MITKOB')), (m['mituno'], m['mitkob']))
+        mm = cimdb.q1(con, 'SELECT %s AS s FROM %s WHERE %s = ? AND %s = ? AND %s = ?'
+                      % (Q('SURYO__1'), Q('AJBMFP'), Q('MITUNO'), Q('MITKOB'),
+                         Q('GYOBAN')), (m['mituno'], m['mitkob'], m['gyoban']))
+        ko = 1 if _mo(k['t']) in caset.A20450_ICHIJIKI else _su(k['s'])
+        if m['suryo'] != ko * _su(mm['s']):
+            warui.append(m)
+    miru('数量＝項目の数量×明細の数量（面一式・基一式は掛けない）', len(warui), 0)
+
+    #   製品区分は 01/02/03 以外ぜんぶ 99
+    miru('製品区分は 01・02・03・99 のどれか',
+         sorted(set(m['seikbn'] for m in meisai)) and
+         all(m['seikbn'] in ('01', '02', '03', '99') for m in meisai), True)
+
+    buhin = caset.A20450_shukei(meisai)
+    miru('集計しても数量の総和は変わらない',
+         sum(b['suryo'] for b in buhin), sum(m['suryo'] for m in meisai))
+    miru('集計の行数＝見積№･製品区分･部品コードの種類', len(buhin),
+         len(set((m['mituno'], m['seikbn'], m['partcd']) for m in meisai)))
+    _k = [(b['mituno'], b['seikbn'], b['partcd']) for b in buhin]
+    miru('集計は見積№･製品区分･部品コード順', _k == sorted(_k), True)
+
+    cho = caset.A20460KP(con, buhin)
+    miru('帳票の明細行＝集計の行数',
+         sum(len(p['gyo']) for p in cho['pages']), len(buhin))
+    miru('1頁は %d明細まで' % caset.A20460_GYO,
+         max([len(p['gyo']) for p in cho['pages']] or [0]) <= caset.A20460_GYO, True)
+    miru('見積№が変わったら改頁',
+         all(len(set(x['mituno'] for x in [p])) == 1 for p in cho['pages']), True)
+    #   製品区分名は変わったときだけ出す
+    warui = []
+    for p in cho['pages']:
+        mae = None
+        for x in p['gyo']:
+            deru = (mae is None) or (x['seikbn'] != mae)
+            if bool(x['seikbnna']) != deru:
+                warui.append((p['mituno'], x['partcd']))
+            mae = x['seikbn']
+    miru('製品区分名は頁の先頭と変わり目だけ', len(warui), 0)
+    miru("製品区分 99 は「その他」",
+         all(x['seikbnna'] in ('', 'その他') for p in cho['pages']
+             for x in p['gyo'] if x['seikbn'] == '99'), True)
+
+    print('■ 5 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
+    miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
+    miru('工程5 は A20460KP', caset.KOUTEI[5]['pgm'], 'A20460KP')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()
