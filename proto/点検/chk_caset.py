@@ -10,6 +10,7 @@
   ■ 大事なこと
      **書き込みは必ず ROLLBACK する。** 実データは変えない。
 """
+import decimal
 import os
 import sys
 
@@ -543,7 +544,123 @@ def main():
          r45['atai']['jisseki_workcd'],
          caset.E20040_henkan(sj['workcd']))
 
-    print('■ 10 工程との結びつき')
+    print('■ 10 E20030KO 製作情報入力（工程60）')
+    #   ユニットのある製番・項目をひとつ取る
+    rei = caset.E20030_rei(con, 1)[0]
+    sb, km = rei['seiban'], rei['komoku']
+    kami = caset.E20030_kami(con, sb)
+    kom = caset.E20030_komoku(con, sb, km)
+    miru('受注（鑑）が読める', bool(kami), True)
+    miru('受注（項目）が読める', bool(kom), True)
+
+    #   C-9 納期の決め方（選択コード→どの納期欄か）
+    nk = {'KANNOK': 20250101, 'BOXNOK': 20240101, 'CHNOKI': 20240202,
+          'DCTNOK': 20240303}
+    for cd, machi in (('10', 20240101), ('11', 20240101), ('12', 20240101),
+                      ('13', 20240101), ('20', 20240202), ('30', 20240303),
+                      ('31', 20240303), ('40', 20250101), ('62', 20250101)):
+        miru('納期 コード%s' % cd, caset.E20030_nouki(nk, cd), machi)
+    kara = {'KANNOK': 20250101, 'BOXNOK': 0, 'CHNOKI': 0, 'DCTNOK': 0}
+    miru('ＢＯＸ納期が0なら完成品納期から',
+         caset.E20030_nouki(kara, '10'), 20250101)
+    #   実データでの当たり（ユニット管理の納期と規則の突き合わせ）
+    at = ch = 0
+    for r in cimdb.q(con, 'SELECT U.%s AS c, U.%s AS n, K.%s AS b, K.%s AS ch,'
+                     ' K.%s AS dc, K.%s AS ka FROM %s U JOIN %s K'
+                     ' ON TRIM(K.%s) = TRIM(U.%s) AND K.%s = U.%s'
+                     ' WHERE U.%s <> 0'
+                     % (Q('UNITCD'), Q('UNOUKI'), Q('BOXNOK'), Q('CHNOKI'),
+                        Q('DCTNOK'), Q('KANNOK'), Q(caset.E20030_UNIT),
+                        Q(caset.E20030_KOMOKU), Q('SEIBAN'), Q('SEIBAN'),
+                        Q('JYUKOU'), Q('KOMOKU'), Q('UNOUKI'))):
+        k = {'KANNOK': r['ka'], 'BOXNOK': r['b'], 'CHNOKI': r['ch'],
+             'DCTNOK': r['dc']}
+        if caset.E20030_nouki(k, r['c']) == _su(r['n']):
+            at += 1
+        else:
+            ch += 1
+    miru('ユニット納期が規則どおり（実データ・9割以上）', at * 10 > (at + ch) * 9,
+         True)
+    print('      規則どおり %d件 / 違う %d件（違いは納期入力の画面で'
+          'あとから直したぶん）' % (at, ch))
+
+    #   出力項目仕様 A-11 塗装標準工数
+    t = caset.E20030_tosou(con, '300000', '01', 800, 2050, 330)
+    miru('面積＝((W*H)+(W*D)+(H*D))*2', t['menseki'],
+         ((800 * 2050) + (800 * 330) + (2050 * 330)) * 2)
+    miru('切り捨てになっている', t['tosou'] <= t['nama'], True)
+    miru('切り捨ての幅は0.1未満', t['nama'] - t['tosou'] < decimal.Decimal('0.1'),
+         True)
+    #   実データ全件で突き合わせ
+    at = ch = 0
+    for r in cimdb.q(con, 'SELECT K.%s AS th, K.%s AS w, K.%s AS h, K.%s AS d,'
+                     ' K.%s AS t, G.%s AS s1 FROM %s K JOIN %s G'
+                     ' ON TRIM(G.%s) = TRIM(K.%s) WHERE K.%s <> 0'
+                     % (Q('THKOSU'), Q('BANKWG'), Q('BANKHG'), Q('BANKDG'),
+                        Q('TYUBCD'), Q('SIYOU1'), Q(caset.E20030_KOMOKU),
+                        Q(caset.E20030_KAMI), Q('SEIBAN'), Q('SEIBAN'),
+                        Q('THKOSU'))):
+        v = caset.E20030_tosou(con, _mo(r['t']), _mo(r['s1']),
+                               r['w'], r['h'], r['d'])
+        if v['tosou'] == r['th']:
+            at += 1
+        else:
+            ch += 1
+    miru('塗装標準工数が計算どおり（実データ・9割以上）', at * 10 > (at + ch) * 9,
+         True)
+    print('      計算どおり %d件 / 違う %d件（違いは寸法をあとから'
+          '直したぶん）' % (at, ch))
+
+    #   2・0・5・1 コード入力処理（表の操作）
+    tbl = [{'cd': '12', 'nouki': 20240101}, {'cd': '40', 'nouki': 20250101},
+           {'cd': '60', 'nouki': 20250101}]
+
+    def so(ushori, sen='', hen='', dai=''):
+        t2, a2 = caset.E20030_tbl_sousa(con, tbl, ushori, sen, hen, dai, kom)
+        return [x['cd'] for x in t2], [b for _r, b, _c in a2]
+    miru('追加（51）', so('1', '51')[0], ['12', '40', '60', '51'])
+    miru('ＢＯＸ同種類は追加できない → ERR006', 'ERR006' in so('1', '11')[1], True)
+    miru('既にあるものは追加できない → ERR008',
+         'ERR008' in so('1', '40')[1], True)
+    miru('名称マスタに無い選択コード → ERR005',
+         'ERR005' in so('1', '77')[1], True)
+    miru('変更（12→11）', so('2', '12', '11')[0], ['11', '40', '60'])
+    miru('変更で納期は引き継ぐ',
+         caset.E20030_tbl_sousa(con, tbl, '2', '12', '11', '', kom)[0][0]
+         ['nouki'], 20240101)
+    miru('タイプ違いの変更 → ERR012', 'ERR012' in so('2', '12', '40')[1], True)
+    miru('選択＝変更 → ERR011', 'ERR011' in so('2', '12', '12')[1], True)
+    miru('変更コードが名称マスタに無い → ERR007',
+         'ERR007' in so('2', '12', '19')[1], True)
+    miru('削除（40）は詰めて表示', so('3', '40')[0], ['12', '60'])
+    miru('置換（ユニット構成マスタ 300）', so('4', dai='300')[0],
+         caset.E20030_kousei(con, '300'))
+    miru('大中仕様分類が無い → ERR004', 'ERR004' in so('4', dai='999')[1], True)
+    miru('10件を超えたら → ERR009',
+         'ERR009' in caset.E20030_tbl_sousa(
+             con, [{'cd': '%02d' % (60 + i), 'nouki': 0} for i in range(10)],
+             '1', '51', '', '', kom)[1][0][1], True)
+
+    #   入力項目チェック
+    def shi60(**k):
+        ire = {'seiban': sb, 'komoku': km, 'shori': '3', 'ushori': ''}
+        ire.update(k)
+        r = caset.E20030_shiraberu(con, ire)
+        return [b for _a, b, _c in r['ayamari']]
+    miru('製番が無い → ERR001', 'ERR001' in shi60(seiban='ZZZZZZ'), True)
+    miru('項目が無い → ERR002', 'ERR002' in shi60(komoku='9999'), True)
+    miru('処理区分が1〜3以外 → ERR003', 'ERR003' in shi60(shori='9'), True)
+    miru('木板種別が1/2以外 → ERR010', 'ERR010' in shi60(moksyu='5'), True)
+    miru('木板種別の 0 は未入力あつかい', 'ERR010' in shi60(moksyu='0'), False)
+    miru('ふつうの入力はエラー無し', shi60(), [])
+
+    #   初期値（技術鈑金寸法。無ければ営業鈑金寸法）
+    h = caset.E20030_hatsu(con, sb, km)
+    miru('初期値の出どころを言っている',
+         h['bank_moto'] in ('技術鈑金寸法', '営業鈑金寸法（技術鈑金寸法が無いため）'),
+         True)
+
+    print('■ 11 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
@@ -555,6 +672,7 @@ def main():
     miru('工程85 は D40210KP', caset.KOUTEI[85]['pgm'], 'D40210KP')
     miru('工程43 は E20020KO', caset.KOUTEI[43]['pgm'], 'E20020KO')
     miru('工程45 は E20040KO', caset.KOUTEI[45]['pgm'], 'E20040KO')
+    miru('工程60 は E20030KO', caset.KOUTEI[60]['pgm'], 'E20030KO')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()

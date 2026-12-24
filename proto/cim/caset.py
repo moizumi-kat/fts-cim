@@ -183,6 +183,18 @@ KOUTEI = {
                   'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
                   'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
                   'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表'),
+    60: dict(pgm='E20030KO', nm='製作情報入力',
+             shurui='nyuryoku',
+             setsu='製番・項目ごとに内容数・鈑金寸法・ダクト・木板寸法を'
+                   '受注（項目）ファイルへ、ユニット登録をユニット管理'
+                   'ファイルへ入れる。処理区分は 1.寸法入力／2.ユニット入力／'
+                   '3.双方入力。ユニット登録は 追加・変更・削除・置換の4通りで、'
+                   '置換は大中仕様分類からユニット構成マスタを読み直す。'
+                   '塗装標準工数は鈑金寸法から計算して同時に入れる。',
+             moto='C1SS11 プログラム概要定義／C1PS12 モジュール構成図／'
+                  'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
+                  'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
+                  'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表'),
     45: dict(pgm='E20040KO', nm='変更図実績入力',
              shurui='nyuryoku',
              setsu='画面より変更図実績情報を入力し、設計実績ジャーナルへ'
@@ -2097,4 +2109,497 @@ def E20040_gamen(con, ire=None, moto=None, kyou=None):
     d['jisseki_workcd'] = E20040_henkan(workcd)
     d['midashi'] = E20020_midashi(con, seiban, workcd)
     d['seiban'], d['workcd'] = seiban, workcd
+    return d
+
+
+# ================================================================
+#  E20030KO  製作情報入力 … 工程60
+# ================================================================
+#   仕様書 Ｅ２００３０ＫＯ（15ページ）
+#     C1SS11 概要／C1PS12 モジュール構成図／C1PS13 処理定義×3／
+#     C1PS14 画面項目仕様×2／C1PS15 出力項目仕様／C1PS18 メッセージ×2／
+#     B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表
+#
+#   ■ 何をする画面か（C1SS11 処理概要）
+#     「製番・項目毎に内容数、鈑金寸法、ダクト、木板寸法、ユニット登録の
+#       入力を行う。」
+#
+#   ■ 使うファイル（C1SS11 資源種）
+#     参照  受注（鑑）ファイル AJUGFL1 ＝ ＡＪＵＧＦＰ
+#           ユニット構成マスタ CUNIML1 ＝ ＣＵＮＩＭＰ
+#           名称マスタ         ANAMML1 ＝ ＡＮＡＭＭＰ（名称区分 '41'）
+#           組織マスタ         ASOSML1 ＝ ＡＳＯＳＭＰ
+#           仕様マスタ         ASIYML1 ＝ ＡＳＩＹＭＰ
+#     更新  受注（項目）ファイル AJUKFL1 ＝ ＡＪＵＫＦＰ
+#           ユニット管理ファイル CUNIFL1 ＝ ＣＵＮＩＦＰ
+#           （赤字の追記「製情連携対象ジャーナル CFKSJL1」は中身が無い＝0件）
+#
+#   ■ 画面の流れ（C1PS12／B2UI11 画面遷移図）
+#     画面1 製番・項目 → 画面2 件名〜仕様を出して処理区分
+#       処理区分 1.寸法入力 or 3.双方入力 → 画面3（寸法）
+#       処理区分 2.ユニット入力           → 画面4（ユニット登録の処理区分）
+#       → 画面5 コード入力 → 画面6 確認 → データ出力
+E20030_SHORI = {'1': '寸法入力', '2': 'ユニット入力', '3': '双方入力'}
+E20030_USHORI = {'1': '追加', '2': '変更', '3': '削除', '4': '置換'}
+E20030_MOKUSYU = {'1': 'ラワン', '2': '堅木'}
+E20030_KAMI = 'AJUGFP'      # 受注（鑑）ファイル
+E20030_KOMOKU = 'AJUKFP'    # 受注（項目）ファイル
+E20030_UNIT = 'CUNIFP'      # ユニット管理ファイル
+E20030_UNIMAS = 'CUNIMP'    # ユニット構成マスタ
+E20030_BANMAS = 'ABANMP'    # 鈑金塗装価格マスタ
+E20030_SIYMAS = 'ASIYMP'    # 仕様マスタ
+E20030_SOSMAS = 'ASOSMP'    # 組織マスタ
+E20030_MAX = 10             # ユニットは10件まで（ERR009）
+
+#   C1PS18 画面メッセージ定義（そのまま）
+E20030_ERR = {
+    'ERR001': '製番に誤りがあります。',
+    'ERR002': '項目に誤りがあります。',
+    'ERR003': '処理区分に誤りがあります。',
+    'ERR004': '大中仕様分類に誤りがあります。',
+    'ERR005': '選択コードに誤りがあります。',
+    'ERR006': 'ＢＯＸは同種類入力は出来ません。',
+    'ERR007': '変更コードに誤りがあります。',
+    'ERR008': '入力されたユニットは既に存在します。',
+    'ERR009': 'ユニットは10件以上登録できません。',
+    'ERR010': '木板種別に誤りがあります。',
+    'ERR011': '選択コードと変更コードに同じコードが入力されています。',
+    'ERR012': 'ユニットタイプが違っています。',
+}
+E20030_MSG = {
+    'MSG001': '製番、項目を入力してください。',
+    'MSG002': '処理区分を入力してください。',
+    'MSG003': '内容数を入力してください。',
+    'MSG004': '選択コードを入力してください。',
+    'MSG005': '大中仕様分類を入力してください。',
+    'MSG006': '確認してください。',
+}
+#   仕様書の画面項目仕様 C-5 ①（変更コードが名称マスタに無い）には
+#   「ＥＲＲ００８」と印字されているが、ＥＲＲ００８の本文は
+#   「入力されたユニットは既に存在します。」で条件に合わない。
+#   本文が合う ＥＲＲ００７「変更コードに誤りがあります。」を当てた。
+#   （村上様への確認事項。画面にもこの注記を出す。）
+E20030_C5_CHUKI = ('仕様書 C1PS14 の C-5 ①には ＥＲＲ００８ と印字されていますが、'
+                   'ＥＲＲ００８の本文「入力されたユニットは既に存在します。」は'
+                   'この条件（名称マスタに無い）に合わないため、'
+                   'ＥＲＲ００７「変更コードに誤りがあります。」を当てています。')
+
+
+def E20030_kami(con, seiban):
+    """受注（鑑）ファイルを製番で読む。"""
+    Q = cimdb.Q
+    return cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ?'
+                    % (Q(E20030_KAMI), Q('SEIBAN')), (_mo(seiban),))
+
+
+def E20030_komoku(con, seiban, komoku):
+    """受注（項目）ファイルを製番＋項目で読む。"""
+    Q = cimdb.Q
+    return cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                    % (Q(E20030_KOMOKU), Q('SEIBAN'), Q('JYUKOU')),
+                    (_mo(seiban), _su(komoku)))
+
+
+def E20030_midashi(con, kami, komoku):
+    """画面の A-4〜A-8（件名・担当営業・製品名・仕様）を作る。"""
+    Q = cimdb.Q
+    d = {'kenmei': '', 'tantou': '', 'seimei': '', 'siyou': ''}
+    if not kami:
+        return d
+    #   A-4 件名＝受注（鑑）の件名の頭15文字
+    d['kenmei'] = _mo(kami['KENMEI'])[:15]
+    #   A-5 担当営業＝組織マスタの担当者名係名漢字（鑑の部所コード＋係コード）
+    r = cimdb.q1(con, 'SELECT %s AS b, %s AS t FROM %s WHERE TRIM(%s) = ?'
+                 ' AND TRIM(%s) = ?'
+                 % (Q('BSYNAM'), Q('TANNAM'), Q(E20030_SOSMAS),
+                    Q('BSYOCD'), Q('TANCD')),
+                 (_mo(kami['BSYOCD']), _mo(kami['KKRICD'])))
+    if r:
+        d['tantou'] = _mo(r['t']) or _mo(r['b'])
+    #   A-8 仕様1または仕様2＝仕様マスタの仕様名称
+    na = []
+    for c in ('SIYOU1', 'SIYOU2'):
+        cd = _mo(kami[c])
+        if not cd:
+            continue
+        s = cimdb.q1(con, 'SELECT %s AS n FROM %s WHERE TRIM(%s) = ?'
+                     % (Q('SIYONA'), Q(E20030_SIYMAS), Q('SIYOCD')), (cd,))
+        na.append('%s %s' % (cd, _mo(s['n']) if s else ''))
+    d['siyou'] = '／'.join(na)
+    #   A-7 製品名＝受注（項目）の製品名
+    if komoku:
+        d['seimei'] = _mo(komoku['SEIMEI'])
+    return d
+
+
+def E20030_nouki(komoku, cd):
+    """C-9 納期。ユニット追加のときは受注（項目）ファイルの納期欄を見る。
+
+      選択コード 10〜13 → ＢＯＸ納期 ／ 20 → ＣＨ納期 ／
+                30〜31 → ダクト納期 ／ それ以外 → 完成品納期
+      但し ＢＯＸ・ＣＨ・ダクト納期が 0 のときは完成品納期から。
+    """
+    if not komoku:
+        return 0
+    kan = _su(komoku['KANNOK'])
+    cd = _mo(cd)
+    if cd in ('10', '11', '12', '13'):
+        v = _su(komoku['BOXNOK'])
+    elif cd == '20':
+        v = _su(komoku['CHNOKI'])
+    elif cd in ('30', '31'):
+        v = _su(komoku['DCTNOK'])
+    else:
+        return kan
+    return v or kan
+
+
+def E20030_tosou(con, tyubcd, siyou1, w, h, d):
+    """出力項目仕様 A-11 塗装標準工数。
+
+      面積（平方mm）＝ ((W*H)+(W*D)+(H*D)) * 2
+      塗装標準工数  ＝ 面積 * 塗装標準工数（鈑金塗装価格マスタ・大分類＝
+                       函体中分類コードの頭1桁） * 仕様掛率(3)（受注（鑑）の
+                       仕様1で仕様マスタ） / 1000000
+      小数第2位以下は切り捨て（実データ 50,745件のうち 92.6% が一致）。
+    """
+    Q = cimdb.Q
+    w, h, d = _su(w), _su(h), _su(d)
+    men = ((w * h) + (w * d) + (h * d)) * 2
+    b = cimdb.q1(con, 'SELECT %s AS k FROM %s WHERE TRIM(%s) = ?'
+                 % (Q('TOKOSU'), Q(E20030_BANMAS), Q('DAIBCD')),
+                 (_mo(tyubcd)[:1],))
+    y = cimdb.q1(con, 'SELECT %s AS r FROM %s WHERE TRIM(%s) = ?'
+                 % (Q('SIRITU_3'), Q(E20030_SIYMAS), Q('SIYOCD')),
+                 (_mo(siyou1),))
+    tk = decimal.Decimal(b['k'] or 0) if b else decimal.Decimal(0)
+    r3 = decimal.Decimal(y['r'] or 0) if y else decimal.Decimal(0)
+    v = decimal.Decimal(men) * tk * r3 / decimal.Decimal(1000000)
+    kiri = v.quantize(decimal.Decimal('0.1'), rounding=decimal.ROUND_DOWN)
+    return {'menseki': men, 'tanka': tk, 'kakeritu': r3,
+            'nama': v, 'tosou': kiri}
+
+
+def E20030_kousei(con, dtrui):
+    """ユニット構成マスタ（大中分類3桁）→ ユニットコードの並び。"""
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ?'
+                 % (Q(E20030_UNIMAS), Q('DTRUI')), (_mo(dtrui),))
+    if not r:
+        return None
+    return [_mo(r['UNITCD_%d' % i]) for i in range(1, E20030_MAX + 1)
+            if _mo(r['UNITCD_%d' % i])]
+
+
+def E20030_unit(con, seiban, komoku):
+    """ユニット管理ファイルから、この製番・項目のユニットを最高10件。"""
+    Q = cimdb.Q
+    sql = ('SELECT %s AS cd, %s AS nk FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+           ' ORDER BY %s' % (Q('UNITCD'), Q('UNOUKI'), Q(E20030_UNIT),
+                             Q('SEIBAN'), Q('KOMOKU'), Q('UNITCD')))
+    out = []
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, E20030_MAX),
+                     (_mo(seiban), _su(komoku))):
+        out.append({'cd': _mo(r['cd']), 'nouki': _su(r['nk'])})
+    return out
+
+
+def _e20030_namae(hyo, tbl):
+    """表の各行に名称マスタ'41'の漢字名称の頭10文字を付ける。"""
+    for t in tbl:
+        t['na'] = _meisho_atari(hyo, t['cd'])[:10]
+    return tbl
+
+
+def E20030_hyouji(con, seiban, komoku, kom_row):
+    """画面1 ④⑤：ユニット管理から持ってくる。無ければユニット構成マスタから。"""
+    tbl = E20030_unit(con, seiban, komoku)
+    moto = 'ユニット管理ファイル'
+    if not tbl and kom_row is not None:
+        cds = E20030_kousei(con, _mo(kom_row['TYUBCD'])[:3])
+        if cds:
+            tbl = [{'cd': c, 'nouki': E20030_nouki(kom_row, c)} for c in cds]
+            moto = ('ユニット構成マスタ（該当レコードが無いので中分類コードの'
+                    '頭3桁 %s から）' % _mo(kom_row['TYUBCD'])[:3])
+        else:
+            moto = 'ユニット管理ファイルにも構成マスタにもありません'
+    return tbl, moto
+
+
+def E20030_tbl_sousa(con, tbl, ushori, sentaku, henkou, daichu, kom_row):
+    """2・0・5・1 コード入力処理。1回ぶんのユニット操作を表に当てる。
+
+      返りは (新しい表, [(欄, メッセージ番号, 注記)...])。
+    """
+    hyo = meisho_hiku(con, NAM_UNIT)
+    ayamari = []
+    tbl = [dict(t) for t in tbl]
+
+    def ng(ran, ban, chuki=''):
+        ayamari.append((ran, ban, chuki))
+
+    sentaku, henkou, daichu = _mo(sentaku), _mo(henkou), _mo(daichu)
+    aru = [t['cd'] for t in tbl]
+
+    if ushori == '4':
+        #   置換：大中仕様分類でユニット構成マスタを読み直して丸ごと入れ替え
+        if not daichu:
+            return tbl, ayamari
+        cds = E20030_kousei(con, daichu)
+        if cds is None:
+            ng('大中仕様分類', 'ERR004')
+            return tbl, ayamari
+        return ([{'cd': c, 'nouki': E20030_nouki(kom_row, c)} for c in cds],
+                ayamari)
+
+    if not sentaku:
+        return tbl, ayamari
+    #   C-3 ① 名称マスタ（'41'＋選択コード）に無ければエラー
+    if not _meisho_atari(hyo, sentaku):
+        ng('選択コード', 'ERR005')
+        return tbl, ayamari
+
+    if ushori == '1':
+        #   C-3 ② 表示中のＢＯＸと同種類（頭1桁が1）は入れられない
+        if sentaku[:1] == '1' and any(c[:1] == '1' for c in aru):
+            ng('選択コード', 'ERR006')
+        if sentaku in aru:
+            ng('選択コード', 'ERR008')
+        if len(tbl) >= E20030_MAX:
+            ng('選択コード', 'ERR009')
+        if not ayamari:
+            tbl.append({'cd': sentaku,
+                        'nouki': E20030_nouki(kom_row, sentaku)})
+    elif ushori == '2':
+        if sentaku not in aru:
+            ng('選択コード', 'ERR005')
+        if not henkou:
+            return tbl, ayamari
+        #   C-5 ①（仕様書は ERR008 と印字。本文が合う ERR007 を当てた）
+        if not _meisho_atari(hyo, henkou):
+            ng('変更コード', 'ERR007', E20030_C5_CHUKI)
+        if sentaku == henkou:
+            ng('変更コード', 'ERR011')
+        if henkou in aru:
+            ng('変更コード', 'ERR008')
+        #   C-5 ③ 変更のとき頭1桁が等しくないとエラー
+        if sentaku[:1] != henkou[:1]:
+            ng('変更コード', 'ERR012')
+        if not ayamari:
+            for t in tbl:
+                if t['cd'] == sentaku:
+                    t['cd'] = henkou      # 納期はそのまま引き継ぐ
+                    break
+    elif ushori == '3':
+        if sentaku not in aru:
+            ng('選択コード', 'ERR005')
+        else:
+            tbl = [t for t in tbl if t['cd'] != sentaku]   # 詰めて表示
+    return _e20030_namae(hyo, tbl), ayamari
+
+
+def E20030_shiraberu(con, ire, kyou=None):
+    """画面の入力をひととおり調べる。返りは誤りの一覧と、出力する値。"""
+    ire = dict(ire or {})
+    a = []
+
+    def ng(ran, ban, chuki=''):
+        a.append((ran, ban, chuki))
+
+    seiban = _mo(ire.get('seiban'))
+    komoku = _mo(ire.get('komoku'))
+    shori = _mo(ire.get('shori'))
+    ushori = _mo(ire.get('ushori'))
+
+    #   A-3 製番（受注（鑑）が読めなければ ERR001）
+    kami = E20030_kami(con, seiban) if seiban else None
+    if not kami:
+        ng('製番', 'ERR001')
+    #   A-6 項目（受注（項目）が読めなければ ERR002）
+    kom = E20030_komoku(con, seiban, komoku) if (kami and komoku) else None
+    if kami and not kom:
+        ng('項目', 'ERR002')
+    #   処理区分（項目定義表 No.9・1〜3）
+    if shori not in E20030_SHORI:
+        ng('処理区分', 'ERR003')
+
+    midashi = E20030_midashi(con, kami, kom)
+    tbl, moto = ([], '') if not kom else E20030_hyouji(con, seiban, komoku, kom)
+    hyo = meisho_hiku(con, NAM_UNIT)
+    tbl = _e20030_namae(hyo, tbl)
+
+    sunpo = {}
+    if shori in ('1', '3'):
+        #   B-1〜B-8（寸法）。初期値は技術寸法、無ければ営業寸法から
+        #   （E20030_hatsu）。ここは画面から返ってきた値を受ける。
+        sunpo = {
+            'naisu1': _mo(ire.get('naisu1')),
+            'naisu2': _su(ire.get('naisu2')),
+            'bankw': _su(ire.get('bankw')), 'bankh': _su(ire.get('bankh')),
+            'bankd': _su(ire.get('bankd')),
+            'dct1w': _su(ire.get('dct1w')), 'dct1h': _su(ire.get('dct1h')),
+            'dct1d': _su(ire.get('dct1d')),
+            'dct2w': _su(ire.get('dct2w')), 'dct2h': _su(ire.get('dct2h')),
+            'dct2d': _su(ire.get('dct2d')),
+            'moku1w': _su(ire.get('moku1w')), 'moku1h': _su(ire.get('moku1h')),
+            'moku1d': _su(ire.get('moku1d')),
+            'moku2w': _su(ire.get('moku2w')), 'moku2h': _su(ire.get('moku2h')),
+            'moku2d': _su(ire.get('moku2d')),
+            'moku3w': _su(ire.get('moku3w')), 'moku3h': _su(ire.get('moku3h')),
+            'moku3d': _su(ire.get('moku3d')),
+            'moksyu': _mo(ire.get('moksyu')),
+        }
+        #   B-8 木板種別は "1" or "2" 以外ならエラー
+        #   （実データは全件 0＝未入力なので、空と 0 は入力なしとして扱う）
+        if sunpo['moksyu'] not in ('', '0') \
+                and sunpo['moksyu'] not in E20030_MOKUSYU:
+            ng('木板種別', 'ERR010')
+    if shori in ('2', '3'):
+        #   C-1 ユニット登録の処理区分（1.追加〜4.置換 以外はエラー）
+        if ushori and ushori not in E20030_USHORI:
+            ng('ユニット登録の処理区分', 'ERR003')
+        elif ushori and kom:
+            tbl, b = E20030_tbl_sousa(con, tbl, ushori, ire.get('sentaku'),
+                                      ire.get('henkou'), ire.get('daichu'),
+                                      kom)
+            a.extend(b)
+
+    tosou = None
+    if kom and shori in ('1', '3'):
+        tosou = E20030_tosou(con, _mo(kom['TYUBCD']), _mo(kami['SIYOU1']),
+                             sunpo['bankw'], sunpo['bankh'], sunpo['bankd'])
+    return {'ayamari': a, 'kami': kami, 'komoku': kom, 'midashi': midashi,
+            'tbl': tbl, 'tbl_moto': moto, 'sunpo': sunpo, 'tosou': tosou,
+            'seiban': seiban, 'komokuno': _su(komoku), 'shori': shori,
+            'ushori': ushori}
+
+
+def E20030_hatsu(con, seiban, komoku):
+    """画面3 の初期値（B-1〜B-8）。技術寸法が無ければ営業寸法から。"""
+    k = E20030_komoku(con, seiban, komoku)
+    if not k:
+        return {}
+    w, h, d = _su(k['BANKWG']), _su(k['BANKHG']), _su(k['BANKDG'])
+    moto = '技術鈑金寸法'
+    if not (w or h or d):
+        w, h, d = _su(k['BANKWE']), _su(k['BANKHE']), _su(k['BANKDE'])
+        moto = '営業鈑金寸法（技術鈑金寸法が無いため）'
+    return {'naisu1': _mo(k['NAISU1']), 'naisu2': _su(k['NAISU2']),
+            'bankw': w, 'bankh': h, 'bankd': d, 'bank_moto': moto,
+            'dct1w': _su(k['DCT1W']), 'dct1h': _su(k['DCT1H']),
+            'dct1d': _su(k['DCT1D']),
+            'dct2w': _su(k['DCT2W']), 'dct2h': _su(k['DCT2H']),
+            'dct2d': _su(k['DCT2D']),
+            'moku1w': _su(k['MOKU1W']), 'moku1h': _su(k['MOKU1H']),
+            'moku1d': _su(k['MOKU1D']),
+            'moku2w': _su(k['MOKU2W']), 'moku2h': _su(k['MOKU2H']),
+            'moku2d': _su(k['MOKU2D']),
+            'moku3w': _su(k['MOKU3W']), 'moku3h': _su(k['MOKU3H']),
+            'moku3d': _su(k['MOKU3D']),
+            'moksyu': _mo(k['MOKSYU']), 'thkosu': k['THKOSU']}
+
+
+def E20030_dasu(con, shirabe, wsid='GAMEN', kyou=None):
+    """2・0・6・1 データ出力処理。
+
+      受注（項目）ファイル   … 処理区分が 1.寸法入力 or 3.双方入力 のとき更新
+      ユニット管理ファイル   … 処理区分が 2.ユニット入力 or 3.双方入力 のとき更新
+                               （ワークの全レコードをユニット管理へ）
+    """
+    Q = cimdb.Q
+    if shirabe['ayamari']:
+        raise ValueError('誤りがあるので出力しません')
+    hi, ji = _nichiji(kyou)
+    seiban, komoku = shirabe['seiban'], shirabe['komokuno']
+    nani = []
+    kom_kensu = uni_kesu = uni_kensu = 0
+
+    if shirabe['shori'] in ('1', '3'):
+        s, t = shirabe['sunpo'], shirabe['tosou']
+        ran = [('NAISU1', s['naisu1']), ('NAISU2', s['naisu2']),
+               ('BANKWG', s['bankw']), ('BANKHG', s['bankh']),
+               ('BANKDG', s['bankd']),
+               ('DCT1W', s['dct1w']), ('DCT1H', s['dct1h']),
+               ('DCT1D', s['dct1d']),
+               ('DCT2W', s['dct2w']), ('DCT2H', s['dct2h']),
+               ('DCT2D', s['dct2d']),
+               ('MOKU1W', s['moku1w']), ('MOKU1H', s['moku1h']),
+               ('MOKU1D', s['moku1d']),
+               ('MOKU2W', s['moku2w']), ('MOKU2H', s['moku2h']),
+               ('MOKU2D', s['moku2d']),
+               ('MOKU3W', s['moku3w']), ('MOKU3H', s['moku3h']),
+               ('MOKU3D', s['moku3d']),
+               ('MOKSYU', _su(s['moksyu'])),
+               ('THKOSU', t['tosou'] if t else 0),
+               ('UPDDAY', hi), ('UPDTIM', ji), ('WSID', wsid)]
+        c = cimdb.ex(con, 'UPDATE %s SET %s WHERE TRIM(%s) = ? AND %s = ?'
+                     % (Q(E20030_KOMOKU),
+                        ', '.join('%s = ?' % Q(k) for k, _v in ran),
+                        Q('SEIBAN'), Q('JYUKOU')),
+                     tuple(v for _k, v in ran) + (seiban, komoku))
+        kom_kensu = c.rowcount
+        nani.append('受注（項目）ファイルを %d件 更新（塗装標準工数 %s）'
+                    % (kom_kensu, shirabe['tosou']['tosou']
+                       if shirabe['tosou'] else 0))
+
+    if shirabe['shori'] in ('2', '3'):
+        #   ワークユニット管理ファイルの全レコードをユニット管理ファイルへ。
+        #   （画面で消したユニットが残らないよう、製番＋項目ぶんを入れ替える）
+        c = cimdb.ex(con, 'DELETE FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                     % (Q(E20030_UNIT), Q('SEIBAN'), Q('KOMOKU')),
+                     (seiban, komoku))
+        uni_kesu = c.rowcount
+        for t in shirabe['tbl']:
+            cimdb.ex(con, 'INSERT INTO %s (%s, %s, %s, %s, %s, %s, %s)'
+                     ' VALUES (?, ?, ?, ?, ?, ?, ?)'
+                     % (Q(E20030_UNIT), Q('SEIBAN'), Q('KOMOKU'), Q('UNITCD'),
+                        Q('UNOUKI'), Q('CRTDAY'), Q('UPDDAY'), Q('WSID')),
+                     (seiban, komoku, t['cd'], t['nouki'], hi, hi, wsid))
+            uni_kensu += 1
+        nani.append('ユニット管理ファイルを入れ替え（消した %d件 → 入れた %d件）'
+                    % (uni_kesu, uni_kensu))
+    return {'kom_kensu': kom_kensu, 'uni_kesu': uni_kesu,
+            'uni_kensu': uni_kensu, 'nani': '／'.join(nani)}
+
+
+def E20030_rei(con, kazu=12):
+    """画面の練習用に、ユニットが入っている製番・項目をいくつか。"""
+    Q = cimdb.Q
+    sql = ('SELECT U.%s AS s, U.%s AS k, COUNT(*) AS n FROM %s U'
+           ' JOIN %s K ON TRIM(K.%s) = TRIM(U.%s) AND K.%s = U.%s'
+           ' WHERE K.%s <> 0 GROUP BY U.%s, U.%s ORDER BY U.%s DESC'
+           % (Q('SEIBAN'), Q('KOMOKU'), Q(E20030_UNIT), Q(E20030_KOMOKU),
+              Q('SEIBAN'), Q('SEIBAN'), Q('JYUKOU'), Q('KOMOKU'),
+              Q('BANKWG'), Q('SEIBAN'), Q('KOMOKU'), Q('SEIBAN')))
+    out = []
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu)):
+        out.append({'seiban': _mo(r['s']), 'komoku': _su(r['k']),
+                    'kazu': _su(r['n'])})
+    return out
+
+
+def E20030_gamen(con, ire=None, kyou=None):
+    """製作情報入力の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    d = {'ire': ire, 'shori_hyo': E20030_SHORI, 'ushori_hyo': E20030_USHORI,
+         'moksyu_hyo': E20030_MOKUSYU, 'msg': E20030_MSG, 'err': E20030_ERR,
+         'c5_chuki': E20030_C5_CHUKI, 'rei': E20030_rei(con),
+         'kyou': hi, 'saidai': E20030_MAX}
+    seiban, komoku = _mo(ire.get('seiban')), _mo(ire.get('komoku'))
+    kami = E20030_kami(con, seiban) if seiban else None
+    kom = E20030_komoku(con, seiban, komoku) if (kami and komoku) else None
+    d['kami'], d['komoku_rec'] = kami, kom
+    d['midashi'] = E20030_midashi(con, kami, kom)
+    d['hatsu'] = E20030_hatsu(con, seiban, komoku) if kom else {}
+    if kom:
+        tbl, moto = E20030_hyouji(con, seiban, komoku, kom)
+        d['tbl'] = _e20030_namae(meisho_hiku(con, NAM_UNIT), tbl)
+        d['tbl_moto'] = moto
+        d['nouki_moto'] = {'BOX納期': _su(kom['BOXNOK']),
+                           'ＣＨ納期': _su(kom['CHNOKI']),
+                           'ダクト納期': _su(kom['DCTNOK']),
+                           '完成品納期': _su(kom['KANNOK'])}
+    else:
+        d['tbl'], d['tbl_moto'], d['nouki_moto'] = [], '', {}
     return d

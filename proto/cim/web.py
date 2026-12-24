@@ -513,6 +513,37 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'E20030KO':
+            ire = {'seiban': request.values.get('seiban') or '',
+                   'komoku': request.values.get('komoku') or '',
+                   'shori': request.values.get('shori') or '3',
+                   'ushori': request.values.get('ushori') or '',
+                   'sentaku': request.values.get('sentaku') or '',
+                   'henkou': request.values.get('henkou') or '',
+                   'daichu': request.values.get('daichu') or ''}
+            for k in ('naisu1', 'naisu2', 'bankw', 'bankh', 'bankd',
+                      'dct1w', 'dct1h', 'dct1d', 'dct2w', 'dct2h', 'dct2d',
+                      'moku1w', 'moku1h', 'moku1d',
+                      'moku2w', 'moku2h', 'moku2d',
+                      'moku3w', 'moku3h', 'moku3d', 'moksyu'):
+                ire[k] = request.values.get(k) or ''
+            d = casetmod.E20030_gamen(con, ire)
+            if request.method == 'POST':
+                #   寸法欄が空のまま来たら、画面の初期値（技術寸法）を使う
+                for k, v in (d.get('hatsu') or {}).items():
+                    if k in ire and ire[k] == '':
+                        ire[k] = v
+                d['shirabe'] = casetmod.E20030_shiraberu(con, ire)
+                d['tbl'] = d['shirabe']['tbl']
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.E20030_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'E20040KO':
             moto = (request.values.get('moto') or '').strip()
             if moto not in (casetmod.E20020_JOURNAL, casetmod.E20345_COPY):

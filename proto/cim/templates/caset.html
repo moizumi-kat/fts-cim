@@ -743,4 +743,162 @@
   </p>
 </div>
 {% endif %}
+
+{% if j.pgm == 'E20030KO' %}
+<div class="card">
+  <div class="sec">製作情報入力（画面レイアウト B2UI11 のとおり）</div>
+  {% if kekka %}
+  <div class="banner{{ '' if kekka.ok else ' ng' }}" style="margin-bottom:8px">
+    {{ kekka.nani }}<br>
+    <b>お試しなので取り消しました（ROLLBACK）。現データは変わっていません。</b>
+  </div>
+  {% endif %}
+  {% if d.shirabe and d.shirabe.ayamari %}
+  <div class="banner ng" style="margin-bottom:8px">
+    入力項目チェックで {{ d.shirabe.ayamari|length }} 件みつかりました
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban, chuki in d.shirabe.ayamari %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] if d.err and ban in d.err else '' }}
+        {% if chuki %}<br><span class="path">{{ chuki }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% elif d.shirabe %}
+  <div class="banner" style="margin-bottom:8px">
+    入力項目チェックは通りました。{{ d.msg.MSG006 }}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>製番</th><td>
+          <input name="seiban" value="{{ d.ire.seiban }}" size="8" maxlength="6" list="reilist60">
+          <datalist id="reilist60">
+            {% for r in d.rei %}<option value="{{ r.seiban }}">{{ r.seiban }}（項目{{ r.komoku }}・ユニット{{ r.kazu }}件）</option>{% endfor %}
+          </datalist></td>
+        <th>項目</th><td><input name="komoku" value="{{ d.ire.komoku }}" size="6" maxlength="4"></td></tr>
+      <tr><th>件名</th><td>{{ d.midashi.kenmei }}</td>
+        <th>担当営業</th><td>{{ d.midashi.tantou }}</td></tr>
+      <tr><th>製品名</th><td>{{ d.midashi.seimei }}</td>
+        <th>仕様</th><td>{{ d.midashi.siyou }}</td></tr>
+      <tr><th>処理区分</th><td colspan="3">
+        {% for k, v in d.shori_hyo.items() %}
+        <label><input type="radio" name="shori" value="{{ k }}"
+          {{ 'checked' if d.ire.shori == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}
+        <span class="path">{{ d.msg.MSG002 }}</span></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">寸法（処理区分が 1.寸法入力 か 3.双方入力 のとき）</div>
+    <table class="t">
+      <tr><th>内容数</th><td colspan="3">
+          <input name="naisu1" value="{{ d.ire.naisu1 or d.hatsu.naisu1 }}" size="6" maxlength="4">
+          <input name="naisu2" value="{{ d.ire.naisu2 or d.hatsu.naisu2 }}" size="4" maxlength="2">
+          <span class="path">内容と数量の2つに分けて入力する（{{ d.msg.MSG003 }}）</span></td></tr>
+      <tr><th></th><th>Ｗ（巾）</th><th>Ｈ（高さ）</th><th>Ｄ（奥行）</th></tr>
+      <tr><th>鈑金寸法</th>
+        <td><input name="bankw" value="{{ d.ire.bankw or d.hatsu.bankw }}" size="7" maxlength="5"></td>
+        <td><input name="bankh" value="{{ d.ire.bankh or d.hatsu.bankh }}" size="7" maxlength="5"></td>
+        <td><input name="bankd" value="{{ d.ire.bankd or d.hatsu.bankd }}" size="7" maxlength="5">
+          <span class="path">初期値＝{{ d.hatsu.bank_moto }}</span></td></tr>
+      {% for na, p in [('ダクト1','dct1'), ('ダクト2','dct2'),
+                       ('木板寸法1','moku1'), ('木板寸法2','moku2'), ('木板寸法3','moku3')] %}
+      <tr><th>{{ na }}</th>
+        {% for x in ['w','h','d'] %}
+        <td><input name="{{ p }}{{ x }}" value="{{ d.ire[p+x] or d.hatsu[p+x] }}" size="7" maxlength="5"></td>
+        {% endfor %}</tr>
+      {% endfor %}
+      <tr><th>木板種別</th><td colspan="3">
+        <label><input type="radio" name="moksyu" value=""
+          {{ 'checked' if (d.ire.moksyu or '0') in ('', '0') }}> 未入力</label>
+        {% for k, v in d.moksyu_hyo.items() %}
+        <label><input type="radio" name="moksyu" value="{{ k }}"
+          {{ 'checked' if d.ire.moksyu == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">ユニット登録（処理区分が 2.ユニット入力 か 3.双方入力 のとき）</div>
+    <table class="t">
+      <tr><th>処理区分</th><td colspan="3">
+        <label><input type="radio" name="ushori" value=""
+          {{ 'checked' if not d.ire.ushori }}> 操作しない</label>
+        {% for k, v in d.ushori_hyo.items() %}
+        <label><input type="radio" name="ushori" value="{{ k }}"
+          {{ 'checked' if d.ire.ushori == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td></tr>
+      <tr><th>選択コード</th><td><input name="sentaku" value="{{ d.ire.sentaku }}" size="4" maxlength="2">
+          <span class="path">{{ d.msg.MSG004 }}（追加・変更・削除で使う）</span></td>
+        <th>変更コード</th><td><input name="henkou" value="{{ d.ire.henkou }}" size="4" maxlength="2">
+          <span class="path">変更でだけ使う</span></td></tr>
+      <tr><th>大中仕様分類</th><td colspan="3">
+          <input name="daichu" value="{{ d.ire.daichu }}" size="5" maxlength="3">
+          <span class="path">{{ d.msg.MSG005 }}（置換でだけ使う。ユニット構成マスタを読み直す）</span></td></tr>
+    </table>
+    <p class="path" style="margin-top:6px">
+      2・0・5・1 コード入力処理の表：追加＝選択コードのみ／変更＝選択＋変更／
+      削除＝選択コードのみ／置換＝大中仕様分類のみ。</p>
+
+    <div style="margin-top:10px">
+      <button class="hb" name="kakunin" value="0">入力項目チェックだけ</button>
+      <button class="hb main" name="kakunin" value="1">確認（データ出力まで）</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="sec">ユニット（最高{{ d.saidai }}件）
+    {% if d.shirabe %}… 操作したあとの表{% else %}… いまの中身{% endif %}</div>
+  {% if d.tbl_moto %}<p class="path">出どころ：{{ d.tbl_moto }}</p>{% endif %}
+  <table class="t">
+    <tr><th class="r">#</th><th>コード</th><th>ユニット名称</th><th class="r">納期</th></tr>
+    {% for t in d.tbl %}
+    <tr><td class="r">{{ loop.index }}</td><td>{{ t.cd }}</td><td>{{ t.na }}</td>
+      <td class="r">{{ t.nouki }}</td></tr>
+    {% else %}
+    <tr><td colspan="4">ありません</td></tr>
+    {% endfor %}
+  </table>
+  {% if d.nouki_moto %}
+  <p class="path" style="margin-top:6px">
+    納期の決め方（画面項目仕様 C-9）：選択コード 10〜13＝ＢＯＸ納期／20＝ＣＨ納期／
+    30〜31＝ダクト納期／それ以外＝完成品納期。ただし 0 のときは完成品納期から。<br>
+    この項目の納期欄：{% for k, v in d.nouki_moto.items() %}{{ k }}={{ v }}　{% endfor %}</p>
+  {% endif %}
+</div>
+
+{% if d.shirabe and d.shirabe.tosou %}
+<div class="card">
+  <div class="sec">塗装標準工数（出力項目仕様 A-11）</div>
+  <table class="t">
+    <tr><th>面積（平方mm）</th><td class="r">{{ d.shirabe.tosou.menseki }}</td>
+      <td class="path">((Ｗ×Ｈ)＋(Ｗ×Ｄ)＋(Ｈ×Ｄ))×2</td></tr>
+    <tr><th>塗装標準工数（単価）</th><td class="r">{{ d.shirabe.tosou.tanka }}</td>
+      <td class="path">鈑金塗装価格マスタ ＡＢＡＮＭＰ・大分類＝函体中分類コードの頭1桁</td></tr>
+    <tr><th>仕様掛率(3)</th><td class="r">{{ d.shirabe.tosou.kakeritu }}</td>
+      <td class="path">仕様マスタ ＡＳＩＹＭＰ・受注（鑑）の仕様1</td></tr>
+    <tr><th>計算結果</th><td class="r">{{ d.shirabe.tosou.nama }}</td>
+      <td class="path">面積×単価×掛率÷1,000,000</td></tr>
+    <tr><th>入れる値</th><td class="r"><b>{{ d.shirabe.tosou.tosou }}</b></td>
+      <td class="path">小数第2位以下は切り捨て（実データ 50,745件の 92.6% が一致）</td></tr>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">このとおりに作りました（仕様書のどこか）</div>
+  <ul class="path" style="margin-left:18px">
+    <li><b>更新するファイル（出力項目仕様 C1PS15）</b>：受注（項目）ファイルは
+      処理区分が 1.寸法入力 or 3.双方入力 のとき／ユニット管理ファイルは
+      2.ユニット入力 or 3.双方入力 のとき。</li>
+    <li><b>ユニットの初期表示（2・0・1 ④⑤）</b>：ユニット管理ファイルから最高10件。
+      無ければ受注（項目）の中分類コードの頭3桁でユニット構成マスタを読む。</li>
+    <li><b>ＢＯＸは同種類入力は出来ません（ERR006）</b>：ユニットコードの頭1桁が
+      1 のものは1つだけ。ただし変更時は除く。</li>
+    <li><b>{{ d.c5_chuki }}</b></li>
+    <li>ユニット管理ファイルは「ワークの全レコードを入れる」ので、
+      この製番・項目ぶんを入れ替えています（画面で消したユニットが残らないように）。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}
