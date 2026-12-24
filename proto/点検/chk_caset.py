@@ -305,13 +305,84 @@ def main():
           for g in caset.D20700_narabi(d['gyo'])] ==
          sorted((g['jskno'], g['kaisik'], g['syryok']) for g in d['gyo']), True)
 
-    print('■ 6 工程との結びつき')
+    print('■ 6 E20345KB／E20340KP 設計実績入力プルーフ（工程44）')
+    h2 = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                      % Q(caset.E20345_JOURNAL))['n'])
+    c2 = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                      % Q(caset.E20345_COPY))['n'])
+    print('   設計実績ジャーナル 本体 %d件／コピー %d件' % (h2, c2))
+    hyo2 = caset.E20345_COPY if c2 > h2 else caset.E20345_JOURNAL
+    e = caset.E20345KB(con, hyo2)
+    joken = ' + '.join("(CASE WHEN %s <> 0 OR %s <> 0 THEN 1 ELSE 0 END)"
+                       % (Q('SKOMOK_%d' % i), Q('EKOMOK_%d' % i))
+                       for i in range(1, caset.E20345_TABLE + 1))
+    miru('展開した行数（開始も終了もゼロの組はとばす）', len(e['gyo']),
+         _su(cimdb.q1(con, 'SELECT SUM(%s) AS n FROM %s' % (joken, Q(hyo2)))['n']))
+    miru('読んだ件数＝ジャーナルの件数', e['yonda'],
+         _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s' % Q(hyo2))['n']))
+    #   入力元（実績Ｎｏの上2桁）での選択は ＣＬ の SELECT と同じ
+    eig = caset.E20345_eigyo(con, hyo2)
+    if eig:
+        k, n = eig[0]
+        e2 = caset.E20345KB(con, hyo2, k)
+        miru('入力元 %s でしぼると %d件' % (k, n), e2['yonda'], n)
+        miru('入力元を外すと全部', caset.E20345KB(con, hyo2, '')['yonda'],
+             sum(x[1] for x in eig))
+        miru('ありえない入力元なら0件', caset.E20345KB(con, hyo2, 'ZZ')['yonda'], 0)
+    cho2 = caset.E20340KP(con, e['gyo'])
+    miru('プルーフの行数＝展開した行数',
+         sum(len(p['gyo']) for p in cho2['pages']), len(e['gyo']))
+    miru('並びは実績Ｎｏ順',
+         [x['jiskno'] for p in cho2['pages'] for x in p['gyo']] ==
+         sorted(x['jiskno'] for p in cho2['pages'] for x in p['gyo']), True)
+    miru('1頁は %d行まで' % caset.E20340_GYO,
+         max([len(p['gyo']) for p in cho2['pages']] or [0]) <= caset.E20340_GYO,
+         True)
+
+    print('■ 7 D20730KP／D40210KP ユニット実績・出荷実績プルーフ（工程73・85）')
+    u = caset.D20740PB(con)
+    print('   ユニット実績ジャーナル（ＣＵＮＩＪＰ）%d件 → %d行'
+          % (u['moto_kazu'], len(u['gyo'])))
+    #   展開の条件（ユニットコードが空白でなく、選択Ｆが"1"）をＳＱＬで数える
+    j1 = ' + '.join("(CASE WHEN TRIM(%s) <> '' AND %s = '1' THEN 1 ELSE 0 END)"
+                    % (Q('UNITCD_%d' % i), Q('SENFG__%d' % i))
+                    for i in range(1, caset.D20730_UNIT + 1))
+    miru('展開した行数（空白でなく選択Ｆが1）', len(u['gyo']),
+         _su(cimdb.q1(con, 'SELECT SUM(%s) AS n FROM %s'
+                      % (j1, Q(caset.D20730_JOURNAL)))['n']))
+    cu = caset.D20730KP(con, u['gyo'])
+    miru('プルーフの行数＝展開した行数',
+         sum(len(p['gyo']) for p in cu['pages']), len(u['gyo']))
+
+    sh = caset.D40215KB(con)
+    print('   出荷実績ファイル（ＣＳＪＳＦＰ）%d件 → %d行'
+          % (sh['moto_kazu'], len(sh['gyo'])))
+    j2 = ' + '.join("(CASE WHEN TRIM(%s) <> '' THEN 1 ELSE 0 END)"
+                    % Q('UNITCD_%d' % i) for i in range(1, caset.D40215_UNIT + 1))
+    miru('展開した行数（ユニットコードが空白でない）', len(sh['gyo']),
+         _su(cimdb.q1(con, 'SELECT SUM(%s) AS n FROM %s'
+                      % (j2, Q(caset.D40215_MOTO)))['n']))
+    cs = caset.D40210KP(con, sh['gyo'])
+    miru('プルーフの行数＝展開した行数',
+         sum(len(p['gyo']) for p in cs['pages']), len(sh['gyo']))
+    #   名称マスタの引き方（ユニット＝区分41・運輸担当＝区分43）
+    u41 = caset.meisho_hiku(con, caset.NAM_UNIT)
+    u43 = caset.meisho_hiku(con, caset.NAM_UNPAN)
+    miru('名称区分41（ユニット）が引ける', len(u41) > 0, True)
+    miru('名称区分41 の 10 は Ｂｏｘ', u41.get('10', '')[:3], 'Ｂｏｘ')
+    miru('名称区分43（運輸担当）が引ける', len(u43) > 0, True)
+    miru('桁合わせの0を外しても引ける', caset._meisho_atari(u41, '0010')[:3], 'Ｂｏｘ')
+
+    print('■ 8 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
     miru('工程5 は A20460KP', caset.KOUTEI[5]['pgm'], 'A20460KP')
     miru('工程72 は D20710KP', caset.KOUTEI[72]['pgm'], 'D20710KP')
     miru('工程105 は D20700KB', caset.KOUTEI[105]['pgm'], 'D20700KB')
+    miru('工程44 は E20340KP', caset.KOUTEI[44]['pgm'], 'E20340KP')
+    miru('工程73 は D20730KP', caset.KOUTEI[73]['pgm'], 'D20730KP')
+    miru('工程85 は D40210KP', caset.KOUTEI[85]['pgm'], 'D40210KP')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()

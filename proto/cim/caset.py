@@ -173,6 +173,15 @@ KOUTEI = {
             moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
                  'C1PS13 プログラム処理定義／C1PS15 出力項目仕様／'
                  'B1SA14 項目定義表／B2UI12 帳票レイアウト（A20460P1）'),
+    44: dict(pgm='E20340KP', nm='設計作業実績プルーフリスト出力',
+             shurui='chouhyou',
+             setsu='設計実績ジャーナルを順次入力し、1レコード毎に30テーブル'
+                   '格納されている実績項目を、1テーブルを1レコードとして'
+                   'ＷＫ設計実績ジャーナルに出力し（E20345KB）、'
+                   'それを順次入力して設計実績入力プルーフリストを出力する'
+                   '（E20340KP）。',
+             moto='C1SS11 プログラム概要定義／帳票レイアウト（E20340P1）／'
+                  'ＣＬ CE2Z0340（入力元での選択・実績Ｎｏ順の整列）'),
     59: dict(pgm='E10040KB', nm='作図指示状況一覧表出力',
              shurui='chouhyou',
              setsu='作図指示ファイルを順次入力し、(1)中間ファイルA・Bを出力し、'
@@ -189,6 +198,22 @@ KOUTEI = {
                    '工数は先頭に1レコードのみ印刷する。',
              moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
                   'C1PS13 プログラム処理定義／B2UI12 帳票レイアウト'),
+    73: dict(pgm='D20730KP', nm='ユニット実績プルーフリスト出力',
+             shurui='chouhyou',
+             setsu='ユニット実績ジャーナルのテーブル展開済データを読み込み'
+                   '印刷する。作業名を作業マスタより取得し、工数は先頭に'
+                   '1レコードのみを印刷する。実績番号でコントロールブレイクを行い、'
+                   'ユニットコード以外は1件目にのみ印字する。',
+             moto='C1SS11 プログラム概要定義／C1PS11／C1PS13／B2UI12 帳票レイアウト'
+                  '（展開は工程73のＤ２０７４０ＰＢ＝ＣＯＢＯＬ原文）'),
+    85: dict(pgm='D40210KP', nm='出荷実績プルーフリスト出力',
+             shurui='chouhyou',
+             setsu='出荷実績ファイルを順次入力し、1レコード毎に10テーブル'
+                   '格納されている出荷実績ユニットを、1テーブルを1レコードとして'
+                   'ＷＫ出荷実績ファイルに出力し（D40215KB）、'
+                   'それを順次入力して出荷実績入力プルーフリストを出力する'
+                   '（D40210KP）。',
+             moto='C1SS11 プログラム概要定義／帳票レイアウト（D40210P1）'),
     105: dict(pgm='D20700KB', nm='生産仮日報出力（完成品実績ＰＬ）',
               shurui='chouhyou',
               setsu='生産実績ジャーナルのテーブル30を展開し、'
@@ -884,3 +909,302 @@ def D20700_hitotoori(con, moto=None, kyou=None):
     d = D20700KB(con, moto)
     return {'hyo': d['hyo'], 'moto_kazu': d['moto_kazu'], 'gyo': d['gyo'],
             'cho': D20710KP(con, d['gyo'], kyou)}
+
+
+# ================================================================
+#  E20345KB / E20340KP  設計実績入力プルーフリスト … 工程44
+# ================================================================
+#   ＣＬ（CE2Z0340）の流れ
+#     CE1Z1100 でプロフィールから**入力元（営業所コード2桁）**を取る
+#       → `?SELECT := '1!2!C!EQ!L-' && ?EIGCD`
+#       ＝ レコードの**先頭2バイト（実績Ｎｏの上2桁）が入力元と等しい**ものだけ
+#     SORTD で 実績Ｎｏ順（KEY-1!6!CA）に並べる
+#       → E20345KB（展開）→ E20340KP（印刷）
+#
+#   ■ E20345KB 作業実績入力プルーフリスト前処理（C1SS11 処理概要）
+#     「設計実績ジャーナルを順次入力し、1レコード毎に30テーブル格納されている
+#       実績項目を、1テーブルを1レコードとしてWK設計実績ジャーナルに出力する」
+#     入力 設計実績ジャーナル ＣＫＪＳＪＰ／創成 WK設計実績ジャーナル E20345S1
+#     参照 組織マスタL1・作業マスタL1
+#
+#   ■ E20340KP 設計実績入力プルーフリスト出力（帳票 Ｅ２０３４０Ｐ１）
+#     実績Ｎｏ／製番／作業コード＋作業名／開始項目／終了項目／作図指示Ｎｏ／
+#     実績開始日／実績完了日／実績職場＋職場名／実績工数
+#
+#   ■ いまのデータ（2026-12 実測）
+#     ＣＫＪＳＪＰ（本体）は **0件**、**ＣＫＪＳＣＰ（コピー）に 28件**。
+#     生産実績ジャーナルと同じで、流したあと本体は空になる。
+#     28件のうち**テーブルに値があるのは41組**で、
+#     **値が1つも無いレコードも13件ある**（工数だけ入れたもの）。
+#     ＊そういうレコードを展開して0行にするのか、開始＝終了＝0 で1行出すのかは
+#       仕様書に書かれていない。ここは**とばす**ほうにした
+#       （同じ作りの生産側 Ｄ２０７５０ＰＢ＝ＣＯＢＯＬ原文が
+#         「開始＝0 かつ 終了＝0 ならとばす」としているため）。
+#       画面にはとばした件数を出してある。**村上様にご確認いただきたい点**。
+E20345_JOURNAL = 'CKJSJP'     # 設計実績ジャーナル（本体）
+E20345_COPY = 'CKJSCP'        # 同・コピー
+E20345_TABLE = 30
+E20340_GYO = 59
+
+
+def E20345KB(con, moto=None, eigcd=''):
+    """設計実績ジャーナルのテーブル30を1件ずつにほどく。"""
+    Q = cimdb.Q
+    hyo = moto or E20345_JOURNAL
+    eigcd = _mo(eigcd)
+    out, tobashita, yonda = [], 0, 0
+    for r in cimdb.q(con, 'SELECT * FROM %s ORDER BY %s' % (Q(hyo), Q('JISKNO'))):
+        x = dict(r)
+        no6 = str(_su(x['JISKNO'])).zfill(6)
+        if eigcd and no6[:2] != eigcd:        # ＣＬの SELECT と同じ
+            continue
+        yonda += 1
+        kazu = 0
+        for i in range(1, E20345_TABLE + 1):
+            s = _su(x.get('SKOMOK_%d' % i))
+            e = _su(x.get('EKOMOK_%d' % i))
+            if s == 0 and e == 0:
+                continue
+            kazu += 1
+            out.append({'jiskno': _su(x['JISKNO']), 'saksno': _mo(x['SAKSNO']),
+                        'seiban': _mo(x['SEIBAN']), 'workcd': _mo(x['WORKCD']),
+                        'skomok': s, 'ekomok': e, 'jkosu': x['JKOSU'],
+                        'jsdat': _su(x['JSDAT']), 'jedat': _su(x['JEDAT']),
+                        'jsyok': _mo(x['JSYOK']), 'tbl': i})
+        if kazu == 0:
+            tobashita += 1
+    return {'hyo': hyo, 'gyo': out, 'yonda': yonda, 'tobashita': tobashita}
+
+
+def E20345_eigyo(con, moto=None):
+    """入力元（実績Ｎｏの上2桁）の候補を data から拾う。"""
+    Q = cimdb.Q
+    hyo = moto or E20345_JOURNAL
+    c = {}
+    for r in cimdb.q(con, 'SELECT %s AS n FROM %s' % (Q('JISKNO'), Q(hyo))):
+        k = str(_su(r['n'])).zfill(6)[:2]
+        c[k] = c.get(k, 0) + 1
+    return sorted(c.items())
+
+
+def E20340KP(con, gyo, kyou=None):
+    """設計実績入力プルーフリスト（帳票 Ｅ２０３４０Ｐ１）。"""
+    Q = cimdb.Q
+    sagyo = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('WORKCD'), Q('WNEI'), Q('CSAGMP'))):
+        sagyo[_mo(r['cd'])] = _mo(r['na'])
+    sosiki = {}
+    for r in cimdb.q(con, 'SELECT %s AS b, %s AS t, %s AS na FROM %s'
+                     % (Q('BSYOCD'), Q('TANCD'), Q('BSYNAM'), Q('ASOSMP'))):
+        sosiki[_mo(r['b']) + _mo(r['t'])] = _mo(r['na'])
+    hi, ji = _nichiji(kyou)
+    pages, ima = [], None
+    for g in sorted(gyo, key=lambda a: (a['jiskno'], a['tbl'])):
+        if ima is None or len(ima['gyo']) >= E20340_GYO:
+            ima = {'hiduke': hi, 'jikan': ji, 'gyo': []}
+            pages.append(ima)
+        of = (g['jsyok'] or '').ljust(4)
+        ima['gyo'].append({
+            'jiskno': g['jiskno'], 'seiban': _seiban_hyouji(g['seiban']),
+            'workcd': g['workcd'], 'sagyona': sagyo.get(g['workcd'], ''),
+            'skomok': g['skomok'], 'ekomok': g['ekomok'],
+            'saksno': g['saksno'], 'jsdat': g['jsdat'], 'jedat': g['jedat'],
+            'jsyok': g['jsyok'], 'shokubana': sosiki.get(of[:2] + of[2:4], ''),
+            'jkosu': g['jkosu']})
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+    return {'na': 'Ｅ２０３４０Ｐ１', 'midashi': '設計実績入力プルーフリスト',
+            'hiduke': hi, 'jikan': ji, 'pages': pages, 'kazu': len(gyo)}
+
+
+def E20340_hitotoori(con, moto=None, eigcd='', kyou=None):
+    """工程44 を1本に通す（選択 → 整列 → 展開 → プルーフ）。"""
+    d = E20345KB(con, moto, eigcd)
+    d['cho'] = E20340KP(con, d['gyo'], kyou)
+    return d
+
+
+# ================================================================
+#  名称マスタ（ＡＮＡＭＭＰ）の引き方
+# ================================================================
+#   名称区分ごとに意味が決まっている（実データで確かめたもの）
+#     01 単位（2＝面一式・4＝基一式）   41 ユニット名（10＝Ｂｏｘ・20＝チャンネルベース…）
+#     43 運輸担当（00＝古川運輸・10＝混載便（ヤマト）…）
+NAMEMAS = 'ANAMMP'
+NAM_UNIT = '41'      # ユニット
+NAM_UNPAN = '43'     # 運輸担当
+
+
+def meisho_hiku(con, namkbn):
+    """名称マスタを名称区分で引いて コード→漢字名称 の辞書にする。"""
+    Q = cimdb.Q
+    d = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s WHERE %s = ?'
+                     % (Q('NAMCD'), Q('SESIKI'), Q(NAMEMAS), Q('NAMKBN')),
+                     (namkbn,)):
+        d[_mo(r['cd'])] = _mo(r['na'])
+    return d
+
+
+def _meisho_atari(d, cd):
+    """コードは桁合わせの0が付くことがあるので、そのままと0を外した形で引く。"""
+    cd = _mo(cd)
+    if cd in d:
+        return d[cd]
+    return d.get(cd.lstrip('0'), '')
+
+
+# ================================================================
+#  D20730KP  ユニット実績プルーフ … 工程73
+# ================================================================
+#   ＣＬ（CD2Z0705）：D21010PB → **Ｄ２０７４０ＰＢ**（ＣＯＢＯＬ・展開）
+#                     → Ｄ２０７３０ＫＰ（ＣＡＳＥＴ・印刷）
+#   ■ Ｄ２０７４０ＰＢ の展開（ＣＯＢＯＬ原文 DATA-CRT-RTN）
+#     ユニット実績ジャーナル ＣＵＮＩＪＰ を読み、同じ端末グループのものだけ、
+#     IX=1〜10 について **ユニットコードが空白でなく、選択Ｆが "1"** のものを
+#     1行ずつ D20720S1 に書く（共通項目はそのまま写す）。
+#   ■ Ｄ２０７３０ＫＰ（C1PS11・C1PS13・B2UI12）
+#     「ユニット実績ジャーナルのテーブル展開済データを読み込み印刷する。
+#       1.作業名を作業マスタより取得する。 2.工数は先頭に1レコードのみを印刷する。」
+#     「実績番号でコントロールブレイクを行い、**ユニットコード以外は1件目にのみ印字**」
+#     帳票：実績番号／製番／項目／作業名／ユニット名／実績工数／終了実績日
+#   ■ いまのデータ：ＣＵＮＩＪＰ は **0件**（コピーも無い）。動かしても空になる。
+D20730_JOURNAL = 'CUNIJP'
+D20730_UNIT = 10
+D20730_GYO = 59
+
+
+def D20740PB(con, moto=None):
+    """ユニット実績ジャーナルのユニット10本をほどく（ＣＯＢＯＬ側と同じ作り）。"""
+    Q = cimdb.Q
+    hyo = moto or D20730_JOURNAL
+    out = []
+    for r in cimdb.q(con, 'SELECT * FROM %s ORDER BY %s' % (Q(hyo), Q('JSKNO'))):
+        x = dict(r)
+        for i in range(1, D20730_UNIT + 1):
+            cd = _mo(x.get('UNITCD_%d' % i))
+            if cd == '':                     # ユニットコードが空白ならとばす
+                continue
+            if _mo(x.get('SENFG__%d' % i)) != '1':   # 選択Ｆが "1" のものだけ
+                continue
+            out.append({'jskno': _su(x['JSKNO']), 'seiban': _mo(x['SEIBAN']),
+                        'komoku': _su(x['KOMOKU']), 'workny': _mo(x['WORKNY']),
+                        'unitcd': cd, 'jskosu': x['JSKOSU'],
+                        'kanryd': _su(x['KANRYD']), 'jskofc': _mo(x['JSKOFC']),
+                        'tbl': i})
+    return {'hyo': hyo, 'gyo': out,
+            'moto_kazu': _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                                      % Q(hyo))['n'])}
+
+
+def D20730KP(con, gyo, kyou=None):
+    """ユニット実績プルーフリスト（帳票 ＸＵ０４ＬＰ）。"""
+    Q = cimdb.Q
+    sagyo = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('WORKCD'), Q('WNEI'), Q('CSAGMP'))):
+        sagyo[_mo(r['cd'])] = _mo(r['na'])
+    unit = meisho_hiku(con, NAM_UNIT)
+    hi, ji = _nichiji(kyou)
+    pages, ima, mae = [], None, None
+    for g in sorted(gyo, key=lambda a: (a['jskno'], a['tbl'])):
+        if ima is None or len(ima['gyo']) >= D20730_GYO:
+            ima = {'hiduke': hi, 'jikan': ji, 'gyo': []}
+            pages.append(ima)
+            mae = None
+        atama = (g['jskno'] != mae)
+        ima['gyo'].append({
+            'atama': atama,
+            'jskno': g['jskno'] if atama else '',
+            'seiban': _seiban_hyouji(g['seiban']) if atama else '',
+            'komoku': g['komoku'] if atama else '',
+            'sagyona': sagyo.get(g['workny'], '') if atama else '',
+            'unitcd': g['unitcd'],
+            'unitna': _meisho_atari(unit, g['unitcd']),
+            'jskosu': g['jskosu'] if atama else '',   # 工数は先頭1件のみ
+            'kanryd': g['kanryd'] if atama else ''})
+        mae = g['jskno']
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+    return {'na': 'ＸＵ０４ＬＰ', 'midashi': 'ユニット実績プルーフリスト',
+            'hiduke': hi, 'jikan': ji, 'pages': pages, 'kazu': len(gyo)}
+
+
+def D20730_hitotoori(con, moto=None, kyou=None):
+    d = D20740PB(con, moto)
+    d['cho'] = D20730KP(con, d['gyo'], kyou)
+    return d
+
+
+# ================================================================
+#  D40215KB / D40210KP  出荷実績入力プルーフ … 工程85
+# ================================================================
+#   ■ D40215KB 出荷実績入力プルーフリスト前処理（C1SS11 処理概要）
+#     「出荷実績ファイルを順次入力し、1レコード毎に10テーブル格納されている
+#       出荷実績ユニットを、1テーブルを1レコードとしてWK出荷実績ファイルに出力する」
+#     入力 出荷実績ファイル ＣＳＪＳＦＰ／創成 WK出荷実績ファイル D40215S1
+#   ■ D40210KP 出荷実績入力プルーフリスト出力（帳票 Ｄ４０２１０Ｐ１）
+#     参照 名称マスタL1。
+#     列：製番／項目／ユニット／出荷実績日／処理区分／入力画面／出荷計上／
+#         数量／運輸担当／伝票Ｎｏ
+#   ■ いまのデータ：ＣＳＪＳＦＰ は **0件**（日々の入力ぶんで、流すと空になる）。
+#     出荷実績ヘッダー ＣＪＳＨＦＰ 16,368件・出荷実績累積 ＣＳＪＲＦＰ 1,973件は別のファイル。
+#   ＊帳票の「処理区分」「入力画面」「出荷計上」が名称マスタのどの名称区分かは
+#     仕様書に書かれておらず、データも空なので**コードのまま**出している。
+#     ユニットは名称区分41、運輸担当は名称区分43 で引いている。
+D40215_MOTO = 'CSJSFP'
+D40215_UNIT = 10
+D40210_GYO = 59
+
+
+def D40215KB(con, moto=None):
+    """出荷実績ファイルのユニット10本をほどく。"""
+    Q = cimdb.Q
+    hyo = moto or D40215_MOTO
+    out = []
+    for r in cimdb.q(con, 'SELECT * FROM %s ORDER BY %s, %s, %s'
+                     % (Q(hyo), Q('SEIBAN'), Q('KOMOKU'), Q('DENPNO'))):
+        x = dict(r)
+        for i in range(1, D40215_UNIT + 1):
+            cd = _mo(x.get('UNITCD_%d' % i))
+            if cd == '':
+                continue
+            out.append({'seiban': _mo(x['SEIBAN']), 'komoku': _su(x['KOMOKU']),
+                        'unitcd': cd, 'skjdat': _su(x['SKJDAT']),
+                        'srkbn': _mo(x['SRKBN']), 'skkbn': _mo(x['SKKBN']),
+                        'skkeij': _mo(x['SKKEIJ']), 'suryo': x['SURYO'],
+                        'untkbn': _mo(x['UNTKBN']), 'denpno': _su(x['DENPNO']),
+                        'tbl': i})
+    return {'hyo': hyo, 'gyo': out,
+            'moto_kazu': _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                                      % Q(hyo))['n'])}
+
+
+def D40210KP(con, gyo, kyou=None):
+    """出荷実績入力プルーフリスト（帳票 Ｄ４０２１０Ｐ１）。"""
+    unit = meisho_hiku(con, NAM_UNIT)
+    unpan = meisho_hiku(con, NAM_UNPAN)
+    hi, ji = _nichiji(kyou)
+    pages, ima = [], None
+    for g in gyo:
+        if ima is None or len(ima['gyo']) >= D40210_GYO:
+            ima = {'hiduke': hi, 'jikan': ji, 'gyo': []}
+            pages.append(ima)
+        ima['gyo'].append({
+            'seiban': _seiban_hyouji(g['seiban']), 'komoku': g['komoku'],
+            'unitcd': g['unitcd'], 'unitna': _meisho_atari(unit, g['unitcd']),
+            'skjdat': g['skjdat'], 'srkbn': g['srkbn'], 'skkbn': g['skkbn'],
+            'skkeij': g['skkeij'], 'suryo': g['suryo'],
+            'untkbn': g['untkbn'], 'untna': _meisho_atari(unpan, g['untkbn']),
+            'denpno': g['denpno']})
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+    return {'na': 'Ｄ４０２１０Ｐ１', 'midashi': '出荷実績入力プルーフリスト',
+            'hiduke': hi, 'jikan': ji, 'pages': pages, 'kazu': len(gyo)}
+
+
+def D40210_hitotoori(con, moto=None, kyou=None):
+    d = D40215KB(con, moto)
+    d['cho'] = D40210KP(con, d['gyo'], kyou)
+    return d

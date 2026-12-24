@@ -325,4 +325,152 @@
 </div>
 {% endif %}
 {% endif %}
+
+{% if j.pgm == 'E20340KP' %}
+<div class="card">
+  <div class="sec">読む元と入力元（ＣＬ＝CE2Z0340 と同じ）</div>
+  <form method="get" action="/caset/{{ no }}">
+    <label><input type="radio" name="moto" value="CKJSJP"
+      {{ 'checked' if d.hyo == 'CKJSJP' }}> 本体 ＣＫＪＳＪＰ（{{ d.honntai_kazu }}件）</label>
+    <label style="margin-left:12px"><input type="radio" name="moto" value="CKJSCP"
+      {{ 'checked' if d.hyo == 'CKJSCP' }}> コピー ＣＫＪＳＣＰ（{{ d.copy_kazu }}件）</label>
+    <label style="margin-left:16px">入力元（実績Ｎｏの上2桁）
+      <input name="eigcd" value="{{ d.eigcd }}" size="4" maxlength="2"></label>
+    <button class="hb">出す</button>
+  </form>
+  <p class="path" style="margin-top:8px">
+    ＣＬは <code>?SELECT := '1!2!C!EQ!L-' &amp;&amp; ?EIGCD</code>、つまり
+    <b>レコードの先頭2バイト＝実績Ｎｏの上2桁が入力元と等しいもの</b>だけを
+    実績Ｎｏ順に並べてから渡す。入力元はプロフィール（CE1Z1100）から取る。
+    空にすると全部。いまのデータの入力元：
+    {% for e, n in d.eigyo %}<code>{{ e }}</code>（{{ n }}件）{% endfor %}
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">テーブル30の展開（Ｅ２０３４５ＫＢ）</div>
+  <table class="t">
+    <tr><td>読んだ設計実績ジャーナル（{{ d.hyo }}）</td><td class="r">{{ d.yonda }} 件</td></tr>
+    <tr><td>ＷＫ設計実績ジャーナル（Ｅ２０３４５Ｓ１）</td>
+      <td class="r">{{ d.gyo|length }} 行</td></tr>
+    <tr><td>テーブルに値が1つも無くて行にならなかったもの</td>
+      <td class="r">{{ d.tobashita }} 件</td></tr>
+  </table>
+  <p class="path">
+    <b>⚠ 村上様にご確認いただきたい点：</b>開始項目も終了項目もゼロのテーブルを
+    「とばす」のか「ゼロのまま1行出す」のかは仕様書に書かれていません。
+    ここは<b>とばす</b>ほうにしてあります（同じ作りの生産側
+    <code>Ｄ２０７５０ＰＢ</code>＝ＣＯＢＯＬ原文がそうしているため）。
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">{{ d.cho.midashi }}（<code>{{ d.cho.na }}</code>）
+    {{ d.cho.kazu }}行／{{ d.cho.pages|length }}頁</div>
+  {% if d.cho.pages %}
+  {% for p in d.cho.pages %}
+  <div style="margin-top:10px">
+    <div class="path">作成日 {{ p.hiduke }}　時間 {{ p.jikan }}　PAGE {{ p.page }}</div>
+    <table class="t">
+      <tr><th class="r">実績Ｎｏ</th><th>製番</th><th>作業コード</th><th>作業名</th>
+        <th class="r">開始項目</th><th class="r">終了項目</th><th>作図指示Ｎｏ</th>
+        <th class="r">実績開始日</th><th class="r">実績完了日</th>
+        <th>実績職場</th><th class="r">実績工数</th></tr>
+      {% for x in p.gyo %}
+      <tr><td class="r">{{ x.jiskno }}</td><td>{{ x.seiban }}</td><td>{{ x.workcd }}</td>
+        <td>{{ x.sagyona }}</td><td class="r">{{ x.skomok }}</td>
+        <td class="r">{{ x.ekomok }}</td><td>{{ x.saksno }}</td>
+        <td class="r">{{ x.jsdat }}</td><td class="r">{{ x.jedat }}</td>
+        <td>{{ x.jsyok }} {{ x.shokubana }}</td><td class="r">{{ x.jkosu }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty">読んだジャーナルが空なので、プルーフも空になります。</div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if j.pgm == 'D20730KP' %}
+<div class="card">
+  <div class="sec">ユニットの展開 → プルーフ</div>
+  <table class="t">
+    <tr><td>ユニット実績ジャーナル（ＣＵＮＩＪＰ）</td><td class="r">{{ d.moto_kazu }} 件</td></tr>
+    <tr><td>展開したユニット実績ファイル（Ｄ２０７２０Ｓ１）</td><td class="r">{{ d.gyo|length }} 行</td></tr>
+  </table>
+  <p class="path">
+    展開は工程73 のＣＯＢＯＬ <code>Ｄ２０７４０ＰＢ</code> のとおり、
+    <b>ユニットコードが空白でなく、選択Ｆが "1"</b> のものだけを1行ずつ出す（最大10本）。
+    ＊<b>ＣＵＮＩＪＰ は今 0 件</b>（コピーも無い）なので、プルーフは空になります。
+  </p>
+</div>
+<div class="card">
+  <div class="sec">{{ d.cho.midashi }}（<code>{{ d.cho.na }}</code>）
+    {{ d.cho.kazu }}行／{{ d.cho.pages|length }}頁</div>
+  {% if d.cho.pages %}
+  {% for p in d.cho.pages %}
+  <div style="margin-top:10px">
+    <div class="path">作成日 {{ p.hiduke }}　時間 {{ p.jikan }}　PAGE {{ p.page }}</div>
+    <table class="t">
+      <tr><th class="r">実績番号</th><th>製番</th><th class="r">項目</th><th>作業名</th>
+        <th>ユニット名</th><th class="r">実績工数</th><th class="r">終了実績日</th></tr>
+      {% for x in p.gyo %}
+      <tr{{ '' if x.atama else ' class=hai' }}>
+        <td class="r">{{ x.jskno }}</td><td>{{ x.seiban }}</td><td class="r">{{ x.komoku }}</td>
+        <td>{{ x.sagyona }}</td><td>{{ x.unitcd }} {{ x.unitna }}</td>
+        <td class="r">{{ x.jskosu }}</td><td class="r">{{ x.kanryd }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+  <p class="path">実績番号でコントロールブレイクし、<b>ユニットコード以外は1件目だけ</b>出す。</p>
+  {% else %}
+  <div class="empty">ユニット実績ジャーナルが空なので、プルーフも空になります。</div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if j.pgm == 'D40210KP' %}
+<div class="card">
+  <div class="sec">ユニットの展開 → プルーフ</div>
+  <table class="t">
+    <tr><td>出荷実績ファイル（ＣＳＪＳＦＰ）</td><td class="r">{{ d.moto_kazu }} 件</td></tr>
+    <tr><td>ＷＫ出荷実績ファイル（Ｄ４０２１５Ｓ１）</td><td class="r">{{ d.gyo|length }} 行</td></tr>
+  </table>
+  <p class="path">
+    1レコードに出荷実績ユニットが最大10本あるので、<b>空白でないもの</b>を1行ずつに開く。
+    ＊<b>ＣＳＪＳＦＰ は今 0 件</b>（日々の入力ぶんで、流すと空になる）。
+    出荷実績ヘッダー ＣＪＳＨＦＰ（16,368件）・出荷実績累積 ＣＳＪＲＦＰ（1,973件）は別のファイル。
+    ＊帳票の「処理区分」「入力画面」「出荷計上」が名称マスタのどの名称区分かは
+    仕様書に書かれていないので<b>コードのまま</b>出している（村上様にご確認いただきたい点）。
+    ユニットは名称区分41、運輸担当は名称区分43 で引いている。
+  </p>
+</div>
+<div class="card">
+  <div class="sec">{{ d.cho.midashi }}（<code>{{ d.cho.na }}</code>）
+    {{ d.cho.kazu }}行／{{ d.cho.pages|length }}頁</div>
+  {% if d.cho.pages %}
+  {% for p in d.cho.pages %}
+  <div style="margin-top:10px">
+    <div class="path">作成日 {{ p.hiduke }}　時間 {{ p.jikan }}　PAGE {{ p.page }}</div>
+    <table class="t">
+      <tr><th>製番</th><th class="r">項目</th><th>ユニット</th><th class="r">出荷実績日</th>
+        <th>処理区分</th><th>入力画面</th><th>出荷計上</th><th class="r">数量</th>
+        <th>運輸担当</th><th class="r">伝票Ｎｏ</th></tr>
+      {% for x in p.gyo %}
+      <tr><td>{{ x.seiban }}</td><td class="r">{{ x.komoku }}</td>
+        <td>{{ x.unitcd }} {{ x.unitna }}</td><td class="r">{{ x.skjdat }}</td>
+        <td>{{ x.srkbn }}</td><td>{{ x.skkbn }}</td><td>{{ x.skkeij }}</td>
+        <td class="r">{{ x.suryo }}</td><td>{{ x.untkbn }} {{ x.untna }}</td>
+        <td class="r">{{ x.denpno }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty">出荷実績ファイルが空なので、プルーフも空になります。</div>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}

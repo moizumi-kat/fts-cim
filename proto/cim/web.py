@@ -513,6 +513,24 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'D20730KP':
+            d = casetmod.D20730_hitotoori(con)
+        elif j['pgm'] == 'D40210KP':
+            d = casetmod.D40210_hitotoori(con)
+        elif j['pgm'] == 'E20340KP':
+            moto = (request.values.get('moto') or '').strip()
+            if moto not in (casetmod.E20345_JOURNAL, casetmod.E20345_COPY):
+                moto = casetmod.E20345_JOURNAL
+            eig = (request.values.get('eigcd') or '').strip()
+            d = casetmod.E20340_hitotoori(con, moto, eig)
+            d['eigcd'] = eig
+            d['eigyo'] = casetmod.E20345_eigyo(con, moto)
+            d['honntai_kazu'] = cimdb.q1(
+                con, 'SELECT COUNT(*) AS n FROM %s'
+                % cimdb.Q(casetmod.E20345_JOURNAL))['n']
+            d['copy_kazu'] = cimdb.q1(
+                con, 'SELECT COUNT(*) AS n FROM %s'
+                % cimdb.Q(casetmod.E20345_COPY))['n']
         elif j['pgm'] in ('D20700KB', 'D20710KP'):
             moto = (request.values.get('moto') or '').strip()
             if moto not in (casetmod.D20700_JOURNAL, casetmod.D20700_COPY):
