@@ -601,4 +601,146 @@
   </p>
 </div>
 {% endif %}
+
+{% if j.pgm == 'E20040KO' %}
+<div class="card">
+  <div class="sec">変更図実績入力（画面レイアウト B2UI11 のとおり）</div>
+  {% if kekka %}
+  <div class="banner{{ '' if kekka.ok else ' ng' }}" style="margin-bottom:8px">
+    {{ kekka.shori }}：{{ kekka.nani }}<br>
+    <b>お試しなので取り消しました（ROLLBACK）。現データは変わっていません。</b>
+  </div>
+  {% endif %}
+  {% if d.shirabe and d.shirabe.ayamari %}
+  <div class="banner ng" style="margin-bottom:8px">
+    入力項目チェックで {{ d.shirabe.ayamari|length }} 件みつかりました
+    {% if d.shirabe.err_komoku %}（エラー項目 {{ d.shirabe.err_komoku }}）{% endif %}
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, no, bun in d.shirabe.ayamari %}
+      <li>{{ ran }} … <code>{{ no }}</code> {{ bun }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% elif d.shirabe %}
+  <div class="banner" style="margin-bottom:8px">
+    入力項目チェックは通りました。{{ d.msg.MSG010 }}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}">
+    <input type="hidden" name="moto" value="{{ d.hyo }}">
+    <table class="t">
+      <tr><th>処理区分</th><td>
+        {% for k, v in d.shori_hyo.items() %}
+        <label><input type="radio" name="shori" value="{{ k }}"
+          {{ 'checked' if d.ire.shori == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td>
+        <th>作図指示Ｎｏ</th><td>
+          <input name="saksno" value="{{ d.ire.saksno }}" size="8" maxlength="6" list="sijilist">
+          <datalist id="sijilist">
+            {% for r in d.siji_rei %}<option value="{{ r.saksno }}">{{ r.saksno }}（{{ r.workcd }}・{{ r.kazu }}行）</option>{% endfor %}
+          </datalist>
+          <span class="path">取消のときは実績Ｎｏでも可</span></td></tr>
+      <tr><th>実績Ｎｏ</th><td><input name="jiskno" value="{{ d.ire.jiskno }}" size="8" maxlength="6">
+          {% if d.tsugi_no %}<span class="path">新規の次の番号 <b>{{ d.tsugi_no }}</b></span>{% endif %}</td>
+        <th>入力元（営業所）</th><td>
+          <input name="eigcd" value="{{ d.eigcd }}" size="4" maxlength="2" list="eiglist2">
+          <datalist id="eiglist2">
+            {% for e in d.eigyo %}<option value="{{ e.eigcd }}">{{ e.eigcd }}（連番 {{ e.renban }}）</option>{% endfor %}
+          </datalist></td></tr>
+      <tr><th>作業内容</th><td>{{ d.midashi.sagyona }}
+          {% if d.workcd %}<span class="path">作図指示 <code>{{ d.workcd }}</code>
+            → 実績 <code>{{ d.jisseki_workcd }}</code>（4桁目 2→0・3→1）</span>{% endif %}</td>
+        <th>製番</th><td>{{ d.seiban }}</td></tr>
+      <tr><th>件名</th><td>{{ d.midashi.kenmei }}</td>
+        <th>担当営業／仕様</th><td>{{ d.midashi.tantou }}　{{ d.midashi.siyou }}</td></tr>
+      <tr><th>項目入力</th><td>
+        {% for k, v in d.koire_hyo.items() %}
+        <label><input type="radio" name="koire" value="{{ k }}"
+          {{ 'checked' if d.ire.koire == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}
+        <span class="path">全項目にすると、その作図指示Ｎｏの項目をぜんぶ入れる</span></td>
+        <th>期間</th><td><input name="kaishi_hi" value="{{ d.ire.kaishi_hi }}" size="8" maxlength="6">
+          ～ <input name="shuryo_hi" value="{{ d.ire.shuryo_hi or d.kyou6 }}" size="8" maxlength="6">
+          <span class="path">終了は必須（初期値＝システム日付）</span></td></tr>
+      <tr><th>職場</th><td><input name="jsyok" value="{{ d.ire.jsyok }}" size="6" maxlength="4"></td>
+        <th>実績工数</th><td><input name="jkosu" value="{{ d.ire.jkosu }}" size="7">
+          <span class="path">変更図実績入力は<b>工数の按分を行わない</b></span></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">指示項目（ＳＥＱ 1〜{{ d.seq }}）</div>
+    <table class="t">
+      <tr>{% for c in range(3) %}<th>SEQ</th><th>開始</th><th>終了</th>{% endfor %}</tr>
+      {% for r in range(10) %}
+      <tr>
+        {% for c in range(3) %}
+        {% set i = r + 1 + c * 10 %}
+        <td>{{ i }}</td>
+        <td><input name="k{{ i }}" value="{{ d.ire.kou[i-1].kaishi }}" size="5" maxlength="4"></td>
+        <td><input name="s{{ i }}" value="{{ d.ire.kou[i-1].shuryo }}" size="5" maxlength="4"></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:10px">
+      <button class="hb" name="kakunin" value="0">入力項目チェックだけ</button>
+      <button class="hb main" name="kakunin" value="1">確認（出力処理まで）</button>
+    </div>
+  </form>
+</div>
+
+{% if d.siji %}
+<div class="card">
+  <div class="sec">作図指示ファイルの中身（指示Ｎｏ {{ d.ire.saksno }}・{{ d.siji.gyo|length }}行）</div>
+  <table class="t">
+    <tr><th>製番</th><th class="r">項目</th><th>作業コード</th><th class="r">指示日</th>
+      <th class="r">出図要求日</th><th>削除</th></tr>
+    {% for x in d.siji.gyo[:40] %}
+    <tr><td>{{ x.SEIBAN }}</td><td class="r">{{ x.KOMOKU }}</td><td>{{ x.WORKCD }}</td>
+      <td class="r">{{ x.SIJDAT }}</td><td class="r">{{ x.DZYDAT }}</td><td>{{ x.DELKBN }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if d.kesu %}
+<div class="card">
+  <div class="sec">取消の対象（設計実績ジャーナル {{ d.kesu|length }}件）</div>
+  <table class="t">
+    <tr><th class="r">実績Ｎｏ</th><th>作図指示Ｎｏ</th><th>製番</th><th>作業コード</th>
+      <th class="r">実績完了日</th><th>実績職場</th><th class="r">実績工数</th></tr>
+    {% for x in d.kesu %}
+    <tr><td class="r">{{ x.JISKNO }}</td><td>{{ x.SAKSNO }}</td><td>{{ x.SEIBAN }}</td>
+      <td>{{ x.WORKCD }}</td><td class="r">{{ x.JEDAT }}</td><td>{{ x.JSYOK }}</td>
+      <td class="r">{{ x.JKOSU }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="path">{{ d.msg.MSG011 }}</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">この画面の作りかた（仕様書のどこを写したか）</div>
+  <p class="path">
+    <b>作業コードの変換</b>（出力項目仕様 A-4）：「画面に表示した作業内容のコード
+    （作図指示ファイルの作業コード）の<b>4桁目を 2を0に、3を1に変換</b>した
+    作業コード」。∴ 作図指示コードの4桁目は <b>2＝作成／3＝変更</b>。
+    画面項目仕様 B-1 ②「作業コードが新規対象に対する作図指示でないこと」は
+    <b>4桁目が3（変更）でなければエラー</b>（ERR003）と読んだ。
+    実データの作図指示ファイルも、作業コードは
+    1122・1222・1402・1413・1622（末尾2）と 1123・1223・1403（末尾3）だけ。
+  </p>
+  <p class="path">
+    <b>発番区分は 53</b>：この冊子の出力項目仕様には「発番区分：53」と
+    はっきり書かれている（工程43 の紙は手書きで「5,8」とも読めた）。
+    実データとも合うので 53 で確定とした。
+  </p>
+  <p class="path">
+    <b>重複チェック</b>（C1PS13 2.4 ③）は仕様書の図のとおり4通り見ている。
+    入力 a〜b／入力済 S〜E で、エラー1 b≧S かつ b≦E ／
+    エラー2・3 a≧S かつ a≦E ／ エラー4 a≦S かつ b≧E。
+    <b>終了が0のときは終了に開始を代入</b>してから見る。
+  </p>
+</div>
+{% endif %}
 {% endblock %}

@@ -461,7 +461,89 @@ def main():
                       kou=[{'kaishi': str(_su(tad['k1'])), 'shuryo': ''}])
         miru('ただしい入力ならエラー0件', e, [])
 
-    print('■ 9 工程との結びつき')
+    print('■ 9 E20040KO 変更図実績入力（工程45）')
+    #   作業コードの変換（4桁目 2→0・3→1）
+    for a, b in (('1403', '1401'), ('1223', '1221'), ('1122', '1120'),
+                 ('1413', '1411'), ('1622', '1620')):
+        miru('作業コード %s → %s' % (a, b), caset.E20040_henkan(a), b)
+    miru('4桁でなければそのまま', caset.E20040_henkan('14'), '14')
+    #   作図指示ファイルの作業コードは末尾2か3しかない（＝作成／変更）
+    sue = [(_mo(r['w']), _su(r['n'])) for r in cimdb.q(
+        con, 'SELECT SUBSTR(%s,4,1) AS w, COUNT(*) AS n FROM %s GROUP BY'
+        ' SUBSTR(%s,4,1)' % (Q('WORKCD'), Q(caset.E20040_SIJI), Q('WORKCD')))]
+    miru('作図指示の作業コードの4桁目は 2 と 3 だけ',
+         sorted(x[0] for x in sue), ['2', '3'])
+    print('      内訳 %s' % dict(sue))
+
+    #   重複チェック（C1PS13 2.4 ③ の4通り）
+    miru('終了が範囲内（エラー1）', caset._e20040_kasanari(1, 12, 10, 20), True)
+    miru('開始が範囲内（エラー2・3）', caset._e20040_kasanari(15, 25, 10, 20), True)
+    miru('範囲を包括（エラー4）', caset._e20040_kasanari(5, 25, 10, 20), True)
+    miru('重ならない（前）', caset._e20040_kasanari(1, 5, 10, 20), False)
+    miru('重ならない（後）', caset._e20040_kasanari(25, 30, 10, 20), False)
+    miru('終了が0なら開始を代入（重なる）',
+         caset._e20040_kasanari(15, 0, 10, 20), True)
+    miru('終了が0なら開始を代入（重ならない）',
+         caset._e20040_kasanari(25, 0, 10, 20), False)
+
+    #   入力項目チェック
+    hen = cimdb.q1(con, "SELECT %s AS no FROM %s WHERE SUBSTR(%s,4,1) = '3'"
+                   " LIMIT 1" % (Q('SAKSNO'), Q(caset.E20040_SIJI),
+                                 Q('WORKCD')))
+    sin = cimdb.q1(con, "SELECT %s AS no FROM %s WHERE SUBSTR(%s,4,1) = '2'"
+                   " LIMIT 1" % (Q('SAKSNO'), Q(caset.E20040_SIJI),
+                                 Q('WORKCD')))
+    kyou = cimdb.q1(con, 'SELECT 1 AS a')  # ダミー（日付は実行時のもの）
+    def shi45(**k):
+        ire = {'shori': '1', 'eigcd': '61', 'saksno': _mo(hen['no']),
+               'koire': '1', 'kou': [], 'kaishi_hi': '', 'shuryo_hi': '',
+               'jsyok': '6100', 'jkosu': '1.0'}
+        ire.update(k)
+        r = caset.E20040_shiraberu(con, ire, caset.E20345_COPY)
+        return [b for _a, b, _c in r['ayamari']]
+    miru('処理区分が1/2以外 → ERR001', 'ERR001' in shi45(shori='9'), True)
+    miru('作図指示Ｎｏが無い → ERR002',
+         'ERR002' in shi45(saksno='ZZZZZZ'), True)
+    miru('新規作図指示（末尾2）を指定 → ERR003',
+         'ERR003' in shi45(saksno=_mo(sin['no'])), True)
+    miru('項目入力が1/2以外 → ERR006', 'ERR006' in shi45(koire='9'), True)
+    miru('項目指定が1/2/3以外 → ERR007',
+         'ERR007' in shi45(koshitei='9'), True)
+    miru('開始項目が無い → ERR010',
+         'ERR010' in shi45(koire='2',
+                           kou=[{'kaishi': '0', 'shuryo': '5'}]), True)
+    miru('開始＞終了 → ERR009',
+         'ERR009' in shi45(koire='2',
+                           kou=[{'kaishi': '9', 'shuryo': '5'}]), True)
+    miru('項目が重複 → ERR011',
+         'ERR011' in shi45(koire='2',
+                           kou=[{'kaishi': '1', 'shuryo': '5'},
+                                {'kaishi': '3', 'shuryo': '4'}]), True)
+    miru('終了日付が無い → ERR015', 'ERR015' in shi45(shuryo_hi=''), True)
+    miru('職場が組織マスタに無い → ERR017',
+         'ERR017' in shi45(jsyok='ZZZZ', shuryo_hi='261201'), True)
+    miru('終了日があるのに職場が無い → ERR018',
+         'ERR018' in shi45(jsyok='', shuryo_hi='261201'), True)
+    miru('取消で作図指示Ｎｏも実績Ｎｏも無い → ERR004',
+         'ERR004' in shi45(shori='2', saksno='', jiskno=''), True)
+    miru('取消で実績Ｎｏが無い → ERR005',
+         'ERR005' in shi45(shori='2', saksno='', jiskno='999999'), True)
+
+    #   全項目のとき、作図指示ファイルの項目の範囲が入る
+    r45 = caset.E20040_shiraberu(
+        con, {'shori': '1', 'eigcd': '61', 'saksno': _mo(hen['no']),
+              'koire': '1', 'kou': [], 'kaishi_hi': '', 'shuryo_hi': '261201',
+              'jsyok': '6100', 'jkosu': '1.0'}, caset.E20345_COPY)
+    sj = caset.E20040_siji(con, _mo(hen['no']))
+    km = sorted(set(_su(x['KOMOKU']) for x in sj['gyo']))
+    miru('全項目は作図指示の項目の最小〜最大',
+         [(k['kaishi'], k['shuryo']) for k in r45['atai']['kou']],
+         [(km[0], km[-1])])
+    miru('出力する作業コードは変換後',
+         r45['atai']['jisseki_workcd'],
+         caset.E20040_henkan(sj['workcd']))
+
+    print('■ 10 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
@@ -472,6 +554,7 @@ def main():
     miru('工程73 は D20730KP', caset.KOUTEI[73]['pgm'], 'D20730KP')
     miru('工程85 は D40210KP', caset.KOUTEI[85]['pgm'], 'D40210KP')
     miru('工程43 は E20020KO', caset.KOUTEI[43]['pgm'], 'E20020KO')
+    miru('工程45 は E20040KO', caset.KOUTEI[45]['pgm'], 'E20040KO')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()
