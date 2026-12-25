@@ -2226,4 +2226,49 @@
 </div>
 {% endif %}
 
+{% if j.pgm == 'E20190KP' %}
+<div class="card">
+  <div class="sec">ＣＬ ＣＥ２Ｄ０１９０（パラメタはありません）</div>
+  <p class="path">ワークを作って Ｅ２０１９０ＫＰ を呼ぶだけです。
+    完了実績ジャーナル ＣＫＡＮＪＰ から<b>実績計上区分＝{{ d.jkkbn }}</b>のものを選び、
+    <b>実績完了日＞実績職場＞製番＞項目順</b>に整列して印刷します。</p>
+  <table class="t" style="margin-top:6px">
+    <tr><th>実績計上区分</th>{% for r in d.rei %}<th class="r">{{ r.jkkbn }}</th>{% endfor %}</tr>
+    <tr><td>実データの件数</td>{% for r in d.rei %}<td class="r">{{ r.kazu }}</td>{% endfor %}</tr>
+  </table>
+  <p class="path">このうち<b>区分 {{ d.jkkbn }} の {{ d.cho.kazu }}件</b>が出図明細表に出ます。</p>
+</div>
+
+{% for p in d.cho.pages %}
+<div class="card">
+  <div class="sec">出図明細表　{{ p.hi }} 分（PAGE {{ p.page }}／{{ d.cho.pages|length }}）</div>
+  <pre style="font-family:monospace;font-size:12px;line-height:1.5;overflow-x:auto">(出図明細表){{ ' ' * 24 }}≫≪ {{ d.cho.midashi }} ≫≪{{ ' ' * 8 }}作成日:{{ d.cho.hiduke }}　時間 {{ d.cho.jikan }}　PAGE:{{ '%4d' % p.page }}
+{{ p.hi }} 分{{ ' ' * 60 }}金額: 千円単位
+職場　　　　 製番　　 件名　　　　　　　　 項目 製品名　　　　　　　 受注金額　完成品納期 ユニット納期
+{% for s in p.shokuba %}{% for sb in s.seiban %}{% for g in sb.gyo %}{{ '%-10s' % (s.na if g.sh_hyoji else '') }} {{ '%-8s' % (sb.h if g.sb_hyoji else '') }} {{ '%-16s' % (sb.kenmei if g.sb_hyoji else '') }} {{ '%4d' % g.komoku }} {{ '%-16s' % g.seimei }} {{ '{:>9,}'.format(g.jyotei // d.cho.sen) }} {{ '%9d' % g.kannok }} {{ '%11d' % g.unouki }}
+{% endfor %}{{ ' ' * 44 }}【製番計】{{ '{:>9,}'.format(sb.kei // d.cho.sen) }}
+{% endfor %}{{ ' ' * 44 }}【職場計】{{ '{:>9,}'.format(s.kei // d.cho.sen) }}
+{% endfor %}</pre>
+</div>
+{% endfor %}
+
+<div class="card">
+  <div class="sec">この帳票のきまり（仕様書・ＣＬ原文より）</div>
+  <ul class="path">
+    <li><b>選択ユニット</b>＝完了実績ジャーナルの<b>実績計上区分＝{{ d.jkkbn }}</b>。
+      <b>整列ユニット</b>＝実績完了日＞実績職場＞製番＞項目順。</li>
+    <li><b>出図計上日（実績完了日）ブレイクで改頁</b>、<b>職場ブレイクで職場計</b>。
+      修正履歴台帳 93.12.01（赤松成美）「製番計を出力する様に修正した。」に従い
+      <b>製番計</b>も出しています。</li>
+    <li><b>職場</b>＝実績職場（4桁）を部所コード2桁＋担当者係コード2桁として
+      組織マスタを引いた<b>部所名漢字</b>。<b>製番</b>は Ｘ－ＸＸＸＸＸ に編集。</li>
+    <li><b>件名</b>は受注（鑑）、<b>製品名・受注金額・完成品納期</b>は受注（項目）から。
+      <b>ユニット納期＝ＢＯＸ納期・ＣＨ納期・ダクト納期の最早納期</b>（項目定義表12）。
+      金額は帳票の註どおり<b>千円単位</b>です。</li>
+    <li><b>帳票の註</b>：対象データは「当日出図計上となる項目。出荷時点で計上された
+      項目も含む」。利用目的は「当日出図計上となる製番項目を<b>職場単位に把握する</b>」。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

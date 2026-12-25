@@ -158,6 +158,18 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    195: dict(pgm='E20190KP', nm='出図明細書出力',
+              shurui='chouhyou',
+              setsu='完了実績ジャーナルから**実績計上区分＝2**のものを選び、'
+                    '実績完了日＞実績職場＞製番＞項目順に整列して出図明細表を'
+                    '印刷する。**出図計上日ブレイクで改頁**、**職場ブレイクで職場計**、'
+                    '修正履歴93.12.01 で**製番計**も出す。件名は受注（鑑）、'
+                    '製品名・受注金額・完成品納期・ユニット納期は受注（項目）から。'
+                    'ユニット納期はＢＯＸ・ＣＨ・ダクト納期の最早。金額は千円単位。',
+              moto='C1SS11 プログラム概要定義／修正履歴台帳93.12.01／'
+                   'C1PS11 ＣＡＰＥユニット定義／C1PS15 出力項目仕様／'
+                   'B2UI12 帳票レイアウト／B1SA14 項目定義表／'
+                   '**ＣＬ原文 CE2D0190.CL**'),
     84: dict(pgm='D40070KO', nm='送り状作成処理',
              shurui='chouhyou',
              setsu='ＣＬ ＣＤ４Ｚ００７０ が送り状ファイル ＣＯＫＲＦＰ を**全消し**'
@@ -7118,3 +7130,126 @@ def D40070_gamen(con, ire=None, kyou=None):
     d['kami'] = d['hatsu']['kami']
     d['cho'] = D40080KP(con, kyou)
     return d
+
+
+# ================================================================
+#  E20190KP  出図明細表出力 … 工程195
+# ================================================================
+#   冊子6ページ（C1SS11 概要／修正履歴台帳93.12.01／C1PS11 ＣＡＰＥユニット定義／
+#   C1PS15 出力項目仕様／B2UI12 帳票レイアウト／B1SA14 項目定義表）
+#   ＋ＣＬ原文 ＣＥ２Ｄ０１９０．ＣＬ（パラメタ無し。ワークを作って ＥＣＡＬＬ するだけ）。
+#
+#   ■ 何をする帳票か
+#     「完了実績ジャーナルを順次入力し、出図明細表を作成する。」
+#     帳票の註：**当日出図計上となる項目**（出荷時点で計上された項目も含む）を
+#     **職場単位に把握する**ための表。
+#
+#   ■ ＣＡＰＥユニット定義（3段）
+#     選択ユニット     … **実績計上区分 ＝ 2** を選択
+#     整列ユニット     … 実績完了日 ＞ 実績職場 ＞ 製番 ＞ 項目順
+#     集計表印刷ユニット … 順次入力して印刷。
+#                          **職場ブレイク時に職場計**を出力、
+#                          **出図計上日ブレイク時に改頁**する。
+#     ＋修正履歴台帳 93.12.01（赤松成美）「**製番計**を出力する様に修正した。」
+#
+#   ■ 出力項目仕様
+#     1 月日   … 完了実績ジャーナルの実績完了日
+#     2 職場   … 実績職場で組織マスタを検索し、**部所名漢字**を設定
+#     3 製番   … 上1桁と下5桁をハイフンで編集（Ｘ－ＸＸＸＸＸ）
+#     4 件名   … 製番で受注（鑑）を検索し、件名を設定
+#     5 項目   … そのまま
+#     6 製品名 … 製番・項目で受注（項目）を検索し、製品名を設定
+#     7 受注金額 … 項目Ｎｏ.6 で検索した受注（項目）の**受注予定金額**
+#     （帳票レイアウトに「金額：千円単位」とあるので**千円単位**で出す）
+#     ＋完成品納期・ユニット納期（項目定義表 11・12）。
+#       **ユニット納期＝ＢＯＸ納期・ＣＨ納期・ダクト納期より最早納期**。
+E20190_JOURNAL = 'CKANJP'       # 完了実績ジャーナル ＣＫＡＮＪＬ１
+E20190_KAMI = 'AJUGFP'          # 受注ファイル鑑 ＡＪＵＧＦＬ１
+E20190_KOMOKU = 'AJUKFP'        # 受注ファイル項目 ＡＪＵＫＦＬ１
+E20190_SOSMAS = 'ASOSMP'        # 組織マスタ ＡＳＯＳＭＬ１
+E20190_JKKBN = '2'              # 選択ユニット：実績計上区分＝2
+E20190_SENYEN = 1000            # 帳票は「金額：千円単位」
+E20190_KENMEI_KETA = 15         # 件名 N(15)
+E20190_SEIMEI_KETA = 15         # 製品名 N(15)
+
+
+def E20190_unit_nouki(k):
+    """ユニット納期＝ＢＯＸ納期・ＣＨ納期・ダクト納期より**最早**納期。
+
+       0（未定）は選ばない。全部0なら0。
+    """
+    nokis = [_su(k['BOXNOK']), _su(k['CHNOKI']), _su(k['DCTNOK'])]
+    aru = [x for x in nokis if x]
+    return min(aru) if aru else 0
+
+
+def E20190KP(con, kyou=None):
+    """出図明細表（帳票）。"""
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    sos = _e49_soshiki(con)
+    #   選択ユニット（実績計上区分＝2）＋整列ユニット
+    sql = ('SELECT * FROM %s WHERE TRIM(%s) = ? ORDER BY %s, %s, %s, %s'
+           % (Q(E20190_JOURNAL), Q('JKKBN'), Q('KANRYD'), Q('JSKOFC'),
+              Q('SEIBAN'), Q('KOMOKU')))
+    gyo = []
+    for r in cimdb.q(con, sql, (E20190_JKKBN,)):
+        seiban, komoku = _mo(r['SEIBAN']), _su(r['KOMOKU'])
+        kami = cimdb.q1(con, 'SELECT %s AS ke FROM %s WHERE TRIM(%s) = ?'
+                        % (Q('KENMEI'), Q(E20190_KAMI), Q('SEIBAN')),
+                        (seiban,))
+        kom = cimdb.q1(con, 'SELECT * FROM %s'
+                       ' WHERE TRIM(%s) = ? AND %s = ?'
+                       % (Q(E20190_KOMOKU), Q('SEIBAN'), Q('JYUKOU')),
+                       (seiban, komoku))
+        gyo.append({
+            'kanryd': _su(r['KANRYD']), 'jskofc': _mo(r['JSKOFC']),
+            'shokuba': _e49_shokuba(sos, r['JSKOFC']),
+            'seiban': seiban, 'seiban_h': _seiban_hyouji(seiban),
+            'komoku': komoku,
+            'kenmei': (_mo(kami['ke'])[:E20190_KENMEI_KETA]) if kami else '',
+            'seimei': (_mo(kom['SEIMEI'])[:E20190_SEIMEI_KETA])
+                      if kom else '',
+            'jyotei': _su(kom['JYOTEI']) if kom else 0,
+            'kannok': _su(kom['KANNOK']) if kom else 0,
+            'unouki': E20190_unit_nouki(kom) if kom else 0})
+    #   出図計上日（実績完了日）でページを割り、職場でブレイクして職場計、
+    #   製番でブレイクして製番計（修正履歴93.12.01）を出す。
+    pages = []
+    for g in gyo:
+        if not pages or pages[-1]['hi'] != g['kanryd']:
+            pages.append({'hi': g['kanryd'], 'shokuba': []})
+        p = pages[-1]
+        if not p['shokuba'] or p['shokuba'][-1]['cd'] != g['jskofc']:
+            p['shokuba'].append({'cd': g['jskofc'], 'na': g['shokuba'],
+                                 'seiban': [], 'kei': 0})
+        sk = p['shokuba'][-1]
+        if not sk['seiban'] or sk['seiban'][-1]['cd'] != g['seiban']:
+            sk['seiban'].append({'cd': g['seiban'], 'h': g['seiban_h'],
+                                 'kenmei': g['kenmei'], 'gyo': [], 'kei': 0})
+        sb = sk['seiban'][-1]
+        #   職場・製番は、そのかたまりの先頭の行にだけ印字する（帳票レイアウト）
+        g['sh_hyoji'] = not sk['seiban'][0]['gyo'] and not sb['gyo']
+        g['sb_hyoji'] = not sb['gyo']
+        sb['gyo'].append(g)
+        sb['kei'] += g['jyotei']
+        sk['kei'] += g['jyotei']
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+        p['kei'] = sum(s['kei'] for s in p['shokuba'])
+    return {'na': '出図明細表', 'midashi': '出図明細表',
+            'hiduke': hi, 'jikan': ji, 'pages': pages, 'kazu': len(gyo),
+            'sen': E20190_SENYEN,
+            'zenbu': sum(g['jyotei'] for g in gyo)}
+
+
+def E20190_rei(con):
+    """この帳票にどれだけ出るか（実績計上区分ごとの件数）。"""
+    Q = cimdb.Q
+    out = []
+    for r in cimdb.q(con, 'SELECT %s AS k, COUNT(*) AS n FROM %s'
+                     ' GROUP BY %s ORDER BY %s'
+                     % (Q('JKKBN'), Q(E20190_JOURNAL), Q('JKKBN'),
+                        Q('JKKBN'))):
+        out.append({'jkkbn': _mo(r['k']) or '（空）', 'kazu': _su(r['n'])})
+    return out

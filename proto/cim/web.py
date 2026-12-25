@@ -513,6 +513,11 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'E20190KP':
+            #   工程195（ＣＬ ＣＥ２Ｄ０１９０・パラメタ無し）
+            d = {'cho': casetmod.E20190KP(con),
+                 'rei': casetmod.E20190_rei(con),
+                 'jkkbn': casetmod.E20190_JKKBN}
         elif j['pgm'] == 'D40070KO':
             #   工程84（ＣＬ ＣＤ４Ｚ００７０）。画面→送り状ファイル→帳票。
             ire = {}

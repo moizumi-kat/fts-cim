@@ -1921,11 +1921,65 @@ def main():
     miru('ＲＯＬＬＢＡＣＫ後の送り状ファイル', _su(cimdb.q1(
         con, 'SELECT COUNT(*) AS n FROM %s' % Q('COKRFP'))['n']), 0)
 
-    print('■ 22 工程との結びつき')
+    print('■ 22 E20190KP 出図明細表出力 … 工程195')
+    miru('完了実績ジャーナル ＣＫＡＮＪＰ の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('CKANJP'))['n']), 501)
+    miru('選択ユニットの実績計上区分', caset.E20190_JKKBN, '2')
+    miru('　〃 に当てはまる件数', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '2'"
+        % (Q('CKANJP'), Q('JKKBN')))['n']), 44)
+    c195 = caset.E20190KP(con)
+    miru('帳票に出る行数', c195['kazu'], 44)
+    miru('出図計上日ブレイクで改頁＝ページ数', len(c195['pages']), 2)
+    miru('　〃 1ページ目の出図計上日', c195['pages'][0]['hi'], 20260907)
+    miru('　〃 2ページ目の出図計上日', c195['pages'][1]['hi'], 20260908)
+    miru('1ページ目の職場数', len(c195['pages'][0]['shokuba']), 1)
+    miru('2ページ目の職場数', len(c195['pages'][1]['shokuba']), 2)
+    miru('職場は組織マスタの部所名漢字（6600）',
+         c195['pages'][0]['shokuba'][0]['na'], '設計部外')
+    miru('　〃 （6100）', c195['pages'][1]['shokuba'][0]['na'], '設計部１課')
+    miru('　〃 （6200）', c195['pages'][1]['shokuba'][1]['na'], '設計部２課')
+    #   職場計＝その職場の受注金額の合計（製番計の合計でもある）
+    for p195 in c195['pages']:
+        for s195 in p195['shokuba']:
+            miru('職場計＝製番計の合計（%s）' % s195['na'], s195['kei'],
+                 sum(x['kei'] for x in s195['seiban']))
+            miru('　〃 ＝明細の合計（%s）' % s195['na'], s195['kei'],
+                 sum(g['jyotei'] for x in s195['seiban'] for g in x['gyo']))
+    miru('全部の合計', c195['zenbu'],
+         sum(p['kei'] for p in c195['pages']))
+    #   並びは 実績完了日＞実績職場＞製番＞項目
+    nara = [(g['kanryd'], g['jskofc'], g['seiban'], g['komoku'])
+            for p in c195['pages'] for s in p['shokuba']
+            for b in s['seiban'] for g in b['gyo']]
+    miru('整列は 実績完了日＞実績職場＞製番＞項目順', nara == sorted(nara),
+         True)
+    #   製番は Ｘ－ＸＸＸＸＸ、職場・製番はかたまりの先頭だけ印字
+    hitotsume = c195['pages'][0]['shokuba'][0]['seiban'][0]
+    miru('製番は Ｘ－ＸＸＸＸＸ に編集', hitotsume['h'],
+         caset._seiban_hyouji(hitotsume['cd']))
+    miru('職場はかたまりの先頭の行だけ印字',
+         sum(1 for p in c195['pages'] for s in p['shokuba']
+             for b in s['seiban'] for g in b['gyo'] if g['sh_hyoji']), 3)
+    miru('製番もかたまりの先頭の行だけ印字',
+         sum(1 for p in c195['pages'] for s in p['shokuba']
+             for b in s['seiban'] for g in b['gyo'] if g['sb_hyoji']),
+         sum(len(s['seiban']) for p in c195['pages']
+             for s in p['shokuba']))
+    #   ユニット納期＝ＢＯＸ・ＣＨ・ダクトの最早（0は選ばない）
+    miru('ユニット納期は3つの最早',
+         caset.E20190_unit_nouki({'BOXNOK': 20270301, 'CHNOKI': 20270125,
+                                  'DCTNOK': 0}), 20270125)
+    miru('　〃 全部0なら0',
+         caset.E20190_unit_nouki({'BOXNOK': 0, 'CHNOKI': 0, 'DCTNOK': 0}), 0)
+    miru('金額は千円単位', c195['sen'], 1000)
+
+    print('■ 23 工程との結びつき')
     miru('工程7 は A20315KP', caset.KOUTEI[7]['pgm'], 'A20315KP')
     miru('工程49 は E10080KP', caset.KOUTEI[49]['pgm'], 'E10080KP')
     miru('工程83 は D40050KO', caset.KOUTEI[83]['pgm'], 'D40050KO')
     miru('工程84 は D40070KO', caset.KOUTEI[84]['pgm'], 'D40070KO')
+    miru('工程195 は E20190KP', caset.KOUTEI[195]['pgm'], 'E20190KP')
     miru('工程8 も A20315KP', caset.KOUTEI[8]['pgm'], 'A20315KP')
     miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
     miru('工程240 は B11000KO', caset.KOUTEI[240]['pgm'], 'B11000KO')
