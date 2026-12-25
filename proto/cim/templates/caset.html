@@ -2115,4 +2115,115 @@
 </div>
 {% endif %}
 
+{% if j.pgm == 'D40070KO' %}
+<div class="card">
+  <div class="sec">ＣＬ ＣＤ４Ｚ００７０ の手順</div>
+  <p class="path">STEP1 送り状ファイル ＣＯＫＲＦＰ を<b>ＣＬＲＦＩＬＥ（全消し）</b>
+    → STEP2 Ｄ４００７０ＫＯ（画面）→ STEP3 Ｄ４００８０ＫＰ（帳票 ＯＫＵＲＩＪＹＯ・1件1枚）。
+    工程83（出荷案内書）とそっくりの作りです。</p>
+  <p class="path">練習用（出荷指示のある製番・出荷予定日）：
+    {% for r in d.rei %}<a href="/caset/{{ no }}?seiban={{ r.seiban }}&amp;skydat={{ r.skydat }}">{{ r.seiban }}／{{ r.skydat }}</a>{% if not loop.last %}／{% endif %}{% endfor %}
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">送り状作成画面（Ｄ４００７０Ｄ１）</div>
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>製番（Ａ－３）</th><td><input name="seiban" value="{{ d.ire.seiban }}" size="8"></td>
+        <th>出荷予定日（Ａ－４）</th><td><input name="skydat" value="{{ d.ire.skydat }}" size="10"></td>
+        <th>件名（Ａ－５）</th><td>{{ d.hatsu.kenmei }}</td></tr>
+      <tr><th>発行日（Ｂ－１）</th><td>{{ d.hatsu.hakkbi }}</td>
+        <th>受注（鑑）</th><td colspan="3">{{ 'あり（荷受人は受注（鑑）の送先）' if d.hatsu.aru else 'なし（荷受人は手で入れます）' }}</td></tr>
+      <tr><th>荷受人住所1（Ｂ－２）</th><td colspan="2"><input name="adrs1" value="{{ d.ire.adrs1 if 'adrs1' in d.ire else d.hatsu.adrs1 }}" size="22"></td>
+        <th>荷受人住所2</th><td colspan="2"><input name="adrs2" value="{{ d.ire.adrs2 if 'adrs2' in d.ire else d.hatsu.adrs2 }}" size="22"></td></tr>
+      <tr><th>荷受人氏名（Ｂ－３）</th><td colspan="2"><input name="name" value="{{ d.ire.name if 'name' in d.ire else d.hatsu.name }}" size="22"></td>
+        <th>荷受人電話番号（Ｂ－４）</th><td colspan="2"><input name="tel" value="{{ d.ire.tel if 'tel' in d.ire else d.hatsu.tel }}" size="14"></td></tr>
+      <tr><th>出荷人住所（Ｂ－５）</th><td colspan="2"><input name="sadrs1" value="{{ d.ire.sadrs1 if 'sadrs1' in d.ire else d.hatsu.sadrs1 }}" size="22"></td>
+        <th>出荷人氏名（Ｂ－６）</th><td colspan="2"><input name="sname" value="{{ d.ire.sname if 'sname' in d.ire else d.hatsu.sname }}" size="22"></td></tr>
+      <tr><th>品名（Ｂ－７・組合せ可）</th><td colspan="5">
+        {% for na in d.hinmei %}<label><input name="hin{{ loop.index }}" value="1" type="checkbox"{% if d.ire.get('hin' ~ loop.index) == '1' %} checked{% endif %}> {{ na }}</label>　{% endfor %}
+        <span class="path">（選択には'１'・ここはチェックで '1' を送ります）</span></td></tr>
+      <tr><th>重量（Ｂ－８）</th><td><input name="jyuryo" value="{{ d.ire.jyuryo }}" size="6"></td>
+        <th>個数（Ｂ－９）</th><td><input name="kosu" value="{{ d.ire.kosu }}" size="5"></td>
+        <th>車種（Ｂ－１１・組合せ不可）</th><td>
+        {% for na in d.syasyu %}<label><input name="sya{{ loop.index }}" value="1" type="checkbox"{% if d.ire.get('sya' ~ loop.index) == '1' %} checked{% endif %}> {{ na }}</label>　{% endfor %}</td></tr>
+      <tr><th>搬入日（Ｂ－１０）</th><td><input name="handat" value="{{ d.ire.handat if 'handat' in d.ire else d.hatsu.handat }}" size="10"></td>
+        <th>搬入時間</th><td><input name="hantim" value="{{ d.ire.hantim if 'hantim' in d.ire else d.hatsu.hantim }}" size="6"></td>
+        <th>午前／午後</th><td>
+        {% for na in d.ampm %}<label><input name="ampm{{ loop.index }}" value="1" type="checkbox"{% if d.ire.get('ampm' ~ loop.index) == '1' %} checked{% endif %}> {{ na }}</label>　{% endfor %}</td></tr>
+      <tr><th>依頼先（Ｂ－１２）</th>
+        <td>コード<input name="isakicd" value="{{ d.ire.isakicd }}" size="5"></td>
+        <td>名前<input name="isaki" value="{{ d.ire.isaki }}" size="12"></td>
+        <th>運送業者（Ｂ－１３）</th>
+        <td>コード<input name="unsocd" value="{{ d.ire.unsocd }}" size="5"></td>
+        <td>名前<input name="unso" value="{{ d.ire.unso }}" size="12"></td></tr>
+    </table>
+    <p style="margin-top:8px">
+      <button class="hb">調べる（項目チェック）</button>
+      <button class="hb main" name="kakunin" value="1">確認（実行・お試し）</button>
+    </p>
+    <p class="path">到着日時は<b>出荷指示ファイルの搬入日・搬入時間</b>（出荷予定日＋製番の1番目の項目）を
+      初期表示します。{% if d.hatsu.siji_aru %}この製番・出荷予定日には出荷指示が<b>あります</b>。{% else %}この製番・出荷予定日に出荷指示は<b>ありません</b>（搬入時間は初期値 9999）。{% endif %}</p>
+  </form>
+</div>
+
+{% if d.shirabe %}
+<div class="card">
+  <div class="sec">項目チェックの結果</div>
+  {% if d.shirabe.ayamari %}
+  <table class="t">
+    <tr><th>欄</th><th>メッセージ番号</th><th>本文</th><th>註（冊子に印字されている番号）</th></tr>
+    {% for ran, ban, chuki in d.shirabe.ayamari %}
+    <tr><td>{{ ran }}</td><td>{{ ban }}</td><td>{{ d.err.get(ban, '') }}</td>
+      <td class="path">{{ chuki }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="banner">誤りはありません。確認してください</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">帳票 ＯＫＵＲＩＪＹＯ　送り状（1件1枚・{{ d.cho.kazu }}枚）</div>
+  {% if not d.cho.mai %}
+  <p class="path">送り状ファイル ＣＯＫＲＦＰ は空です（ＣＬが毎回全消ししてから使う
+    ワークファイルなので、実データでも0件がふつうの姿です）。</p>
+  {% endif %}
+  {% for m in d.cho.mai %}
+  <pre style="font-family:monospace;font-size:12px;line-height:1.5;overflow-x:auto">　発行日 {{ m.hakkbi }}　　作番 {{ m.seiban }}　　出荷日 {{ m.skjdat }}
+　荷受人　住所 {{ m.adrs1 }}
+　　　　　　　 {{ m.adrs2 }}
+　　　　　氏名 {{ m.name }}　　電話 {{ m.tel }}
+　出荷人　住所 {{ m.sadrs1 }} {{ m.sadrs2 }}
+　　　　　氏名 {{ m.sname }}
+　品名 {% for h in m.hinmei %}{% if h %}{{ h }} {% endif %}{% endfor %}　重量 {{ m.jyuryo }}　個数 {{ m.kosu }}
+　到着日時 {{ m.handat }} {{ m.ampm }} {{ m.hantim }}　車種 {{ m.syasyu }}
+　依頼先 {{ m.isaki }}　　運送業者 {{ m.unso }}</pre>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="sec">この画面・帳票のきまり（仕様書・ＣＬ原文より）</div>
+  <ul class="path">
+    <li><b>Ａ－３ 製番</b>は「無かったらエラー（ＥＲＲ００１）。<b>但しブランクならチェックしない</b>」。
+      <b>Ａ－４ 出荷予定日</b>は日付チェック（ＥＲＲ００２）、<b>但しゼロならチェックしない</b>。</li>
+    <li><b>荷受人</b>は受注（鑑）の送先を出力。<b>製番ブランクの場合は入力</b>。
+      <b>出荷人</b>は「古川電気工業㈱住所」「古川電気工業㈱」を初期表示します。</li>
+    <li><b>品名</b>（配電盤・制御盤・分電盤）は<b>3つの組合せ選択もできる</b>。
+      <b>車種</b>（ユニック付・平ボディー）は<b>組合せ選択できません</b>。</li>
+    <li><b>到着日時</b>は出荷指示ファイルの搬入日・搬入時間（キー＝出荷予定日＋製番の1番目の項目）。
+      搬入時間の初期表示は <b>9999</b>。</li>
+    <li><b>依頼先・運送業者</b>は名称マスタ<b>名称区分{{ d.nam_irai }}</b>の漢字名称。
+      <b>実データでは区分{{ d.nam_irai }}は0件</b>なので、コードを入れると「未登録です」になります。
+      <b>コードをブランクにして名前を直接打つ</b>と、出力項目仕様どおり画面の名前がそのまま入ります。</li>
+    <li><b>村上様へのご確認</b>：画面項目仕様の番号と画面メッセージ定義の本文が
+      <b>Ｂ－１１ から1つずれて</b>います。
+      {% for k, v in d.moto|dictsort %}<br>・{{ k }}：{{ v }}{% endfor %}<br>
+      ここは<b>本文の合う番号</b>を当てました。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

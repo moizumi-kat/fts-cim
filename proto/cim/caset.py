@@ -158,6 +158,19 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    84: dict(pgm='D40070KO', nm='送り状作成処理',
+             shurui='chouhyou',
+             setsu='ＣＬ ＣＤ４Ｚ００７０ が送り状ファイル ＣＯＫＲＦＰ を**全消し**'
+                   'してから、Ｄ４００７０ＫＯ（画面）で製番・出荷予定日・荷受人・'
+                   '出荷人・品名（配電盤/制御盤/分電盤・組合せ可）・重量・個数・'
+                   '到着日時・車種・依頼先・運送業者を入れ、Ｄ４００８０ＫＰ が'
+                   '**1件1枚**送り状を印刷する。到着日時は出荷指示ファイルの'
+                   '搬入日・搬入時間を初期表示（搬入時間の初期値 9999）。',
+             moto='C1SS11 プログラム概要定義（2冊）／C1PS12 モジュール構成図／'
+                  'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
+                  'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
+                  'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表／'
+                  '**ＣＬ原文 CD4Z0070.CL**'),
     83: dict(pgm='D40050KO', nm='出荷案内書作成処理',
              shurui='chouhyou',
              setsu='ＣＬ ＣＤ４Ｚ００５０ が出荷案内書ファイル ＣＤＥＮＦＰ を'
@@ -6787,4 +6800,321 @@ def D40050_gamen(con, ire=None, kyou=None):
     d['hatsu'] = D40050_hatsu(con, _mo(ire.get('seiban')), kyou)
     d['kami'] = d['hatsu']['kami']
     d['cho'] = D40060KP(con, kyou)
+    return d
+
+
+# ================================================================
+#  D40070KO 送り状作成 ／ D40080KP 送り状出力 … 工程84
+# ================================================================
+#   冊子2冊（D40070KO 9ページ／D40080KP 5ページ）＋ＣＬ原文 ＣＤ４Ｚ００７０．ＣＬ。
+#   作りは工程83（出荷案内書）とそっくりで、
+#     STEP1 送り状ファイル ＣＯＫＲＦＰ を **ＣＬＲＦＩＬＥ（全消し）**
+#     STEP2 ＣＡＬＬ Ｄ４００７０ＫＯ（画面）
+#     STEP3 ＯＶＲＰＲＴＦ ＦＯＲＭＩＤ-ＯＫＵＲＩＪＹＯ → ＣＡＬＬ Ｄ４００８０ＫＰ
+#
+#   ■ Ｄ４００７０ＫＯ（送り状作成・画面 Ｄ４００７０Ｄ１）
+#     参照 受注（鑑）ＡＪＵＧＦＬ１／名称マスタ ＡＮＡＭＭＬ１／
+#          **出荷指示ファイル ＣＳＳＪＦＬ１**
+#     更新 送り状ファイル ＣＯＫＲＦＬ１（Ｉ－Ｏ）
+#     画面1（製番・出荷予定日）→ 画面2（荷受人〜運送業者）→ 画面3（確認）→ データ出力
+#       ・Ａ－３ 製番：**無かったらエラー（ＥＲＲ００１）。但しブランクならチェックしない。**
+#       ・Ａ－４ 出荷予定日：日付チェック（ＥＲＲ００２）。**但しゼロならチェックしない。**
+#       ・Ａ－５ 件名＝受注（鑑）の件名の15文字。
+#       ・Ｂ－２〜Ｂ－４ 荷受人（住所・氏名・電話）＝受注（鑑）の送先を出力。
+#         **但し製番ブランクの場合は入力。**
+#       ・Ｂ－５・Ｂ－６ 出荷人＝'古川電気工業㈱住所'・'古川電気工業㈱' を初期表示。
+#       ・Ｂ－７ 品名（配電盤・制御盤・分電盤）は**'1' 以外を入れたらエラー**。
+#         3つの組合せ選択もできる（項目定義表）。
+#       ・Ｂ－１０ 到着日時＝**出荷指示ファイルの搬入日・搬入時間**
+#         （キーは画面の出荷予定日と製番の1番目の項目）。
+#         但し出荷予定日がゼロの場合は入力。搬入時間の初期表示は 9999。
+#       ・Ｂ－１１ 車種（ユニック付／平ボディー）は**組合せ選択できない**。
+#       ・Ｂ－１２ 依頼先／Ｂ－１３ 運送業者＝**名称マスタ 名称区分'44'** の漢字名称。
+#         コードがブランクなら画面に打った名前をそのまま使う（出力項目仕様 Ａ－１９・Ａ－２０）。
+#
+#   ■ メッセージ番号のずれ（村上様へのご確認）
+#     画面項目仕様の番号と、画面メッセージ定義の本文が **Ｂ－１１ から1つずれて**いる。
+#       Ｂ－１１ ①組合せ選択を行った時 → 印字は ＥＲＲ００５（本文「依頼先が未登録です。」）
+#                                        本文が合うのは ＥＲＲ００４「組合せ選択はできません」
+#       Ｂ－１２ 依頼先              → 印字は ＥＲＲ００６（本文「運送業者が未登録です。」）
+#                                        本文が合うのは ＥＲＲ００５「依頼先が未登録です。」
+#       Ｂ－１３ 運送業者            → 印字は ＥＲＲ００７（本文「時刻に誤りがあります。」）
+#                                        本文が合うのは ＥＲＲ００６「運送業者が未登録です。」
+#     ここは**本文の合う番号**を当てた（印字されている番号は D40070_MOTO に残してある）。
+#     ＥＲＲ００７（時刻）とＥＲＲ００９（午前・午後）はどの欄にも振られていないので、
+#     本文のとおり **搬入時間の時刻チェック**と**午前／午後の指定なし**に当てている。
+#
+#   ■ Ｄ４００８０ＫＰ（送り状出力・帳票 ＯＫＵＲＩＪＹＯ）
+#     送り状ファイルを順次入力し、コントロールユニットで**1件1枚**出す。
+#     発行日＝システム日付（西暦）、ほかはファイルの値をそのまま。
+D40070_OKURI = 'COKRFP'         # 送り状ファイル ＣＯＫＲＦＬ１
+D40070_KAMI = 'AJUGFP'          # 受注（鑑）ファイル
+D40070_SIJI = 'CSSJFP'          # 出荷指示ファイル ＣＳＳＪＦＬ１
+D40070_NAM_IRAI = '44'          # 依頼先・運送業者の名称区分
+D40070_KENMEI_KETA = 15         # 件名は受注（鑑）の件名の15文字
+D40070_HANTIM_HATSU = 9999      # 搬入時間の初期表示
+D40070_SENTAKU = '1'            # 選択欄に入れる値（'1' 以外はエラー）
+D40070_SYUKKAJIN = ('古川電気工業㈱住所', '古川電気工業㈱')
+D40070_HINMEI = ('配電盤', '制御盤', '分電盤')
+D40070_SYASYU = ('ユニック付', '平ボディー')
+D40070_AMPM = ('午前', '午後')
+
+D40070_ERR = {
+    'ERR001': '製番に誤りがあります。',
+    'ERR002': '日付に誤りがあります。',
+    'ERR003': "選択には'１'を入力してください",
+    'ERR004': '組合せ選択はできません',
+    'ERR005': '依頼先が未登録です。',
+    'ERR006': '運送業者が未登録です。',
+    'ERR007': '時刻に誤りがあります。',
+    'ERR008': '選択できません。',
+    'ERR009': '午前、午後を指定してください。',
+}
+#   画面項目仕様に印字されている番号（本文と合わないものはこちらに残す）
+D40070_MOTO = {
+    '車種（組合せ）': 'ＥＲＲ００５と印字（本文が合うのはＥＲＲ００４）',
+    '依頼先': 'ＥＲＲ００６と印字（本文が合うのはＥＲＲ００５）',
+    '運送業者': 'ＥＲＲ００７と印字（本文が合うのはＥＲＲ００６）',
+    '搬入時間': 'どの欄にも番号が無い（本文からＥＲＲ００７を当てた）',
+    '午前午後': 'どの欄にも番号が無い（本文からＥＲＲ００９を当てた）',
+}
+
+
+def D40070_siji_hanyu(con, seiban, skydat):
+    """Ｂ－１０ 到着日時の初期値＝出荷指示ファイルの搬入日・搬入時間。
+
+      キーは画面の出荷予定日と製番。**1番目の項目**のものを使う。
+    """
+    Q = cimdb.Q
+    if not (_mo(seiban) and _su(skydat)):
+        return {'handat': 0, 'hantim': D40070_HANTIM_HATSU, 'aru': False}
+    r = cimdb.q1(con, 'SELECT %s AS hi, %s AS ji FROM %s'
+                 ' WHERE TRIM(%s) = ? AND %s = ? ORDER BY %s'
+                 % (Q('HANDAT'), Q('HANTIM'), Q(D40070_SIJI), Q('SEIBAN'),
+                    Q('SKYDAT'), Q('KOMOKU')), (_mo(seiban), _su(skydat)))
+    if not r:
+        return {'handat': 0, 'hantim': D40070_HANTIM_HATSU, 'aru': False}
+    return {'handat': _su(r['hi']),
+            'hantim': _su(r['ji']) or D40070_HANTIM_HATSU, 'aru': True}
+
+
+def _d40070_jikoku(v):
+    """搬入時間（ＨＨＭＭ 4桁）。初期表示の 9999 と 0 は「指定なし」で通す。"""
+    n = _su(v)
+    if n in (0, D40070_HANTIM_HATSU):
+        return True, n
+    if n < 0 or n > 2359:
+        return False, n
+    return (n % 100) <= 59, n
+
+
+def D40070_meisho_na(con, cd):
+    """名称マスタ（区分44）の漢字名称。無ければ空。"""
+    return _meisho_atari(meisho_hiku(con, D40070_NAM_IRAI), cd)
+
+
+def D40070_hatsu(con, seiban, skydat=0, kyou=None):
+    """画面の初期値。受注（鑑）の送先と、出荷指示ファイルの搬入日時。"""
+    hi, _ji = _nichiji(kyou)
+    kami = E20030_kami(con, seiban) if _mo(seiban) else None
+    todoke = D40030_kami_todoke(con, kami)
+    han = D40070_siji_hanyu(con, seiban, skydat)
+    return {
+        'kami': kami, 'aru': bool(kami),
+        'kenmei': _mo(kami['KENMEI'])[:D40070_KENMEI_KETA] if kami else '',
+        'hakkbi': hi,
+        'adrs1': todoke['adrs1'], 'adrs2': todoke['adrs2'],
+        'name': todoke['name'], 'tel': todoke['tel'],
+        'sadrs1': D40070_SYUKKAJIN[0], 'sadrs2': '',
+        'sname': D40070_SYUKKAJIN[1],
+        'handat': han['handat'], 'hantim': han['hantim'],
+        'siji_aru': han['aru'],
+    }
+
+
+def D40070_shiraberu(con, ire, kyou=None):
+    """画面の入力をひととおり調べる。返りは誤りの一覧と、出力する値。"""
+    ire = dict(ire or {})
+    a = []
+
+    def ng(ran, ban, chuki=''):
+        a.append((ran, ban, chuki))
+
+    seiban = _mo(ire.get('seiban'))
+    ok, skydat = _a20010_hi(ire.get('skydat'))
+    #   Ａ－４ 出荷予定日（ゼロならチェックしない）
+    if not ok:
+        ng('出荷予定日', 'ERR002')
+    #   Ａ－３ 製番（ブランクならチェックしない）
+    kami = E20030_kami(con, seiban) if seiban else None
+    if seiban and not kami:
+        ng('製番', 'ERR001')
+    hatsu = D40070_hatsu(con, seiban, skydat, kyou)
+
+    #   Ｂ－２〜Ｂ－４ 荷受人（製番ブランクなら入力、あれば受注（鑑）から）
+    if seiban and kami:
+        adrs1, adrs2 = hatsu['adrs1'], hatsu['adrs2']
+        name, tel = hatsu['name'], hatsu['tel']
+    else:
+        adrs1 = _mo(ire.get('adrs1'))
+        adrs2 = _mo(ire.get('adrs2'))
+        name = _mo(ire.get('name'))
+        tel = _mo(ire.get('tel'))
+    #   荷受人は画面で上書きできる（項目定義表「必要に応じて上書きする」）
+    for na, moto in (('adrs1', adrs1), ('adrs2', adrs2), ('name', name),
+                     ('tel', tel)):
+        if na in ire and _mo(ire.get(na)):
+            if na == 'adrs1':
+                adrs1 = _mo(ire[na])
+            elif na == 'adrs2':
+                adrs2 = _mo(ire[na])
+            elif na == 'name':
+                name = _mo(ire[na])
+            else:
+                tel = _mo(ire[na])
+
+    #   Ｂ－７ 品名（'1' 以外はエラー・3つの組合せ可）
+    hinmei = []
+    for i, na in enumerate(D40070_HINMEI, start=1):
+        v = _mo(ire.get('hin%d' % i))
+        if v and v != D40070_SENTAKU:
+            ng('品名（%s）' % na, 'ERR003')
+        hinmei.append(na if v == D40070_SENTAKU else '')
+
+    #   Ｂ－１０ 到着日時
+    ok, handat = _a20010_hi(ire.get('handat', hatsu['handat']))
+    if not ok:
+        ng('搬入日', 'ERR002')
+    ok, hantim = _d40070_jikoku(ire.get('hantim', hatsu['hantim']))
+    if not ok:
+        ng('搬入時間', 'ERR007', D40070_MOTO['搬入時間'])
+    ampm = []
+    for i, na in enumerate(D40070_AMPM, start=1):
+        v = _mo(ire.get('ampm%d' % i))
+        if v and v != D40070_SENTAKU:
+            ng('午前午後（%s）' % na, 'ERR008')
+        ampm.append(na if v == D40070_SENTAKU else '')
+    erabi = [x for x in ampm if x]
+    if len(erabi) > 1:
+        ng('午前午後', 'ERR004')
+    if handat and not erabi:
+        ng('午前午後', 'ERR009', D40070_MOTO['午前午後'])
+
+    #   Ｂ－１１ 車種（組合せ選択はできない）
+    syasyu = []
+    for i, na in enumerate(D40070_SYASYU, start=1):
+        v = _mo(ire.get('sya%d' % i))
+        if v and v != D40070_SENTAKU:
+            ng('車種（%s）' % na, 'ERR003')
+        syasyu.append(na if v == D40070_SENTAKU else '')
+    eranda = [x for x in syasyu if x]
+    if len(eranda) > 1:
+        ng('車種', 'ERR004', D40070_MOTO['車種（組合せ）'])
+
+    #   Ｂ－１２ 依頼先／Ｂ－１３ 運送業者
+    def saki(cdna, nana, ran, ban):
+        cd = _mo(ire.get(cdna))
+        if not cd:
+            return _mo(ire.get(nana))
+        na = D40070_meisho_na(con, cd)
+        if not na:
+            ng(ran, ban, D40070_MOTO[ran])
+        return na
+
+    isaki = saki('isakicd', 'isaki', '依頼先', 'ERR005')
+    unso = saki('unsocd', 'unso', '運送業者', 'ERR006')
+
+    return {'ayamari': a, 'kami': kami, 'seiban': seiban, 'skydat': skydat,
+            'kenmei': hatsu['kenmei'], 'hakkbi': hatsu['hakkbi'],
+            'adrs1': adrs1, 'adrs2': adrs2, 'name': name, 'tel': tel,
+            'sadrs1': _mo(ire.get('sadrs1', hatsu['sadrs1'])),
+            'sadrs2': _mo(ire.get('sadrs2', hatsu['sadrs2'])),
+            'sname': _mo(ire.get('sname', hatsu['sname'])),
+            'hinmei': hinmei,
+            'jyuryo': _su(ire.get('jyuryo')), 'kosu': _su(ire.get('kosu')),
+            'handat': handat, 'hantim': hantim,
+            'ampm': erabi[0] if erabi else '',
+            'syasyu': eranda[0] if eranda else '',
+            'isaki': isaki, 'unso': unso, 'hatsu': hatsu}
+
+
+def D40070_dasu(con, shirabe, wsid='GAMEN', kyou=None):
+    """2.0.3.1 データ出力処理（送り状ファイルへ追加）。"""
+    Q = cimdb.Q
+    if shirabe['ayamari']:
+        raise ValueError('誤りがあるので出力しません')
+    hi, ji = _nichiji(kyou)
+    ran = [('SEIBAN', shirabe['seiban']), ('SKJDAT', shirabe['skydat']),
+           ('ADRS1', shirabe['adrs1']), ('ADRS2', shirabe['adrs2']),
+           ('NAME', shirabe['name']), ('TEL', shirabe['tel']),
+           ('SADRS1', shirabe['sadrs1']), ('SADRS2', shirabe['sadrs2']),
+           ('SNAME', shirabe['sname']),
+           ('HINMEI_1', shirabe['hinmei'][0]),
+           ('HINMEI_2', shirabe['hinmei'][1]),
+           ('HINMEI_3', shirabe['hinmei'][2]),
+           ('JYURYO', shirabe['jyuryo']), ('KOSU', shirabe['kosu']),
+           ('HANDAT', shirabe['handat']), ('AMPM', shirabe['ampm']),
+           ('HANTIM', shirabe['hantim']), ('SYASYU', shirabe['syasyu']),
+           ('ISAKI', shirabe['isaki']), ('UNSO', shirabe['unso']),
+           ('YOBI1', ''), ('YOBI2', ''),
+           ('CRTDAY', hi), ('UPDDAY', hi), ('UPDTIM', ji), ('WSID', wsid)]
+    cimdb.ex(con, 'INSERT INTO %s (%s) VALUES (%s)'
+             % (Q(D40070_OKURI), ', '.join(Q(k) for k, _v in ran),
+                ', '.join('?' for _k in ran)),
+             tuple(v for _k, v in ran))
+    return {'kensu': 1,
+            'nani': '送り状ファイルへ 1件 追加（製番 %s・出荷日 %s・品名 %s）'
+                    % (shirabe['seiban'] or '（ブランク）', shirabe['skydat'],
+                       '／'.join(x for x in shirabe['hinmei'] if x) or 'なし')}
+
+
+def D40080KP(con, kyou=None):
+    """送り状（帳票 ＯＫＵＲＩＪＹＯ）。送り状ファイルを順次入力し1件1枚。"""
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    mai = []
+    for r in cimdb.q(con, 'SELECT * FROM %s ORDER BY %s, %s'
+                     % (Q(D40070_OKURI), Q('SEIBAN'), Q('SKJDAT'))):
+        mai.append({
+            'hakkbi': hi,                       # 発行日＝システム日付（西暦）
+            'seiban': _seiban_hyouji(r['SEIBAN']),
+            'skjdat': _su(r['SKJDAT']),
+            'adrs1': _mo(r['ADRS1']), 'adrs2': _mo(r['ADRS2']),
+            'name': _mo(r['NAME']), 'tel': _mo(r['TEL']),
+            'sadrs1': _mo(r['SADRS1']), 'sadrs2': _mo(r['SADRS2']),
+            'sname': _mo(r['SNAME']),
+            'hinmei': [_mo(r['HINMEI_%d' % i]) for i in (1, 2, 3)],
+            'jyuryo': _su(r['JYURYO']), 'kosu': _su(r['KOSU']),
+            'handat': _su(r['HANDAT']), 'ampm': _mo(r['AMPM']),
+            'hantim': _su(r['HANTIM']), 'syasyu': _mo(r['SYASYU']),
+            'isaki': _mo(r['ISAKI']), 'unso': _mo(r['UNSO'])})
+    return {'na': 'ＯＫＵＲＩＪＹＯ', 'midashi': '送り状',
+            'hiduke': hi, 'jikan': ji, 'mai': mai, 'kazu': len(mai)}
+
+
+def D40070_rei(con, kazu=8):
+    """画面の練習用に、出荷指示のある製番・出荷予定日をいくつか。"""
+    Q = cimdb.Q
+    sql = ('SELECT %s AS sb, %s AS hi, %s AS hd, %s AS ht FROM %s'
+           ' WHERE %s <> 0 ORDER BY %s DESC, %s'
+           % (Q('SEIBAN'), Q('SKYDAT'), Q('HANDAT'), Q('HANTIM'),
+              Q(D40070_SIJI), Q('HANDAT'), Q('SKYDAT'), Q('SEIBAN')))
+    return [{'seiban': _mo(r['sb']), 'skydat': _su(r['hi']),
+             'handat': _su(r['hd']), 'hantim': _su(r['ht'])}
+            for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu))]
+
+
+def D40070_gamen(con, ire=None, kyou=None):
+    """送り状作成の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    d = {'ire': ire, 'kyou': hi, 'err': D40070_ERR, 'moto': D40070_MOTO,
+         'rei': D40070_rei(con), 'hinmei': D40070_HINMEI,
+         'syasyu': D40070_SYASYU, 'ampm': D40070_AMPM,
+         'nam_irai': D40070_NAM_IRAI,
+         'irai_hyo': meisho_hiku(con, D40070_NAM_IRAI)}
+    _ok, skydat = _a20010_hi(ire.get('skydat'))
+    d['hatsu'] = D40070_hatsu(con, _mo(ire.get('seiban')), skydat, kyou)
+    d['kami'] = d['hatsu']['kami']
+    d['cho'] = D40080KP(con, kyou)
     return d

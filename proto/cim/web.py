@@ -513,6 +513,29 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'D40070KO':
+            #   工程84（ＣＬ ＣＤ４Ｚ００７０）。画面→送り状ファイル→帳票。
+            ire = {}
+            for na in ('seiban', 'skydat', 'adrs1', 'adrs2', 'name', 'tel',
+                       'sadrs1', 'sadrs2', 'sname', 'hin1', 'hin2', 'hin3',
+                       'jyuryo', 'kosu', 'handat', 'hantim', 'ampm1',
+                       'ampm2', 'sya1', 'sya2', 'isakicd', 'isaki',
+                       'unsocd', 'unso'):
+                if na in request.values:
+                    ire[na] = request.values.get(na)
+            d = casetmod.D40070_gamen(con, ire)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.D40070_shiraberu(con, ire)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.D40070_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                        d['cho'] = casetmod.D40080KP(con)
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'D40050KO':
             #   工程83（ＣＬ ＣＤ４Ｚ００５０）。画面→出荷案内書ファイル→帳票。
             ire = {}

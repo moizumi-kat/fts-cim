@@ -1825,10 +1825,107 @@ def main():
         con, 'SELECT COUNT(*) AS n FROM %s' % Q('CDENFP'))['n']), 0)
     miru('ＲＯＬＬＢＡＣＫ後の連番1', caset.D40050_tsugi_denpno(con), 139900)
 
-    print('■ 21 工程との結びつき')
+    print('■ 21 D40070KO／D40080KP 送り状 … 工程84')
+    miru('送り状ファイル ＣＯＫＲＦＰ の件数（毎回全消しのワーク）', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('COKRFP'))['n']), 0)
+    miru('依頼先・運送業者の名称区分', caset.D40070_NAM_IRAI, '44')
+    miru('　〃 実データの本数（0件なのでコードは使えない）',
+         len(caset.meisho_hiku(con, caset.D40070_NAM_IRAI)), 0)
+    miru('搬入時間の初期表示', caset.D40070_HANTIM_HATSU, 9999)
+    miru('出荷人の初期表示', caset.D40070_SYUKKAJIN,
+         ('古川電気工業㈱住所', '古川電気工業㈱'))
+    miru('品名の3つ', caset.D40070_HINMEI, ('配電盤', '制御盤', '分電盤'))
+    miru('車種の2つ', caset.D40070_SYASYU, ('ユニック付', '平ボディー'))
+    miru('搬入時間 1230 は通る', caset._d40070_jikoku(1230), (True, 1230))
+    miru('　〃 2577 は分が59超えで誤り', caset._d40070_jikoku(2577)[0], False)
+    miru('　〃 2400 は時が23超えで誤り', caset._d40070_jikoku(2400)[0], False)
+    miru('　〃 初期表示の9999 は通す', caset._d40070_jikoku(9999),
+         (True, 9999))
+    miru('　〃 0 も通す', caset._d40070_jikoku(0), (True, 0))
+
+    rei84 = caset.D40070_rei(con, 1)
+    sb84 = rei84[0]['seiban'] if rei84 else ''
+    hi84 = rei84[0]['skydat'] if rei84 else 0
+    h84 = caset.D40070_hatsu(con, sb84, hi84)
+    miru('練習用の製番に受注（鑑）がある', h84['aru'], True)
+    miru('　〃 件名は15文字まで', len(h84['kenmei']) <= 15, True)
+    miru('　〃 出荷指示ファイルから搬入日が入る', h84['siji_aru'], True)
+    miru('　〃 搬入日', h84['handat'], rei84[0]['handat'] if rei84 else 0)
+    miru('　〃 荷受人は受注（鑑）の送先',
+         h84['name'], _mo(caset.E20030_kami(con, sb84)['OKURIM']))
+    miru('出荷指示が無い製番・日付なら搬入日0・搬入時間9999',
+         (caset.D40070_siji_hanyu(con, sb84, 19000101)['handat'],
+          caset.D40070_siji_hanyu(con, sb84, 19000101)['hantim']),
+         (0, 9999))
+
+    def shi84(**ire):
+        moto = {'seiban': sb84, 'skydat': str(hi84), 'hin1': '1',
+                'jyuryo': 1200, 'kosu': 3, 'ampm1': '1', 'sya1': '1',
+                'isaki': '古川運輸', 'unso': 'ヤマト'}
+        moto.update(ire)
+        return caset.D40070_shiraberu(con, moto)
+
+    def ban84(s):
+        return sorted(set(b for _r, b, _c in s['ayamari'] if b))
+
+    miru('ふつうに入れたら誤りなし', ban84(shi84()), [])
+    miru('受注（鑑）に無い製番 → ERR001', ban84(shi84(seiban='ZZZZZZ')),
+         ['ERR001'])
+    miru('製番ブランクはチェックしない',
+         ban84(shi84(seiban='', adrs1='住所', name='氏名')), [])
+    miru('出荷予定日が変 → ERR002', ban84(shi84(skydat='261332')),
+         ['ERR002'])
+    miru('出荷予定日ゼロはチェックしない', ban84(shi84(skydat='0')), [])
+    miru("品名に'1'以外 → ERR003", ban84(shi84(hin1='9')), ['ERR003'])
+    miru('車種を2つ → ERR004（印字はＥＲＲ００５）',
+         ban84(shi84(sya1='1', sya2='1')), ['ERR004'])
+    miru('依頼先コードが名称マスタに無い → ERR005（印字はＥＲＲ００６）',
+         ban84(shi84(isakicd='99')), ['ERR005'])
+    miru('運送業者コードが名称マスタに無い → ERR006（印字はＥＲＲ００７）',
+         ban84(shi84(unsocd='99')), ['ERR006'])
+    miru('搬入時間が変 → ERR007（どの欄にも番号が無い）',
+         ban84(shi84(hantim='2577')), ['ERR007'])
+    miru("午前午後に'1'以外 → ERR008", ban84(shi84(ampm1='9')),
+         ['ERR008', 'ERR009'])
+    miru('午前と午後を両方 → ERR004', ban84(shi84(ampm1='1', ampm2='1')),
+         ['ERR004'])
+    miru('搬入日があるのに午前午後なし → ERR009',
+         ban84(shi84(ampm1='')), ['ERR009'])
+    miru('依頼先はコードがブランクなら画面の名前をそのまま',
+         shi84(isakicd='', isaki='手打ちの依頼先')['isaki'], '手打ちの依頼先')
+
+    #   品名の組合せ（3つとも選べる）
+    s84h = shi84(hin1='1', hin2='1', hin3='1')
+    miru('品名は3つの組合せができる', s84h['hinmei'],
+         ['配電盤', '制御盤', '分電盤'])
+    miru('　〃 誤りは出ない', ban84(s84h), [])
+
+    #   出力（必ず ROLLBACK）
+    cimdb.tr_hajime(con)
+    try:
+        k84 = caset.D40070_dasu(con, shi84(), 'TENKEN')
+        miru('送り状ファイルに入った件数', _su(cimdb.q1(
+            con, 'SELECT COUNT(*) AS n FROM %s' % Q('COKRFP'))['n']), 1)
+        c84 = caset.D40080KP(con)
+        miru('帳票は1件1枚', c84['kazu'], 1)
+        m84 = c84['mai'][0]
+        miru('　〃 製番は Ｘ－ＸＸＸＸＸ に編集', m84['seiban'],
+             caset._seiban_hyouji(sb84))
+        miru('　〃 発行日はシステム日付', m84['hakkbi'] > 0, True)
+        miru('　〃 品名', m84['hinmei'], ['配電盤', '', ''])
+        miru('　〃 車種', m84['syasyu'], 'ユニック付')
+        miru('　〃 午前午後', m84['ampm'], '午前')
+        miru('　〃 依頼先', m84['isaki'], '古川運輸')
+    finally:
+        con.rollback()
+    miru('ＲＯＬＬＢＡＣＫ後の送り状ファイル', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('COKRFP'))['n']), 0)
+
+    print('■ 22 工程との結びつき')
     miru('工程7 は A20315KP', caset.KOUTEI[7]['pgm'], 'A20315KP')
     miru('工程49 は E10080KP', caset.KOUTEI[49]['pgm'], 'E10080KP')
     miru('工程83 は D40050KO', caset.KOUTEI[83]['pgm'], 'D40050KO')
+    miru('工程84 は D40070KO', caset.KOUTEI[84]['pgm'], 'D40070KO')
     miru('工程8 も A20315KP', caset.KOUTEI[8]['pgm'], 'A20315KP')
     miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
     miru('工程240 は B11000KO', caset.KOUTEI[240]['pgm'], 'B11000KO')
