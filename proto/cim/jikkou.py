@@ -88,10 +88,11 @@ class Sousa(vld.Kioku):
        数えて止めるほうが確実。
     """
 
-    def __init__(self, ire=None, kai=1):
+    def __init__(self, ire=None, kai=1, iri=None):
         super().__init__()
         self.ire = dict(ire or {})
         self.kai = kai
+        self.iri = dict(iri or {})      # 項目名 → {ichi, naga}（入力欄の位置）
 
     def kaku(self, rec, group):
         st = super().kaku(rec, group)
@@ -100,7 +101,42 @@ class Sousa(vld.Kioku):
         return st
 
     def yomu(self, group, mode):
-        return None, vld.NYURYOKU
+        """画面入力Ｒ。**入れる値があるときだけ**レコードを返す。
+
+           ■ なぜ「書かれた画面を写して直す」のか（2026-12-25）
+             読みで返すレコードは、項目ごとに**制御部5バイト**
+             （EDIT-STATUS ほか）が前に付いた形でなければならない
+             （`vld.Gamen.rec_ireru`）。空のバイト列を作って渡すと
+             制御部が壊れ、プログラムが別の道へ行ってしまう。
+             そこで**直前に画面へ書かれたレコードを写し**、
+             入力欄のデータ部だけを打った値で置き換える。
+
+           ■ 詰め方（ここは当て）
+             定義体は「数か英数か」を持っていない（`_gamen_kata` は原文の
+             「第ｎ項目群消去Ｒ」から当てている）。ここでは
+               ・打った値が数字だけ → **右詰め・０埋め**
+               ・それ以外           → **左詰め・空白埋め**
+             とする。画面にもその旨を出して、当てであることを隠さない。
+        """
+        if not self.ire or not self.kaita:
+            return None, vld.NYURYOKU
+        b = bytearray(self.kaita[-1][1])
+        for na, v in self.ire.items():
+            k = self.iri.get(na)
+            if not k:
+                continue
+            a, n = k['ichi'], k['naga']
+            if a < 0 or n <= 0 or a + n > len(b):
+                continue
+            t = (v or '').strip()
+            try:
+                d = t.encode('cp932', 'replace')
+            except Exception:
+                continue
+            d = (d.rjust(n, b'0') if t.isdigit() else d.ljust(n, b' '))[:n]
+            b[a:a + n] = d
+        self.ire = {}                   # 入れるのは1回だけ（回り続けないように）
+        return bytes(b), vld.NYURYOKU
 
 
 _BETSUNA = None
@@ -366,6 +402,43 @@ def _kiri(b, k):
     return b[a:a+n].decode('cp932', 'replace')
 
 
+def gamen_iri(na):
+    """そのプログラムの画面の**入力欄**（人が打てる項目）。
+
+       ■ 何に使うか（2026-12-25）
+         `/ugokasu/` は条件を入れずにプログラム1本を動かすので、
+         出るのは**空の初期画面**だけだった。入力欄に値を入れて
+         もう一度読ませれば、**実データの入った画面**が見られる。
+         現場検証では「項目の並び」より「数字が合うか」を先に見たい
+         （茂泉様 2026-11-26）ので、ここが効く。
+
+       ■ どれが入力欄か
+         定義体が持っている別（`iri`。「次の表」の先頭バイト
+         0x10＝入力／0x12＝出力）を使う。項目名の頭文字で当てない
+         （2026-12-18 の反省）。
+
+       戻り：{項目コード: {nm, cob, ichi, naga, gyo, keta}}
+    """
+    g = teigitai()
+    out = {}
+    for mei in gamen_mei(na):
+        t = g.get(mei) or {}
+        if t.get('kind') != 'gamen':
+            continue                     # 帳票定義体に入力欄は無い
+        for k in t.get('ko') or []:
+            if not k.get('iri') or not k.get('ichi'):
+                continue
+            nm = k.get('nm')
+            if not nm or nm in out:
+                continue
+            out[nm] = {'nm': nm, 'cob': k.get('cob') or '',
+                       'ichi': k['ichi'],
+                       'naga': k.get('naga2') or k.get('naga') or 0,
+                       'gyo': k.get('gyo'), 'keta': k.get('keta'),
+                       'gamen': mei}
+    return out
+
+
 def gamen_hyo(teigi, rec=None):
     """画面定義体（＋書かれたレコード）→ 行ごとの枠の並び。
 
@@ -532,7 +605,63 @@ def _hyo_hitotsu(gyo_ra, shita):
             'yoko': list(range(ue, gyo_ra[-1] + 2))}
 
 
-def ugokasu(na, ire=None, byou=60, kakikomu=False):
+def gamen_att(na):
+    """押された鍵の置き場と、「実行（ＥＮＴＥＲ）」の値（2026-12-25）。
+
+         SELECT 画面ファイル ASSIGN TO 01-GS-DSPF
+                             SELECTED FUNCTION IS G-ATT
+         01 G-SEIGYO.
+            03 ATT-INF.
+               05 ENTR PIC X(04) VALUE "E000".
+
+       現行は読んだあと `IF G-ATT = ENTR` で分かれる。空のままだと
+       いつも「出し直し」の道へ行って、打った値が使われない。
+       **原文に書いてある値**を使う（決めうちしない）。無ければ "E000"。
+    """
+    f = _moto_fairu(na)
+    if not f.exists():
+        return None
+    hon = _hon_bun(f.read_text(encoding='utf-8', errors='replace'))
+    m = re.search(r'SELECTED\s+FUNCTION\s+IS\s+([A-Z0-9#@$\-]+)', hon, re.I)
+    if not m:
+        return None
+    ko = m.group(1).rstrip('.')
+    v = re.search(r'\bENTR\s+PIC\s+X\(0*4\)\s+VALUE\s+"([^"]{1,8})"', hon, re.I)
+    return (ko, (v.group(1) if v else 'E000'))
+
+
+def _hon_bun(t):
+    """注記・デバッグ行を落とした本文。"""
+    return '\n'.join(ln[1:67] for ln in t.splitlines()
+                      if ln and ln[0] not in '*/Dd')
+
+
+def _ire_baito(ire, iri):
+    """打った値 → （位置, バイト列）の並び（2026-12-25）。
+
+       詰め方はここも `Sousa.yomu` と同じ当て：
+         ・数字だけ → 右詰め・０埋め  ・それ以外 → 左詰め・空白埋め
+       定義体は「数か英数か」を持っていないので、ここは当てである。
+    """
+    out = []
+    for na, v in (ire or {}).items():
+        k = iri.get(na)
+        if not k or k['naga'] <= 0:
+            continue
+        t = (v or '').strip()
+        if not t:
+            continue
+        try:
+            d = t.encode('cp932', 'replace')
+        except Exception:
+            continue
+        n = k['naga']
+        out.append((k['ichi'],
+                    (d.rjust(n, b'0') if t.isdigit() else d.ljust(n, b' '))[:n]))
+    return out
+
+
+def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
     """プログラム1本を動かして、画面と止まった場所を返す。
 
        ■ 時間切れの見張りと、つなぎ先の置き場所
@@ -560,8 +689,21 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False):
                 cimdb.tr_hajime(con)
             except Exception:
                 pass
-            p = cls(con=con, db=cimdb, sousa=Sousa(ire), kyou=None)
-            p.gamen_tome = 1          # 画面が1枚書かれたら止める
+            # ★入れる値があるときは、画面2枚目まで動かす（2026-12-25）
+            #   1枚目＝空の初期画面 → 読み（打った値）→ 2枚目＝実データ入り。
+            # ★値を入れるときは**枚数で止めない**（2026-12-25）
+            #   読む前に何枚書くかはプログラムごとに違う。値が読まれた
+            #   ところで `_machi_yomu` が `gamen_tome` を立て直す。
+            k2 = kai or (0 if ire else 1)
+            p = cls(con=con, db=cimdb, kyou=None,
+                    sousa=Sousa(ire, kai=(k2 or 9), iri=gamen_iri(na)))
+            p.gamen_tome = k2         # 画面がこの枚数書かれたら止める
+            if ire:
+                # 変換したプログラムは `vld`（Sousa）を通らず、Pgm の
+                #   ファイル層（`_machi_yomu`）で画面を読み返す。
+                #   そちらにも同じ値を渡す。
+                p.gamen_ire = _ire_baito(ire, gamen_iri(na))
+                p.gamen_att = gamen_att(na)
             hako['p'] = p
             if setsu:
                 p._setsu(setsu)

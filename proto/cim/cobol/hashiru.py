@@ -1077,6 +1077,39 @@ class Pgm:
             self._jotai_kaku(f, OWARI)
             return OWARI
         moto, nama = nami.pop(0)
+        # ★画面へ打った値を入れる（2026-12-25）
+        #   現行は「画面を出す → 人が打つ → 読む」。試作では打つ人が
+        #   いないので、書いたものがそのまま読み返され、**いつも空の初期画面**
+        #   しか見られなかった。`gamen_ire` に（位置, バイト列）を入れておくと、
+        #   ここで読み返すレコードの**その位置だけ**を置き換える。
+        #   レコードまるごと作らないのは、項目ごとの制御部（属性）を
+        #   壊さないため。入れるのは1回だけ（同じ条件で回り続けないように）。
+        ire = getattr(self, 'gamen_ire', None)
+        if ire and nama:
+            na2 = bytearray(nama)
+            for a, d in ire:
+                if 0 <= a and a + len(d) <= len(na2):
+                    na2[a:a + len(d)] = d
+            nama = bytes(na2)
+            self.gamen_ire = None
+            # ★値を入れたので、**次に画面が書かれたところで止める**
+            #   （2026-12-25）。枚数で止めると、プログラムによって
+            #   読む前の書き込みの回数が違う（SEIBAN1S は 初期画面＋
+            #   案内の2枚を書いてから READ する）ので、2枚目で止めると
+            #   **読む前に止まって**打った値が使われなかった。
+            self.gamen_tome = sum(len(v) for v in self.kaita.values()) + 1
+            # ★押された鍵（SELECTED FUNCTION IS 〜）を「実行」にする
+            #   現行の画面プログラムは読んだあと
+            #       IF G-ATT = ENTR  GO TO （処理へ）
+            #       それ以外         （同じ画面を出し直す）
+            #   と分かれる（160本が G-ATT を見ている）。空のままだと
+            #   **いつも出し直しの道**へ行き、打った値が使われない。
+            att = getattr(self, 'gamen_att', None)
+            if att:
+                try:
+                    self.S(att[0], att[1])
+                except Exception:
+                    pass
         r = self.ryoiki.get(moto)
         if r is not None and nama:
             n = min(len(r.b), len(nama))
