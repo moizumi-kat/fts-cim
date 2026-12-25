@@ -513,6 +513,9 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'E10080KP':
+            #   工程49（ＣＬ ＣＥ１Ｄ００８０）。パラメタは無い。
+            d = casetmod.E49_hitotoori(con)
         elif j['pgm'] == 'A20315KP':
             #   工程7（ＣＡ２Ｄ０３１０）／工程8（ＣＡ２Ｄ０３１２・部数指定）
             rei = casetmod.A20315_rei(con)

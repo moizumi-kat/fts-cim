@@ -1648,8 +1648,87 @@ def main():
     miru('　〃 （99→10）',
          caset.A20315_hitotoori(con, '29', 230803, 99)['busu'], 10)
 
-    print('■ 19 工程との結びつき')
+    print('■ 19 E10080KP／E20280KP エラーリスト出力 … 工程49')
+    #   ＣＬ ＣＥ１Ｄ００８０ はパラメタ無しで2本の帳票を続けて出すだけ。
+    miru('作図指示エラーファイル ＣＺＥＲＦＰ の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('CZERFP'))['n']), 2)
+    miru('　〃 リスト出力フラグが空のもの', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = ''"
+        % (Q('CZERFP'), Q('ERRLST')))['n']), 1)
+    miru('営業所作業実績エラーファイル ＣＫＥＲＦＰ の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('CKERFP'))['n']), 0)
+
+    c49a = caset.E10080KP(con)
+    miru('Ｂ１００８０Ｐ１ 読んだ件数', c49a['yomi'], 2)
+    miru('　〃 出す件数（フラグが空のものだけ）', c49a['kazu'], 1)
+    miru('　〃 フラグで除いた件数', c49a['nozoita'], 1)
+    miru('　〃 営業所ブレイクで改ページ＝ページ数', len(c49a['pages']), 1)
+    p49 = c49a['pages'][0] if c49a['pages'] else {'eigyos': '', 'gyo': []}
+    miru('　〃 営業所', p49['eigyos'], '58')
+    miru('　〃 入力元（組織マスタに 58＋00 が無いので空）',
+         p49['iriguchi'], '')
+    g49 = p49['gyo'][0] if p49['gyo'] else {}
+    miru('　〃 製番は Ｘ－ＸＸＸＸＸ に編集', g49.get('seiban'), '5-29051')
+    miru('　〃 作業内容（作業マスタの作業名称）', g49.get('sagyo'),
+         '製作図面作図指示')
+    miru('　〃 項目', g49.get('komoku'), 11)
+    miru('　〃 作図指示Ｎｏ', g49.get('saksno'), '58W007')
+    miru('　〃 指示日', g49.get('sijdat'), 20260908)
+    miru('　〃 出図要求日', g49.get('dzydat'), 20260910)
+    miru('　〃 エラー内容', g49.get('errnai'), '作業完了済み')
+    miru('　〃 担当営業は空（出力項目仕様に8番の行が無いため）',
+         g49.get('tanto'), '')
+
+    c49b = caset.E20280KP(con)
+    miru('Ｂ２０２８０Ｐ１ 読んだ件数', c49b['yomi'], 0)
+    miru('　〃 出す件数（フラグの条件は冊子に無いので全件）', c49b['kazu'], 0)
+    miru('　〃 ページ数', len(c49b['pages']), 0)
+
+    #   整列（営業所＞作業コード＞製番＞項目順）
+    tes49 = [{'eigyos': '73', 'workcd': '1222', 'seiban': '621143',
+              'komoku': 1},
+             {'eigyos': '58', 'workcd': '1402', 'seiban': '529051',
+              'komoku': 11},
+             {'eigyos': '58', 'workcd': '1402', 'seiban': '529051',
+              'komoku': 2},
+             {'eigyos': '58', 'workcd': '1222', 'seiban': '529051',
+              'komoku': 1}]
+    miru('整列は 営業所＞作業コード＞製番＞項目順',
+         [(x['eigyos'], x['workcd'], x['komoku'])
+          for x in caset._e49_seiretsu(tes49)],
+         [('58', '1222', 1), ('58', '1402', 2), ('58', '1402', 11),
+          ('73', '1222', 1)])
+
+    #   入力元・実績職場・担当営業の引き方
+    sos49 = caset._e49_soshiki(con)
+    miru("入力元は 部所コード＋'00' で引く（73＝前倒し物件）",
+         caset._e49_iriguchi(sos49, '73'), '前倒し物件')
+    miru('　〃 組織マスタに無い営業所は空', caset._e49_iriguchi(sos49, '58'),
+         '')
+    miru('実績職場は4桁を 部所2桁＋係2桁 として引く（7300）',
+         caset._e49_shokuba(sos49, '7300'), '前倒し物件')
+    miru('　〃 4桁に満たなければ空', caset._e49_shokuba(sos49, '73'), '')
+    #   担当営業（受注ファイル項目の部所コード・係コードから）
+    r49 = cimdb.q1(con, cimdb.kagiri_sql(
+        'SELECT %s AS s, %s AS k, %s AS b, %s AS kk FROM %s'
+        " WHERE TRIM(%s) <> '' AND TRIM(%s) <> ''"
+        % (Q('SEIBAN'), Q('JYUKOU'), Q('BSYOCD'), Q('KKRICD'), Q('AJUKFP'),
+           Q('BSYOCD'), Q('KKRICD')), 1))
+    if r49:
+        miru('担当営業は受注（項目）の部所・係で組織マスタを引く',
+             caset._e49_tanto_eigyo(con, sos49, r49['s'], r49['k']),
+             sos49.get((_mo(r49['b']), _mo(r49['kk'])), ('', ''))[1])
+    miru('　〃 受注（項目）に無い製番なら空',
+         caset._e49_tanto_eigyo(con, sos49, 'ZZZZZZ', 1), '')
+
+    h49 = caset.E49_hitotoori(con)
+    miru('通しで2本とも出る', sorted(h49.keys()), ['cho1', 'cho2'])
+    miru('　〃 1本目の帳票名', h49['cho1']['na'], 'Ｂ１００８０Ｐ１')
+    miru('　〃 2本目の帳票名', h49['cho2']['na'], 'Ｂ２０２８０Ｐ１')
+
+    print('■ 20 工程との結びつき')
     miru('工程7 は A20315KP', caset.KOUTEI[7]['pgm'], 'A20315KP')
+    miru('工程49 は E10080KP', caset.KOUTEI[49]['pgm'], 'E10080KP')
     miru('工程8 も A20315KP', caset.KOUTEI[8]['pgm'], 'A20315KP')
     miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
     miru('工程240 は B11000KO', caset.KOUTEI[240]['pgm'], 'B11000KO')

@@ -158,6 +158,17 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    49: dict(pgm='E10080KP', nm='作図指示エラーリスト出力',
+             shurui='chouhyou',
+             setsu='ＣＬ ＣＥ１Ｄ００８０ がパラメタ無しで2本の帳票を続けて出す。'
+                   'Ｅ１００８０ＫＰ＝作図指示Ｆ更新エラーリスト（エラーファイル '
+                   'ＣＺＥＲＦＰ のうち**リスト出力フラグがブランク**のものだけ・'
+                   '営業所がブレイクしたら改ページ）、Ｅ２０２８０ＫＰ＝作業実績Ｆ'
+                   '更新エラーリスト（エラーファイル ＣＫＥＲＦＰ を全件）。'
+                   'どちらも 営業所＞作業コード＞製番＞項目 順に整列する。',
+             moto='C1SS11 プログラム概要定義（2冊）／C1PS11 ＣＡＰＥユニット定義／'
+                  'C1PS15 出力項目仕様／B2UI12 帳票レイアウト'
+                  '（B10080P1・B20280P1）／**ＣＬ原文 CE1D0080.CL**'),
     7: dict(pgm='A20315KP', nm='見積日報出力',
             shurui='chouhyou',
             setsu='情報物件データ（鑑）から、指定した部所・出力日の物件を拾って'
@@ -6299,3 +6310,186 @@ def A20315_hitotoori(con, bsyocd='12', syubi=0, busu=1, kyou=None):
     return {'bsyocd': _mo(bsyocd), 'syubi': _su(syubi), 'busu': busu,
             'chukan': gyo, 'rei': A20315_rei(con),
             'cho': A20315KP(con, bsyocd, syubi, gyo, kyou)}
+
+
+# ================================================================
+#  E10080KP 作図指示Ｆ更新エラーリスト ／ E20280KP 作業実績Ｆ更新エラーリスト
+#    … 工程49「作図指示エラーリスト出力」（ＣＬ ＣＥ１Ｄ００８０）
+# ================================================================
+#   冊子は2冊（E10080KP 4ページ／E20280KP 4ページ）。
+#   ＣＬ原文 ＣＥ１Ｄ００８０．ＣＬ もあるので、そちらも見て写した。
+#
+#   ■ ＣＬの手順（パラメタは無い）
+#     STEP3 ＣＡＬＬ Ｅ１００８０ＫＰ（作図指示Ｆ更新エラーリスト）
+#     STEP9 ＣＡＬＬ Ｅ２０２８０ＫＰ（作業実績Ｆ更新エラーリスト）
+#     ＝ **2本の帳票を続けて出すだけ**。前後でワークファイルを作って消す。
+#
+#   ■ Ｅ１００８０ＫＰ（作図指示Ｆ更新エラーリスト Ｂ１００８０Ｐ１）
+#     入力  エラーファイル ＣＺＥＲＦＰ（＝ＣＺＥＲＦＬ１）
+#     参照  作業マスタ ＣＳＡＧＭＬ１（＋入力元の部所名で組織マスタ）
+#     整列ユニット     … 営業所 ＞ 作業コード ＞ 製番 ＞ 項目順
+#     集計表印刷ユニット … **エラーリスト出力フラグがブランクのデータだけ**出す。
+#                          **営業所がブレイクしたら改ページ**。
+#     出力項目  1 入力元＝部所コードにエラーファイルの入力元、担当者係コード"00"
+#                        をセットして組織マスタを引いた**部所名漢字**
+#               2 作業内容＝作業マスタの作業名称（作業コードで検索）
+#               3 製番（**Ｘ－ＸＸＸＸＸに編集**）／4 項目／5 作図指示Ｎｏ
+#               6 指示日／7 出図要求日／9 エラー内容
+#     ※ 帳票レイアウトには「担当営業」欄があるが、**出力項目仕様に8番の行が無く**、
+#        参照表にも組織マスタ・受注ファイル項目が載っていない。
+#        ここでは**空欄**にしてある（村上様へのご確認事項）。
+#
+#   ■ Ｅ２０２８０ＫＰ（実績更新エラーリスト Ｂ２０２８０Ｐ１）
+#     入力  エラーファイル ＣＫＥＲＦＰ（営業所作業実績エラーファイル）
+#     参照  作業マスタ ＣＳＡＧＭＬ１／組織マスタ ＡＳＯＳＭＬ１／
+#           受注ファイル項目 ＡＪＵＫＦＬ１
+#     整列ユニット     … 営業所 ＞ 作業コード ＞ 製番 ＞ 項目順（Ｅ１００８０と同じ）
+#     集計表印刷ユニット … 整列エラーファイルを順次入力して出す。
+#                          **こちらにはリスト出力フラグの条件も改ページの註も無い**
+#                          ので、**全件を出す**（冊子どおり）。
+#     出力項目  1 入力元（Ｅ１００８０と同じ引き方）／2 作業内容／3 製番／4 項目
+#               5 実績工数／6 実績開始日／7 実績完了日
+#               8 実績職場＝組織マスタの部所名漢字（エラーファイルの実績職場で検索）
+#               9 担当営業＝組織マスタの担当者名係名漢字
+#                          （製番・項目→受注ファイル項目の部所コード・係コードの順）
+#               10 エラー内容
+E10080_ERR = 'CZERFP'           # 作図指示エラーファイル ＣＺＥＲＦＬ１
+E20280_ERR = 'CKERFP'           # 営業所作業実績エラーファイル
+E49_SAGMAS = 'CSAGMP'           # 作業マスタ ＣＳＡＧＭＬ１
+E49_SOSMAS = 'ASOSMP'           # 組織マスタ ＡＳＯＳＭＬ１
+E49_KOMOKU = 'AJUKFP'           # 受注ファイル項目 ＡＪＵＫＦＬ１
+E49_TANCD0 = '00'               # 入力元を引くときの担当者係コード
+
+
+def _e49_sagyo_na(con):
+    """作業マスタを 作業コード→作業名称 の辞書に。"""
+    Q = cimdb.Q
+    d = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('WORKCD'), Q('WNEI'), Q(E49_SAGMAS))):
+        d[_mo(r['cd'])] = _mo(r['na'])
+    return d
+
+
+def _e49_soshiki(con):
+    """組織マスタを (部所コード, 担当者係コード)→(部所名漢字, 担当者名係名漢字)。"""
+    Q = cimdb.Q
+    d = {}
+    for r in cimdb.q(con, 'SELECT %s AS b, %s AS t, %s AS bn, %s AS tn FROM %s'
+                     % (Q('BSYOCD'), Q('TANCD'), Q('BSYNAM'), Q('TANNAM'),
+                        Q(E49_SOSMAS))):
+        d[(_mo(r['b']), _mo(r['t']))] = (_mo(r['bn']), _mo(r['tn']))
+    return d
+
+
+def _e49_iriguchi(sos, eigyos):
+    """入力元＝部所コードに営業所、担当者係コード"00" で引いた部所名漢字。"""
+    return sos.get((_mo(eigyos), E49_TANCD0), ('', ''))[0]
+
+
+def _e49_shokuba(sos, cd):
+    """実績職場（4桁）を 部所コード2桁＋担当者係コード2桁 として引いた部所名漢字。"""
+    s = _mo(cd)
+    if len(s) < 4:
+        return ''
+    return sos.get((s[:2], s[2:4]), ('', ''))[0]
+
+
+def _e49_tanto_eigyo(con, sos, seiban, komoku):
+    """担当営業＝受注ファイル項目の部所コード・係コードで組織マスタを引いた
+       担当者名係名漢字（Ｅ２０２８０ＫＰ 出力項目仕様 9番）。"""
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT %s AS b, %s AS k FROM %s'
+                 ' WHERE TRIM(%s) = ? AND %s = ?'
+                 % (Q('BSYOCD'), Q('KKRICD'), Q(E49_KOMOKU),
+                    Q('SEIBAN'), Q('JYUKOU')), (_mo(seiban), _su(komoku)))
+    if not r:
+        return ''
+    return sos.get((_mo(r['b']), _mo(r['k'])), ('', ''))[1]
+
+
+def _e49_seiretsu(gyo):
+    """整列ユニット。営業所 ＞ 作業コード ＞ 製番 ＞ 項目順。"""
+    return sorted(gyo, key=lambda g: (g['eigyos'], g['workcd'], g['seiban'],
+                                      g['komoku']))
+
+
+def E10080KP(con, kyou=None):
+    """作図指示Ｆ更新エラーリスト（帳票 Ｂ１００８０Ｐ１）。"""
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    sagyo = _e49_sagyo_na(con)
+    sos = _e49_soshiki(con)
+    moto = []
+    for r in cimdb.q(con, 'SELECT * FROM %s' % Q(E10080_ERR)):
+        moto.append({
+            'eigyos': _mo(r['EIGYOS']), 'workcd': _mo(r['WORKCD']),
+            'seiban': _mo(r['SEIBAN']), 'komoku': _su(r['KOMOKU']),
+            'saksno': _mo(r['SAKSNO']), 'sijdat': _su(r['SIJDAT']),
+            'dzydat': _su(r['DZYDAT']), 'errlst': _mo(r['ERRLST']),
+            'errnai': _mo(r['ERRNAI'])})
+    zenbu = _e49_seiretsu(moto)
+    #   エラーリスト出力フラグがブランクのデータだけ出す
+    gyo = [g for g in zenbu if g['errlst'] == '']
+    #   営業所がブレイクしたら改ページ
+    pages, ima = [], None
+    for g in gyo:
+        if ima is None or ima['eigyos'] != g['eigyos']:
+            ima = {'eigyos': g['eigyos'],
+                   'iriguchi': _e49_iriguchi(sos, g['eigyos']), 'gyo': []}
+            pages.append(ima)
+        ima['gyo'].append({
+            'sagyo': sagyo.get(g['workcd'], ''), 'workcd': g['workcd'],
+            'seiban': _seiban_hyouji(g['seiban']), 'komoku': g['komoku'],
+            'saksno': g['saksno'], 'sijdat': g['sijdat'],
+            'dzydat': g['dzydat'],
+            #   帳票レイアウトに「担当営業」欄はあるが出力項目仕様に行が無い
+            'tanto': '',
+            'errnai': g['errnai']})
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+    return {'na': 'Ｂ１００８０Ｐ１', 'midashi': '作図指示エラーリスト',
+            'hiduke': hi, 'jikan': ji, 'pages': pages,
+            'kazu': len(gyo), 'yomi': len(moto),
+            'nozoita': len(moto) - len(gyo)}
+
+
+def E20280KP(con, kyou=None):
+    """作業実績Ｆ更新エラーリスト（帳票 Ｂ２０２８０Ｐ１）。"""
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    sagyo = _e49_sagyo_na(con)
+    sos = _e49_soshiki(con)
+    moto = []
+    for r in cimdb.q(con, 'SELECT * FROM %s' % Q(E20280_ERR)):
+        moto.append({
+            'eigyos': _mo(r['EIGYOS']), 'workcd': _mo(r['WORKNY']),
+            'seiban': _mo(r['SEIBAN']), 'komoku': _su(r['KOMOKU']),
+            'jskosu': _kosu(r['JSKOSU']), 'kaisid': _su(r['KAISID']),
+            'kanryd': _su(r['KANRYD']), 'jskofc': _mo(r['JSKOFC']),
+            'errlst': _mo(r['ERRLST']), 'errnai': _mo(r['ERRNAI'])})
+    gyo = _e49_seiretsu(moto)
+    pages, ima = [], None
+    for g in gyo:
+        if ima is None or ima['eigyos'] != g['eigyos']:
+            ima = {'eigyos': g['eigyos'],
+                   'iriguchi': _e49_iriguchi(sos, g['eigyos']), 'gyo': []}
+            pages.append(ima)
+        ima['gyo'].append({
+            'sagyo': sagyo.get(g['workcd'], ''), 'workcd': g['workcd'],
+            'seiban': _seiban_hyouji(g['seiban']), 'komoku': g['komoku'],
+            'jskosu': g['jskosu'], 'kaisid': g['kaisid'],
+            'kanryd': g['kanryd'],
+            'shokuba': _e49_shokuba(sos, g['jskofc']), 'jskofc': g['jskofc'],
+            'tanto': _e49_tanto_eigyo(con, sos, g['seiban'], g['komoku']),
+            'errnai': g['errnai']})
+    for i, p in enumerate(pages):
+        p['page'] = i + 1
+    return {'na': 'Ｂ２０２８０Ｐ１', 'midashi': '実績更新エラーリスト',
+            'hiduke': hi, 'jikan': ji, 'pages': pages,
+            'kazu': len(gyo), 'yomi': len(moto), 'nozoita': 0}
+
+
+def E49_hitotoori(con, kyou=None):
+    """工程49 を通しで（ＣＬ ＣＥ１Ｄ００８０ の STEP3・STEP9）。"""
+    return {'cho1': E10080KP(con, kyou), 'cho2': E20280KP(con, kyou)}
