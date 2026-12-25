@@ -1560,4 +1560,217 @@
 </div>
 {% endif %}
 
+{% if j.pgm == 'A20010KO' %}
+<div class="card">
+  <div class="sec">見積Ｎｏを入れる（ヘッド処理）</div>
+  <form method="get" action="/caset/{{ no }}">
+    <label>見積ナンバー
+      <input name="mituno" value="{{ d.ire.mituno }}" size="10" list="a20010rei"></label>
+    <datalist id="a20010rei">
+      {% for r in d.rei %}<option value="{{ r.mituno }}">{{ r.kenmei }}</option>{% endfor %}
+    </datalist>
+    <button class="hb">呼び出す</button>
+  </form>
+  <p class="path" style="margin-top:6px">練習用：
+    {% for r in d.rei %}<a href="/caset/{{ no }}?mituno={{ r.mituno }}">{{ r.mituno }}</a>{% if not loop.last %}／{% endif %}{% endfor %}
+  </p>
+  {% if d.ire.mituno and not d.kami %}
+  <div class="banner ng" style="margin-top:8px">
+    ＥＲＲ００２ {{ d.err.ERR002 }}
+  </div>
+  {% endif %}
+  {% if d.taisho_gai %}
+  <div class="banner ng" style="margin-top:8px">
+    {{ d.msg_hakko }}（追加93.06.08。鑑の発行日が0で、概算区分も立っていないので処理対象外）
+  </div>
+  {% endif %}
+  {% if d.check %}
+  <div class="banner ng" style="margin-top:8px">
+    チェックファイル（排他）に同じ見積Ｎｏが残っています（端末ＩＤ {{ d.check.WSID }}）。
+  </div>
+  {% endif %}
+</div>
+
+{% if d.kami %}
+<div class="card">
+  <div class="sec">情報物件進捗登録（鑑）　{{ d.midashi.mituno }}</div>
+  <table class="t">
+    <tr><th>システム日付</th><td>{{ d.kyou }}</td>
+      <th>変更回数</th><td>{{ d.midashi.updcnt }}</td>
+      <th>件名</th><td>{{ d.midashi.kenmei }}</td></tr>
+    <tr><th>部所</th><td>{{ d.midashi.bsynam }}</td>
+      <th>担当者</th><td>{{ d.midashi.tannam }}</td>
+      <th>依頼先</th><td>{{ d.midashi.irai_na }}</td></tr>
+    <tr><th>発行日</th><td>{{ d.midashi.hakohi }}</td>
+      <th>概算区分</th><td>{{ d.midashi.gaikbn or '（なし）' }}</td>
+      <th>施主大分類</th><td>{{ d.midashi.sedi_na }}</td></tr>
+  </table>
+  {% if d.gaisan %}
+  <p class="path" style="margin-top:6px"><b>概算データです。</b>
+    金額は手入力できません（プロテクト）。受注率の算出と情報物件データ（項目）の
+    更新も行いません（処理定義テイルの☆）。</p>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}" style="margin-top:10px">
+    <input type="hidden" name="mituno" value="{{ d.midashi.mituno }}">
+    <table class="t">
+      <tr><th>進捗区分（Ｂ－１）</th><td>
+        <select name="sinkbn">
+          {% for cd, na in d.hyo.sinkbn|dictsort %}
+          <option value="{{ cd }}"{% if (d.ire.sinkbn or d.hatsu.sinkbn) == cd %} selected{% endif %}>{{ cd }} {{ na }}</option>
+          {% endfor %}
+        </select></td>
+        <th>難易度（Ｂ－２）</th><td>
+        <select name="nanido">
+          {% for cd, na in d.hyo.nanido|dictsort %}
+          <option value="{{ cd }}"{% if (d.ire.nanido or d.hatsu.nanido) == cd %} selected{% endif %}>{{ cd }} {{ na }}</option>
+          {% endfor %}
+        </select></td>
+        <th>部品メーカ指定（Ｂ－３）</th><td>
+        <select name="buhinm">
+          {% for cd, na in d.hyo.buhinm|dictsort %}
+          <option value="{{ cd }}"{% if (d.ire.buhinm or d.hatsu.buhinm) == cd %} selected{% endif %}>{{ cd }} {{ na }}</option>
+          {% endfor %}
+        </select></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">受注予定金額</div>
+    <table class="t">
+      <tr><th></th><th class="r">配制分計</th><th class="r">その他計</th>
+        <th class="r">合計</th><th class="r">受注率(%)</th></tr>
+      <tr><th>未受注分（Ｂ－４〜Ｂ－７）</th>
+        <td class="r"><input name="mikei_h" value="{{ d.ire.mikei_h if 'mikei_h' in d.ire else d.hatsu.mikei_h }}" size="12"{% if d.gaisan %} readonly{% endif %}></td>
+        <td class="r"><input name="mikei_s" value="{{ d.ire.mikei_s if 'mikei_s' in d.ire else d.hatsu.mikei_s }}" size="12"{% if d.gaisan %} readonly{% endif %}></td>
+        <td class="r">{% if d.shirabe %}{{ d.shirabe.mikei_h + d.shirabe.mikei_s }}{% endif %}</td>
+        <td class="r">{% if d.shirabe and d.shirabe.keisan %}{{ d.shirabe.keisan.ritsu_h }}／{{ d.shirabe.keisan.ritsu_s }}{% endif %}</td></tr>
+      <tr><th>受注分（Ｂ－８〜Ｂ－１１）</th>
+        <td class="r"><input name="jukei_h" value="{{ d.ire.jukei_h if 'jukei_h' in d.ire else d.hatsu.jukei_h }}" size="12"></td>
+        <td class="r"><input name="jukei_s" value="{{ d.ire.jukei_s if 'jukei_s' in d.ire else d.hatsu.jukei_s }}" size="12"></td>
+        <td class="r">{% if d.shirabe %}{{ d.shirabe.jukei_h + d.shirabe.jukei_s }}{% endif %}</td>
+        <td class="r"></td></tr>
+      <tr><th>標準原価（受注率の分母）</th>
+        <td class="r">{{ d.hatsu.hyo_mi_h }}</td><td class="r">{{ d.hatsu.hyo_mi_s }}</td>
+        <td class="r">{{ d.hatsu.hyo_mi_h + d.hatsu.hyo_mi_s }}</td><td class="r"></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">日付・相手先・現場</div>
+    <table class="t">
+      <tr><th>受注予定日（Ｂ－１６）</th><td><input name="juyote" value="{{ d.ire.juyote if 'juyote' in d.ire else d.hatsu.juyote }}" size="10"></td>
+        <th>受注目標日（Ｂ－１７）</th><td>{{ d.hatsu.jumoku }}</td>
+        <th>担当者（Ｂ－１８）</th><td><input name="tanto" value="{{ d.ire.tanto if 'tanto' in d.ire else d.hatsu.tanto }}" size="6"></td></tr>
+      <tr><th>入札日（Ｂ－２７）</th><td><input name="nyusat" value="{{ d.ire.nyusat if 'nyusat' in d.ire else d.hatsu.nyusat }}" size="10"></td>
+        <th>現説日（Ｂ－２８）</th><td><input name="genset" value="{{ d.ire.genset if 'genset' in d.ire else d.hatsu.genset }}" size="10"></td>
+        <th>受電日（Ｂ－２９）</th><td><input name="juden" value="{{ d.ire.juden if 'juden' in d.ire else d.hatsu.juden }}" size="10"></td></tr>
+      <tr><th>竣工日（Ｂ－３０）</th><td><input name="syunko" value="{{ d.ire.syunko if 'syunko' in d.ire else d.hatsu.syunko }}" size="10"></td>
+        <th>最早納期（Ｂ－２５）</th><td>{{ d.hatsu.fastnk }}</td>
+        <th>最終納期（Ｂ－２６）</th><td>{{ d.hatsu.lastnk }}</td></tr>
+      <tr><th>施主（Ｂ－２１）</th><td><input name="sesycd" value="{{ d.ire.sesycd if 'sesycd' in d.ire else d.hatsu.sesycd }}" size="6"> {{ d.midashi.sesy_na }}</td>
+        <th>設計事務所（Ｂ－２２）</th><td><input name="sekecd" value="{{ d.ire.sekecd if 'sekecd' in d.ire else d.hatsu.sekecd }}" size="6"> {{ d.midashi.seke_na }}</td>
+        <th>建設業者（Ｂ－２３）</th><td><input name="kengcd" value="{{ d.ire.kengcd if 'kengcd' in d.ire else d.hatsu.kengcd }}" size="6"> {{ d.midashi.keng_na }}</td></tr>
+      <tr><th>決定電気業者（Ｂ－２４）</th><td><input name="ketden" value="{{ d.ire.ketden if 'ketden' in d.ire else d.hatsu.ketden }}" size="6"> {{ d.midashi.ketd_na }}</td>
+        <th>現場名称（Ｂ－３２）</th><td colspan="3"><input name="gennam" value="{{ d.ire.gennam if 'gennam' in d.ire else d.hatsu.gennam }}" size="24"></td></tr>
+      <tr><th>現場住所（Ｂ－３３・３４）</th><td colspan="2"><input name="genju1" value="{{ d.ire.genju1 if 'genju1' in d.ire else d.hatsu.genju1 }}" size="24"></td>
+        <td colspan="3"><input name="genju2" value="{{ d.ire.genju2 if 'genju2' in d.ire else d.hatsu.genju2 }}" size="24"></td></tr>
+      <tr><th>備考（Ｂ－３５・３６）</th><td colspan="2"><input name="bikou1" value="{{ d.ire.bikou1 if 'bikou1' in d.ire else d.hatsu.bikou1 }}" size="24"></td>
+        <td colspan="3"><input name="bikou2" value="{{ d.ire.bikou2 if 'bikou2' in d.ire else d.hatsu.bikou2 }}" size="24"></td></tr>
+      <tr><th>メーカリスト（Ｂ－３１・8社分）</th><td colspan="5">
+        {% for i in range(1, 9) %}<input name="meknam{{ i }}" value="{{ d.ire['meknam' ~ i] if ('meknam' ~ i) in d.ire else d.hatsu['meknam' ~ i] }}" size="5">{% endfor %}
+        </td></tr>
+      <tr><th>不注区分（Ｂ－３７）</th><td>
+        <select name="htykbn">
+          <option value="">（なし）</option>
+          {% for cd, na in d.hyo.htykbn|dictsort %}
+          <option value="{{ cd }}"{% if (d.ire.htykbn if 'htykbn' in d.ire else d.hatsu.htykbn) == cd %} selected{% endif %}>{{ cd }} {{ na }}</option>
+          {% endfor %}
+        </select></td>
+        <th>不注理由（Ｂ１－１）</th><td colspan="3"><input name="htyriy" value="{{ d.ire.htyriy if 'htyriy' in d.ire else d.hatsu.htyriy }}" size="24"></td></tr>
+    </table>
+    <p style="margin-top:8px">
+      <button class="hb">調べる（項目チェック）</button>
+      <button class="hb main" name="kakunin" value="1">{{ d.msg.MSG004 }}（実行・お試し）</button>
+    </p>
+    <p class="path">日付はＹＹＭＭＤＤ（6桁）でも、ファイルに入っている西暦8桁でも入れられます。
+      年が90以上の時は1900を、以外は2000を年に加算します（出力項目仕様）。</p>
+  </form>
+</div>
+{% endif %}
+
+{% if d.shirabe %}
+<div class="card">
+  <div class="sec">項目チェックの結果</div>
+  {% if d.shirabe.ayamari %}
+  <table class="t">
+    <tr><th>欄</th><th>メッセージ番号</th><th>本文</th><th>註</th></tr>
+    {% for ran, ban, chuki in d.shirabe.ayamari %}
+    <tr><td>{{ ran }}</td><td>{{ ban }}</td>
+      <td>{{ d.err.get(ban, '') }}</td><td class="path">{{ chuki }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="banner">誤りはありません。{{ d.msg.MSG004 }}</div>
+  {% endif %}
+
+  {% if d.shirabe.keisan %}
+  <div class="sec" style="margin-top:10px">テイル処理で出した受注率と受注予定金額</div>
+  <table class="t">
+    <tr><th></th><th class="r">画面の計</th><th class="r">標準原価（分母）</th>
+      <th class="r">受注率</th><th class="r">端数処理</th></tr>
+    <tr><td>配制分（製品区分 01・02・03）</td>
+      <td class="r">{{ d.shirabe.mikei_h }}</td><td class="r">{{ d.shirabe.keisan.bun_h }}</td>
+      <td class="r"><b>{{ d.shirabe.keisan.ritsu_h }}</b></td><td class="r">{{ d.shirabe.keisan.sa_h }}</td></tr>
+    <tr><td>その他（上記以外）</td>
+      <td class="r">{{ d.shirabe.mikei_s }}</td><td class="r">{{ d.shirabe.keisan.bun_s }}</td>
+      <td class="r"><b>{{ d.shirabe.keisan.ritsu_s }}</b></td><td class="r">{{ d.shirabe.keisan.sa_s }}</td></tr>
+  </table>
+  <table class="t" style="margin-top:8px">
+    <tr><th>見積項番</th><th>製品区分</th><th>群</th><th class="r">標準総原価</th>
+      <th class="r">受注予定金額（いま）</th><th class="r">受注予定金額（出す値）</th><th class="r">端数</th></tr>
+    {% for r in d.shirabe.keisan.rows %}
+    <tr><td class="r">{{ r.kob }}</td><td>{{ r.seikbn }}</td>
+      <td>{{ '配制分' if r.haisei else 'その他' }}</td>
+      <td class="r">{{ r.sogen }}</td><td class="r">{{ r.moto_yotei }}</td>
+      <td class="r"><b>{{ r.yotei }}</b></td><td class="r">{{ r.hasu or '' }}</td></tr>
+    {% endfor %}
+  </table>
+  <table class="t" style="margin-top:8px">
+    <tr><th>鑑へ書く未受注予定</th><th class="r">配電盤(01)</th><th class="r">制御盤(02)</th>
+      <th class="r">分電盤(03)</th><th class="r">その他</th></tr>
+    <tr><td>出す値</td><td class="r">{{ d.shirabe.keisan.kei['01'] }}</td>
+      <td class="r">{{ d.shirabe.keisan.kei['02'] }}</td>
+      <td class="r">{{ d.shirabe.keisan.kei['03'] }}</td>
+      <td class="r">{{ d.shirabe.keisan.kei['ta'] }}</td></tr>
+    <tr><td class="path">いまの鑑</td><td class="r path">{{ d.kami.MHAIJU }}</td>
+      <td class="r path">{{ d.kami.MSEIJU }}</td><td class="r path">{{ d.kami.MBUNJU }}</td>
+      <td class="r path">{{ d.kami.MHOKJU }}</td></tr>
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">この画面のきまり（仕様書より）</div>
+  <ul class="path">
+    <li><b>排他はチェックファイル（ＡＣＨＫＦＰ）。</b>見積Ｎｏを入れた時に
+      出力し、実行の最後に削除します（☆ＡＢＥＮＤした時は、チェックファイルの
+      削除を必ず行うこと！！）。{{ d.chuki }}</li>
+    <li><b>更新対象の項目</b>＝同一見積Ｎｏ・削除フラグ≠1・<b>製番が振られて
+      いない</b>もの。処理定義には「進捗状況が0（見積時）」とありますが、
+      修正履歴台帳 93.10.01（ＦＴＨ：国安）の
+      「受注済項目の判定を状態区分ではなく製番が振られているかどうかで行う」に
+      従っています。</li>
+    <li><b>受注予定金額</b>＝標準総原価（添字＝画面の部品メーカ）×受注率。
+      小数点以下は切捨て、<b>千円未満の四捨五入は配制分だけ</b>。
+      最後に端数処理（画面の計との差を、金額が最も大きい項目で増減。同額なら先頭）。</li>
+    <li><b>更新対象の項目が無いのに金額が入っていると ＥＲＲ００８</b>
+      （{{ d.err.ERR008 }}）。配制分かその他どちらかの項目しか無い時に、
+      存在しない方の金額が0でなかった場合も同じです。</li>
+    <li><b>概算データ（概算区分＝1）</b>は金額の手入力ができず、受注率の算出と
+      情報物件データ（項目）の更新を行いません。鑑への受注率・未受注予定も
+      転記しません。</li>
+    <li>実データの鑑 12,953件のうち、概算区分が立っているものは<b>0件</b>、
+      発行日が0のもの（処理対象外）は<b>663件</b>です。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

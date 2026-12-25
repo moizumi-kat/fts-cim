@@ -158,6 +158,22 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    14: dict(pgm='A20010KO', nm='情報物件進捗登録（鑑）',
+             shurui='nyuryoku',
+             setsu='見積り処理を行った物件データに対して、物件情報の変更等を行う。'
+                   '見積Ｎｏでチェックファイルに排他をかけ、進捗区分・難易度・'
+                   '部品メーカ・未受注分の金額などを直す。実行すると'
+                   '**未受注分の受注率**（小数点第二位を四捨五入）を出し、'
+                   '情報物件データ（項目）の**受注予定金額**を'
+                   '「標準総原価×受注率（配制分は千円未満四捨五入）＋端数処理」で'
+                   '書き換え、鑑・見積履歴ファイルを更新して排他を外す。'
+                   '概算データ（概算区分＝1）は金額の手入力ができず、'
+                   '受注率・項目の更新も行わない。',
+             moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
+                  'C1PS13 プログラム処理定義（＋追加93.06.08）／'
+                  '修正履歴台帳93.10.01／C1PS14 画面項目仕様／'
+                  'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
+                  'B2UI11 画面レイアウト・画面遷移図／B1SA14 項目定義表'),
     234: dict(pgm='M12000KB', nm='運用条件ファイル更新（月次）',
               shurui='shori',
               setsu='運用条件ファイルの処理月度を1カウントアップする。'
@@ -5219,4 +5235,648 @@ def D40040_gamen(con, ire=None, kyou=None):
         if kr else []
     d['seisan_iru'] = D40040_seisan_iru(con, kr, ire.get('keijo') or '1',
                                         code.get('1', ''))
+    return d
+
+
+# ================================================================
+#  A20010KO  情報物件進捗登録（鑑）… 工程14
+# ================================================================
+#   冊子23ページ（C1SS11 概要／C1PS11 ＣＡＰＥユニット定義／C1PS13 処理定義
+#   ＋追加93.06.08／修正履歴93.10.01／C1PS14 画面項目仕様／C1PS15 出力項目仕様／
+#   C1PS18 画面メッセージ定義／B2UI11 画面レイアウト・画面遷移図／
+#   B1SA14 項目定義表）。
+#
+#   ■ 何をする画面か（C1SS11 処理概要）
+#     「見積り処理を行った物件データに対して、物件情報の変更等を行う。」
+#     履歴を見積履歴ファイルへ出力（無ければ）または更新する。
+#
+#   ■ 使うファイル
+#     参照 … 組織マスタ ＡＳＯＳＭＬ１／取引先マスタ ＡＴＯＲＭＬ１／
+#            名称マスタ ＡＮＡＭＭＬ１
+#     更新 … 情報物件データ鑑   ＡＪＢＧＦＬ１（＝ＡＪＢＧＦＰ）
+#            情報物件データ項目 ＡＪＢＫＦＬ１（＝ＡＪＢＫＦＰ）
+#            見積履歴ファイル   ＡＲＭＩＪＬ１（＝ＡＲＭＩＪＰ）
+#            チェックファイル   ＡＣＨＫＦＬ１（＝ＡＣＨＫＦＰ）＝排他
+#
+#   ■ 画面の流れ（B2UI11 画面遷移図・C1PS13 処理定義）
+#     見積Ｎｏ入力 →〔項目チェック〕→ 進捗区分〜不注区分 →〔項目チェック〕
+#       → 不注区分が入っていれば 不注理由 → 確認メッセージ → ダミー入力 → 実行
+#     ＰＦ１０＝終了／ＰＦ０５＝ひとつ前へ戻る（ヘッドへ戻る時はチェックファイル削除）
+#
+#   ■ テイル処理（いちばん大事なところ・C1PS13）
+#     (1) 受注率を出す（小数点第二位を四捨五入）
+#           配制分 ＝ 画面の未受注分配制分計
+#                     ÷ 鑑の未受注分標準原価（配電盤＋制御盤＋分電盤）×100
+#           その他 ＝ 画面の未受注分その他計
+#                     ÷ 鑑の未受注分標準原価（その他）×100
+#           （添字はどちらも画面の部品メーカ。標準原価が0なら受注率も0）
+#     (2) 情報物件データ（項目）の更新
+#           受注予定金額 ＝ 標準総原価（添字＝画面の部品メーカ）
+#                           × 製品区分(1)が01/02/03 なら配制分の受注率
+#                             それ以外なら その他の受注率
+#           ・小数点以下は切捨て
+#           ・千円未満を四捨五入（**配制分についてのみ**）
+#           ・端数処理（画面の計と①の合計の差を、金額が最も大きい項目で増減。
+#             同額なら先頭の項目）
+#     ☆ 概算データ（鑑の概算区分＝1）のときは (1)(2) を行わない。
+#
+#   ■ 更新対象の項目（C1PS13 テイル(2)）
+#     同一見積Ｎｏ・削除フラグ≠1・**進捗状況が0（見積時）** のもの。
+#     ただし修正履歴台帳 93.10.01（ＦＴＨ：国安）
+#       「受注済項目の判定を状態区分ではなく**製番が振られているかどうか**で行う」
+#     に従い、ここは **製番が空のもの** を更新対象とする（進捗状況は見ない）。
+#
+#   ■ 追加（93.06.08・C1PS13）
+#     鑑の発行日が0で、かつ概算区分が立っていないものは処理対象外。
+#     ＭＳＧ「見積書が出力されていません」。
+A20010_KAMI = 'AJBGFP'          # 情報物件データ鑑
+A20010_KOMOKU = 'AJBKFP'        # 情報物件データ項目
+A20010_RIREKI = 'ARMIJP'        # 見積履歴ファイル
+A20010_CHECK = 'ACHKFP'         # チェックファイル（排他）
+A20010_SOSMAS = 'ASOSMP'        # 組織マスタ
+A20010_TORMAS = 'ATORMP'        # 取引先マスタ
+
+A20010_NAM_SEDI = '00'          # 施主大分類（名称区分 ＰＧ固定 00）
+A20010_NAM_SINKBN = '11'        # 進捗区分　　（　〃　　　　　11）
+A20010_NAM_NANIDO = '12'        # 難易度　　　（　〃　　　　　12）
+A20010_NAM_HTYKBN = '13'        # 不注区分　　（　〃　　　　　13）
+A20010_NAM_BUHINM = '20'        # 部品メーカ指定（〃　　　　　20）
+
+A20010_HAISEI = ('01', '02', '03')   # 配制分の製品区分（01配電盤/02制御盤/03分電盤）
+A20010_SYOKBN = '2'             # 見積履歴ファイルへ書く処理区分（出力項目仕様）
+A20010_TENSF = '0'              # 　〃　　　　　　　　転送フラグ
+A20010_MAKER = 5                # 部品メーカの添字は 1〜5
+
+A20010_MSG = {
+    'MSG001': '見積Ｎｏを入力してください',
+    'MSG002': '進捗区分〜不注区分を入力してください',
+    'MSG003': '不注理由を入力してください',
+    'MSG004': '確認してください',
+}
+A20010_ERR = {
+    'ERR001': '見積Ｎｏが未入力です',
+    'ERR002': '情報物件データ（鑑）に存在しない見積Ｎｏです',
+    'ERR003': 'この見積Ｎｏは他の処理で使用中です',
+    'ERR004': '入力項目に誤りがあります',
+    'ERR005': '日付に誤りがあります',
+    'ERR006': '修正は同一部所内のみ可能です',
+    'ERR007': 'この見積Ｎｏは取り消されたものです',
+    'ERR008': '未受注分の項目がありません',
+}
+#   番号の付いていないメッセージ（追加93.06.08）
+A20010_MSG_HAKKO = '見積書が出力されていません'
+
+A20010_CHUKI = (
+    'チェックファイルは排他（他の人が同じ見積Ｎｏを開いていないか）に使う。'
+    '画面項目仕様 H-2 (4)は「チェックファイルに同一の見積Ｎｏが存在しないこと」'
+    '＝あったら ERR003。同じ欄の☆註に「存在しない事を確認したら見積Ｎｏを'
+    'チェックファイルに出力する。存在したら、更新する」とあるので、'
+    'ＡＢＥＮＤで自分が残したものを拾い直す場合を想定していると読み、'
+    '**端末ＩＤが同じ時だけ「自分が残したもの」として通し、更新**する。'
+)
+
+
+def _a20010_hi(v):
+    """画面の日付 → 鑑の西暦8桁。0・空は「入力なし」で0のまま。
+
+       出力項目仕様：「年が90以上の時は1900を、以外は2000を年に加算する
+       （西暦8桁にする）」。画面はＹＹ．ＭＭ．ＤＤの6桁だが、
+       ファイルに入っている西暦8桁をそのまま入れても通るようにしてある。
+    """
+    s = _mo(v)
+    if s == '' or _su(s) == 0:
+        return True, 0
+    if not s.isdigit():
+        return False, 0
+    if len(s) == 8:
+        nen, tsuki, hi = _su(s[:4]), _su(s[4:6]), _su(s[6:8])
+    elif len(s) <= 6:
+        s = s.zfill(6)
+        yy = _su(s[:2])
+        nen = (1900 if yy >= 90 else 2000) + yy
+        tsuki, hi = _su(s[2:4]), _su(s[4:6])
+    else:
+        return False, 0
+    try:
+        datetime.date(nen, tsuki, hi)
+    except ValueError:
+        return False, 0
+    return True, nen * 10000 + tsuki * 100 + hi
+
+
+def A20010_kami(con, mituno):
+    """情報物件データ（鑑）を見積Ｎｏで1本読む。"""
+    Q = cimdb.Q
+    if not _mo(mituno):
+        return None
+    return cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ?'
+                    % (Q(A20010_KAMI), Q('MITUNO')), (_mo(mituno),))
+
+
+def A20010_check_aru(con, mituno):
+    """チェックファイル（排他）に同じ見積Ｎｏがあるか。あればそのレコード。"""
+    Q = cimdb.Q
+    return cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ?'
+                    % (Q(A20010_CHECK), Q('MITUNO')), (_mo(mituno),))
+
+
+def A20010_komoku(con, mituno, buhinm):
+    """更新対象の項目を順に読む。
+
+       同一見積Ｎｏ・削除フラグ≠1・**製番が振られていない**もの
+       （修正履歴93.10.01。もとの処理定義は「進捗状況が0（見積時）」）。
+       並びは見積項番の順＝「先頭の項目」が決まるようにする。
+    """
+    Q = cimdb.Q
+    m = buhinm if 1 <= buhinm <= A20010_MAKER else 1
+    sql = ('SELECT %s AS kob, %s AS seikbn, %s AS sogen, %s AS yotei,'
+           ' %s AS seiban, %s AS status FROM %s'
+           ' WHERE TRIM(%s) = ? AND TRIM(%s) <> ? AND TRIM(%s) = ?'
+           ' ORDER BY %s'
+           % (Q('MITKOB'), Q('SEIKBN_1'), Q('HSOGEN_%d' % m), Q('JYOTEI'),
+              Q('SEIBAN'), Q('STATUS'), Q(A20010_KOMOKU),
+              Q('MITUNO'), Q('DELFLG'), Q('SEIBAN'), Q('MITKOB')))
+    out = []
+    for r in cimdb.q(con, sql, (_mo(mituno), '1', '')):
+        sk = _mo(r['seikbn'])
+        out.append({'kob': _su(r['kob']), 'seikbn': sk,
+                    'haisei': sk in A20010_HAISEI,
+                    'sogen': _su(r['sogen']), 'moto_yotei': _su(r['yotei']),
+                    'yotei': 0, 'hasu': 0, 'status': _mo(r['status'])})
+    return out
+
+
+def A20010_ritsu(sh, bun):
+    """受注率。小数点第二位を四捨五入（＝小数1桁）。標準原価が0なら0。"""
+    if not bun:
+        return decimal.Decimal(0)
+    return (decimal.Decimal(sh) * 100 / decimal.Decimal(bun)).quantize(
+        decimal.Decimal('0.1'), rounding=decimal.ROUND_HALF_UP)
+
+
+def _a20010_yotei1(sogen, ritsu, haisei):
+    """項目1本の受注予定金額。小数点以下切捨て、配制分だけ千円未満四捨五入。"""
+    v = (decimal.Decimal(sogen) * ritsu / 100).to_integral_value(
+        rounding=decimal.ROUND_DOWN)
+    if haisei:
+        v = (v / 1000).to_integral_value(rounding=decimal.ROUND_HALF_UP) * 1000
+    return int(v)
+
+
+def _a20010_hasu(rows, kei, haisei):
+    """端数処理。画面の計と①の合計の差を、金額が最も大きい項目で増減する
+       （同一の金額の項目があった場合は先頭の項目）。"""
+    taisho = [r for r in rows if r['haisei'] == haisei]
+    if not taisho:
+        return 0
+    sa = kei - sum(r['yotei'] for r in taisho)
+    if sa == 0:
+        return 0
+    saidai = taisho[0]
+    for r in taisho[1:]:
+        if r['yotei'] > saidai['yotei']:
+            saidai = r
+    saidai['yotei'] += sa
+    saidai['hasu'] += sa
+    return sa
+
+
+def A20010_keisan(con, kami, buhinm, kei_h, kei_s):
+    """テイル処理 (1)(2)。受注率と、各項目の受注予定金額（端数処理こみ）。"""
+    m = buhinm if 1 <= buhinm <= A20010_MAKER else 1
+    bun_h = (_su(kami['MHAIHY_%d' % m]) + _su(kami['MSEIHY_%d' % m])
+             + _su(kami['MBUNHY_%d' % m]))
+    bun_s = _su(kami['MHOKHY_%d' % m])
+    ritsu_h = A20010_ritsu(kei_h, bun_h)
+    ritsu_s = A20010_ritsu(kei_s, bun_s)
+    rows = A20010_komoku(con, kami['MITUNO'], m)
+    for r in rows:
+        r['yotei'] = _a20010_yotei1(r['sogen'],
+                                    ritsu_h if r['haisei'] else ritsu_s,
+                                    r['haisei'])
+    sa_h = _a20010_hasu(rows, kei_h, True)
+    sa_s = _a20010_hasu(rows, kei_s, False)
+    #   鑑の未受注予定（製品区分(1)ごとの受注予定金額の合計）
+    kei = {'01': 0, '02': 0, '03': 0, 'ta': 0}
+    for r in rows:
+        kei[r['seikbn'] if r['seikbn'] in A20010_HAISEI else 'ta'] += r['yotei']
+    return {'buhinm': m, 'bun_h': bun_h, 'bun_s': bun_s,
+            'ritsu_h': ritsu_h, 'ritsu_s': ritsu_s, 'rows': rows,
+            'sa_h': sa_h, 'sa_s': sa_s, 'kei': kei,
+            'aru_h': any(r['haisei'] for r in rows),
+            'aru_s': any(not r['haisei'] for r in rows)}
+
+
+def _a20010_torihiki(con, cd):
+    """取引先マスタの取引略名（画面項目仕様 B-19/21-1/22-1/23-1/24-1）。"""
+    Q = cimdb.Q
+    if not _mo(cd):
+        return ''
+    r = cimdb.q1(con, 'SELECT %s AS na FROM %s WHERE TRIM(%s) = ?'
+                 % (Q('TORNAR'), Q(A20010_TORMAS), Q('TORICD')), (_mo(cd),))
+    return _mo(r['na']) if r else ''
+
+
+def _a20010_soshiki(con, tanto):
+    """組織マスタ。担当者4桁の上2桁＝部所コード、下2桁＝担当者・係コード。"""
+    Q = cimdb.Q
+    s = _mo(tanto)
+    if len(s) < 4:
+        return None
+    return cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND TRIM(%s) = ?'
+                    % (Q(A20010_SOSMAS), Q('BSYOCD'), Q('TANCD')),
+                    (s[:2], s[2:4]))
+
+
+def A20010_hyo(con):
+    """画面で使う名称マスタ（コード→漢字）をまとめて引く。"""
+    return {'sinkbn': meisho_hiku(con, A20010_NAM_SINKBN),
+            'nanido': meisho_hiku(con, A20010_NAM_NANIDO),
+            'buhinm': meisho_hiku(con, A20010_NAM_BUHINM),
+            'htykbn': meisho_hiku(con, A20010_NAM_HTYKBN),
+            'sedicd': meisho_hiku(con, A20010_NAM_SEDI)}
+
+
+def A20010_taisho_gai(kami):
+    """追加93.06.08。発行日が0で、かつ概算区分が立っていないものは処理対象外。"""
+    if not kami:
+        return False
+    return _su(kami['HAKOHI']) == 0 and _mo(kami['GAIKBN']) != '1'
+
+
+def A20010_hatsu(con, kami):
+    """鑑から画面への項目転記（ヘッド処理(3)）＝画面の初期値。"""
+    if not kami:
+        return {}
+    m = _su(kami['BUHINM']) or 1
+    d = {
+        'sinkbn': str(_su(kami['SINKBN'])), 'nanido': str(_su(kami['NANIDO'])),
+        'buhinm': str(m),
+        #   B-4／B-5 未受注分（鑑の受注予定金額の未受注分）
+        'mikei_h': _su(kami['MHAIJU']) + _su(kami['MSEIJU'])
+        + _su(kami['MBUNJU']),
+        'mikei_s': _su(kami['MHOKJU']),
+        #   B-8／B-9 受注分（鑑の受注予定金額の受注分）
+        'jukei_h': _su(kami['JHAIJU']) + _su(kami['JSEIJU'])
+        + _su(kami['JBUNJU']),
+        'jukei_s': _su(kami['JHOKJU']),
+        'juyote': _su(kami['JUYOTE']), 'jumoku': _su(kami['JUMOKU']),
+        'tanto': _mo(kami['CRTBSY']) + _mo(kami['CRTKKR']),
+        'iraicd': _mo(kami['IRAICD']), 'sedicd': _mo(kami['SEDICD']),
+        'sesycd': _mo(kami['SESYCD']), 'sekecd': _mo(kami['SEKECD']),
+        'kengcd': _mo(kami['KENGCD']), 'ketden': _mo(kami['KETDEN']),
+        'fastnk': _su(kami['FASTNK']), 'lastnk': _su(kami['LASTNK']),
+        'nyusat': _su(kami['NYUSAT']), 'genset': _su(kami['GENSET']),
+        'juden': _su(kami['JUDEN']), 'syunko': _su(kami['SYUNKO']),
+        'gennam': _mo(kami['GENNAM']),
+        'genju1': _mo(kami['GENJU1']), 'genju2': _mo(kami['GENJU2']),
+        'bikou1': _mo(kami['BIKOU1']), 'bikou2': _mo(kami['BIKOU2']),
+        'htykbn': _mo(kami['HTYKBN']), 'htyriy': _mo(kami['HTYRIY']),
+    }
+    #   B-16 受注予定日が未入力（0）の場合は受注目標日を転記する
+    if not d['juyote']:
+        d['juyote'] = d['jumoku']
+    for i in range(1, 9):
+        d['meknam%d' % i] = _mo(kami['MEKNAM_%d' % i])
+    #   標準原価（未受注分・受注分）は受注率の分母に使う
+    d['hyo_mi_h'] = (_su(kami['MHAIHY_%d' % m]) + _su(kami['MSEIHY_%d' % m])
+                     + _su(kami['MBUNHY_%d' % m]))
+    d['hyo_mi_s'] = _su(kami['MHOKHY_%d' % m])
+    d['hyo_ju_h'] = (_su(kami['JHAIHY_%d' % m]) + _su(kami['JSEIHY_%d' % m])
+                     + _su(kami['JBUNHY_%d' % m]))
+    d['hyo_ju_s'] = _su(kami['JHOKHY_%d' % m])
+    return d
+
+
+def A20010_midashi(con, kami):
+    """画面の見出し（Ｈ部）と、コードに対する名称の表示。"""
+    if not kami:
+        return {}
+    hyo = A20010_hyo(con)
+    tanto = _mo(kami['CRTBSY']) + _mo(kami['CRTKKR'])
+    sos = _a20010_soshiki(con, tanto)
+    return {
+        'mituno': _mo(kami['MITUNO']), 'updcnt': _su(kami['UPDCNT']),
+        'kenmei': _mo(kami['KENME1']),
+        'bsynam': _mo(sos['BSYNAM']) if sos else '',
+        'tannam': _mo(sos['TANNAM']) if sos else '',
+        'irai_na': _a20010_torihiki(con, kami['IRAICD']),
+        'sedi_na': _meisho_atari(hyo['sedicd'], kami['SEDICD']),
+        'sesy_na': _a20010_torihiki(con, kami['SESYCD']),
+        'seke_na': _a20010_torihiki(con, kami['SEKECD']),
+        'keng_na': _a20010_torihiki(con, kami['KENGCD']),
+        'ketd_na': _a20010_torihiki(con, kami['KETDEN']),
+        'gaikbn': _mo(kami['GAIKBN']), 'hakohi': _su(kami['HAKOHI']),
+        'gaisan': _mo(kami['GAIKBN']) == '1',
+    }
+
+
+def A20010_shiraberu(con, ire, wsid='GAMEN', kyou=None):
+    """画面の入力をひととおり調べる。返りは誤りの一覧と、出力する値。"""
+    ire = dict(ire or {})
+    a = []
+
+    def ng(ran, ban, chuki=''):
+        a.append((ran, ban, chuki))
+
+    mituno = _mo(ire.get('mituno'))
+    #   ── Ｈ部（ヘッド処理(1) 入力項目チェック）
+    if not mituno:
+        ng('見積ナンバー', 'ERR001')
+        return {'ayamari': a, 'kami': None}
+    kami = A20010_kami(con, mituno)
+    if not kami:
+        ng('見積ナンバー', 'ERR002')
+        return {'ayamari': a, 'kami': None}
+    if _mo(kami['DELFLG']) == '1':
+        ng('見積ナンバー', 'ERR007')
+    ck = A20010_check_aru(con, mituno)
+    if ck and _mo(ck['WSID']) != _mo(wsid):
+        ng('見積ナンバー', 'ERR003', A20010_CHUKI)
+    if A20010_taisho_gai(kami):
+        ng('見積ナンバー', '', A20010_MSG_HAKKO
+           + '（追加93.06.08。発行日が0で概算区分も立っていないので処理対象外）')
+
+    hyo = A20010_hyo(con)
+    hatsu = A20010_hatsu(con, kami)
+    gaisan = _mo(kami['GAIKBN']) == '1'
+
+    #   ── Ｂ部（ボディ処理(1) 入力項目チェック）
+    sinkbn = _mo(ire.get('sinkbn'))
+    nanido = _mo(ire.get('nanido'))
+    buhinm = _mo(ire.get('buhinm'))
+    if not _meisho_atari(hyo['sinkbn'], sinkbn):
+        ng('進捗区分', 'ERR004', '名称マスタ（名称区分 %s）に無い'
+           % A20010_NAM_SINKBN)
+    if not _meisho_atari(hyo['nanido'], nanido):
+        ng('難易度', 'ERR004', '名称マスタ（名称区分 %s）に無い'
+           % A20010_NAM_NANIDO)
+    if not _meisho_atari(hyo['buhinm'], buhinm):
+        ng('部品メーカ指定', 'ERR004', '名称マスタ（名称区分 %s）に無い'
+           % A20010_NAM_BUHINM)
+
+    #   B-4／B-5 未受注分。☆概算データは金額の手入力はできない（プロテクト）
+    if gaisan:
+        mikei_h, mikei_s = hatsu['mikei_h'], hatsu['mikei_s']
+    else:
+        mikei_h, mikei_s = _su(ire.get('mikei_h')), _su(ire.get('mikei_s'))
+    jukei_h = _su(ire.get('jukei_h', hatsu['jukei_h']))
+    jukei_s = _su(ire.get('jukei_s', hatsu['jukei_s']))
+
+    #   B-16／B-27〜B-30 日付
+    hi = {}
+    for ran, na in (('juyote', '受注予定日'), ('nyusat', '入札日'),
+                    ('genset', '現説日'), ('juden', '受電日'),
+                    ('syunko', '竣工日')):
+        ok, v = _a20010_hi(ire.get(ran, hatsu.get(ran)))
+        if not ok:
+            ng(na, 'ERR005')
+        hi[ran] = v
+    #   B-16 未入力の場合は受注目標日を転記する
+    if not hi['juyote']:
+        hi['juyote'] = _su(kami['JUMOKU'])
+
+    #   B-18 担当者（上2桁＝部所／下2桁＝担当者・係）
+    tanto = _mo(ire.get('tanto', hatsu['tanto']))
+    moto_tanto = hatsu['tanto']
+    if tanto[:2] != moto_tanto[:2]:
+        ng('担当者', 'ERR006')
+    elif not _a20010_soshiki(con, tanto):
+        ng('担当者', 'ERR004', '組織マスタに無い')
+
+    #   B-21〜B-24 取引先マスタに存在すること
+    tori = {}
+    for ran, na, moto in (('sesycd', '施主', 'SESYCD'),
+                          ('sekecd', '設計事務所', 'SEKECD'),
+                          ('kengcd', '建設業者', 'KENGCD'),
+                          ('ketden', '決定電気業者', 'KETDEN')):
+        cd = _mo(ire.get(ran, _mo(kami[moto])))
+        tori[ran] = cd
+        if cd and not _a20010_torihiki(con, cd):
+            ng(na, 'ERR004', '取引先マスタに無い')
+
+    #   B-37 不注区分。☆名称マスタを参照するのは
+    #      もとの不注区分≠入力された不注区分 の時のみ
+    htykbn = _mo(ire.get('htykbn', hatsu['htykbn']))
+    if htykbn != hatsu['htykbn'] and htykbn \
+            and not _meisho_atari(hyo['htykbn'], htykbn):
+        ng('不注区分', 'ERR004', '名称マスタ（名称区分 %s）に無い'
+           % A20010_NAM_HTYKBN)
+
+    #   ── テイル処理（概算データは (1)(2) を行わない）
+    keisan = None
+    if not gaisan:
+        keisan = A20010_keisan(con, kami, _su(buhinm) or 1, mikei_h, mikei_s)
+        #   ☆更新対象となる項目が存在しない時に、入力されていた方へ ERR008
+        if not keisan['rows']:
+            if mikei_h:
+                ng('未受注分配制分計', 'ERR008')
+            if mikei_s:
+                ng('未受注分その他計', 'ERR008')
+        else:
+            if not keisan['aru_h'] and mikei_h:
+                ng('未受注分配制分計', 'ERR008',
+                   '配制分（製品区分 01/02/03）の更新対象項目が無い')
+            if not keisan['aru_s'] and mikei_s:
+                ng('未受注分その他計', 'ERR008',
+                   'その他（製品区分 01/02/03 以外）の更新対象項目が無い')
+
+    return {'ayamari': a, 'kami': kami, 'midashi': A20010_midashi(con, kami),
+            'hatsu': hatsu, 'gaisan': gaisan, 'mituno': mituno,
+            'sinkbn': sinkbn, 'nanido': nanido, 'buhinm': _su(buhinm) or 1,
+            'mikei_h': mikei_h, 'mikei_s': mikei_s,
+            'jukei_h': jukei_h, 'jukei_s': jukei_s,
+            'hi': hi, 'tanto': tanto, 'tori': tori,
+            'htykbn': htykbn, 'htyriy': _mo(ire.get('htyriy',
+                                                    hatsu['htyriy'])),
+            'meknam': [_mo(ire.get('meknam%d' % i,
+                                   hatsu['meknam%d' % i]))
+                       for i in range(1, 9)],
+            'gennam': _mo(ire.get('gennam', hatsu['gennam'])),
+            'genju1': _mo(ire.get('genju1', hatsu['genju1'])),
+            'genju2': _mo(ire.get('genju2', hatsu['genju2'])),
+            'bikou1': _mo(ire.get('bikou1', hatsu['bikou1'])),
+            'bikou2': _mo(ire.get('bikou2', hatsu['bikou2'])),
+            'keisan': keisan, 'hyo': hyo}
+
+
+def A20010_check_dasu(con, mituno, wsid, kyou=None):
+    """ヘッド処理(2) チェックファイルの出力（排他をかける）。
+       無ければ入れる、あれば更新する（画面項目仕様 H-2 の☆註）。"""
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    if A20010_check_aru(con, mituno):
+        c = cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?'
+                     ' WHERE TRIM(%s) = ?'
+                     % (Q(A20010_CHECK), Q('UPDDAY'), Q('UPDTIM'), Q('WSID'),
+                        Q('MITUNO')), (hi, ji, wsid, _mo(mituno)))
+        return 'update', c.rowcount
+    c = cimdb.ex(con, 'INSERT INTO %s (%s, %s, %s, %s, %s) VALUES (?,?,?,?,?)'
+                 % (Q(A20010_CHECK), Q('MITUNO'), Q('CRTDAY'), Q('UPDDAY'),
+                    Q('UPDTIM'), Q('WSID')),
+                 (_mo(mituno), hi, hi, ji, wsid))
+    return 'insert', c.rowcount
+
+
+def A20010_check_kesu(con, mituno):
+    """テイル処理(5)／ボディのＰＦ０５。チェックファイルの削除（排他解除）。
+       ☆ＡＢＥＮＤした時は、チェックファイルの削除を必ず行うこと！！"""
+    Q = cimdb.Q
+    c = cimdb.ex(con, 'DELETE FROM %s WHERE TRIM(%s) = ?'
+                 % (Q(A20010_CHECK), Q('MITUNO')), (_mo(mituno),))
+    return c.rowcount
+
+
+def _a20010_rireki(con, mituno, wsid, kyou=None):
+    """テイル処理(4) 見積履歴ファイルの出力又は更新。"""
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    aru = cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ?'
+                   % (Q(A20010_RIREKI), Q('MITUNO')), (_mo(mituno),))
+    if aru:
+        c = cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?,'
+                     ' %s = ? WHERE TRIM(%s) = ?'
+                     % (Q(A20010_RIREKI), Q('SYOKBN'), Q('TENSF'),
+                        Q('UPDDAY'), Q('UPDTIM'), Q('WSID'), Q('MITUNO')),
+                     (A20010_SYOKBN, A20010_TENSF, hi, ji, wsid,
+                      _mo(mituno)))
+        return 'update', c.rowcount
+    #   作成日は「ファイルを新規に出力する時のみ出力する」
+    c = cimdb.ex(con, 'INSERT INTO %s (%s, %s, %s, %s, %s, %s, %s)'
+                 ' VALUES (?, ?, ?, ?, ?, ?, ?)'
+                 % (Q(A20010_RIREKI), Q('MITUNO'), Q('SYOKBN'), Q('TENSF'),
+                    Q('CRTDAY'), Q('UPDDAY'), Q('UPDTIM'), Q('WSID')),
+                 (_mo(mituno), A20010_SYOKBN, A20010_TENSF, hi, hi, ji, wsid))
+    return 'insert', c.rowcount
+
+
+def A20010_dasu(con, shirabe, wsid='GAMEN', kyou=None):
+    """テイル処理のデータ出力。
+
+       (2) 情報物件データ（項目）… 受注予定金額（概算データの時は更新しない）
+       (3) 情報物件データ（鑑）
+       (4) 見積履歴ファイル（無ければ出力・あれば更新）
+       (5) チェックファイルの削除（排他解除）
+    """
+    Q = cimdb.Q
+    if shirabe['ayamari']:
+        raise ValueError('誤りがあるので出力しません')
+    hi, ji = _nichiji(kyou)
+    kami, mituno = shirabe['kami'], shirabe['mituno']
+    nani = []
+
+    #   ヘッド処理(2)：排他。画面では1回のPOSTで通すので、ここでかけて最後に外す。
+    A20010_check_dasu(con, mituno, wsid, kyou)
+
+    #   (2) 情報物件データ（項目）
+    kom_kensu = 0
+    k = shirabe['keisan']
+    if shirabe['gaisan']:
+        nani.append('概算データなので情報物件データ（項目）は更新しない')
+    else:
+        for r in k['rows']:
+            c = cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?'
+                         ' WHERE TRIM(%s) = ? AND %s = ?'
+                         % (Q(A20010_KOMOKU), Q('JYOTEI'), Q('UPDDAY'),
+                            Q('UPDTIM'), Q('WSID'), Q('MITUNO'), Q('MITKOB')),
+                         (r['yotei'], hi, ji, wsid, mituno, r['kob']))
+            kom_kensu += c.rowcount
+        nani.append('情報物件データ（項目）を %d件 更新'
+                    '（受注率 配制分 %s／その他 %s）'
+                    % (kom_kensu, k['ritsu_h'], k['ritsu_s']))
+
+    #   (3) 情報物件データ（鑑）
+    tanto = shirabe['tanto']
+    ran = [('CRTBSY', tanto[:2]), ('CRTKKR', tanto[2:4]),
+           ('SESYCD', shirabe['tori']['sesycd']),
+           ('SEKECD', shirabe['tori']['sekecd']),
+           ('KENGCD', shirabe['tori']['kengcd']),
+           ('KETDEN', shirabe['tori']['ketden']),
+           ('SINKBN', _su(shirabe['sinkbn'])),
+           ('NANIDO', _su(shirabe['nanido'])),
+           ('BUHINM', shirabe['buhinm']),
+           ('JUYOTE', shirabe['hi']['juyote']),
+           ('JUMOKU', _su(kami['JUMOKU'])),
+           ('NYUSAT', shirabe['hi']['nyusat']),
+           ('GENSET', shirabe['hi']['genset']),
+           ('JUDEN', shirabe['hi']['juden']),
+           ('SYUNKO', shirabe['hi']['syunko']),
+           ('GENNAM', shirabe['gennam']),
+           ('GENJU1', shirabe['genju1']), ('GENJU2', shirabe['genju2']),
+           ('BIKOU1', shirabe['bikou1']), ('BIKOU2', shirabe['bikou2']),
+           ('HTYKBN', shirabe['htykbn']), ('HTYRIY', shirabe['htyriy'])]
+    for i in range(1, 9):
+        ran.append(('MEKNAM_%d' % i, shirabe['meknam'][i - 1]))
+    if not shirabe['gaisan']:
+        #   ☆概算データの時は転記しない
+        mi = shirabe['mikei_h'] + shirabe['mikei_s']
+        bun = shirabe['hatsu']['hyo_mi_h'] + shirabe['hatsu']['hyo_mi_s']
+        ran += [('JRITHM', k['ritsu_h']), ('JRITSM', k['ritsu_s']),
+                ('JRITMI', A20010_ritsu(mi, bun)),
+                ('MHAIJU', k['kei']['01']), ('MSEIJU', k['kei']['02']),
+                ('MBUNJU', k['kei']['03']), ('MHOKJU', k['kei']['ta'])]
+    ran += [('UPDDAY', hi), ('UPDTIM', ji), ('WSID', wsid)]
+    c = cimdb.ex(con, 'UPDATE %s SET %s WHERE TRIM(%s) = ?'
+                 % (Q(A20010_KAMI),
+                    ', '.join('%s = ?' % Q(x) for x, _v in ran), Q('MITUNO')),
+                 tuple(v for _x, v in ran) + (mituno,))
+    kami_kensu = c.rowcount
+    nani.append('情報物件データ（鑑）を %d件 更新' % kami_kensu)
+
+    #   (4) 見積履歴ファイル
+    riri, riri_kensu = _a20010_rireki(con, mituno, wsid, kyou)
+    nani.append('見積履歴ファイルを %s（%d件）'
+                % ('出力' if riri == 'insert' else '更新', riri_kensu))
+
+    #   (5) チェックファイルの削除（排他解除）
+    ck_kesu = A20010_check_kesu(con, mituno)
+    nani.append('チェックファイルを削除（排他解除）%d件' % ck_kesu)
+
+    return {'kom_kensu': kom_kensu, 'kami_kensu': kami_kensu,
+            'riri': riri, 'riri_kensu': riri_kensu, 'ck_kesu': ck_kesu,
+            'nani': '／'.join(nani)}
+
+
+def A20010_rei(con, kazu=12):
+    """画面の練習用に、処理対象になる見積Ｎｏをいくつか。
+
+       ・削除フラグ≠1（ERR007 にならない）
+       ・発行日≠0（追加93.06.08 の処理対象外にならない）
+       ・受注率が入っている＝未受注分の項目があった実績のあるもの
+    """
+    Q = cimdb.Q
+    sql = ('SELECT %s AS no, %s AS ke, %s AS rh, %s AS rs FROM %s'
+           " WHERE TRIM(%s) <> '1' AND %s <> 0 AND %s <> 0"
+           ' ORDER BY %s DESC'
+           % (Q('MITUNO'), Q('KENME1'), Q('JRITHM'), Q('JRITSM'),
+              Q(A20010_KAMI), Q('DELFLG'), Q('HAKOHI'), Q('JRITHM'),
+              Q('MITUNO')))
+    out = []
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu)):
+        out.append({'mituno': _mo(r['no']), 'kenmei': _mo(r['ke']),
+                    'ritsu_h': r['rh'], 'ritsu_s': r['rs']})
+    return out
+
+
+def A20010_gamen(con, ire=None, kyou=None):
+    """情報物件進捗登録（鑑）の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    hyo = A20010_hyo(con)
+    d = {'ire': ire, 'kyou': hi, 'msg': A20010_MSG, 'err': A20010_ERR,
+         'hyo': hyo, 'chuki': A20010_CHUKI, 'rei': A20010_rei(con),
+         'msg_hakko': A20010_MSG_HAKKO, 'haisei': A20010_HAISEI}
+    mituno = _mo(ire.get('mituno'))
+    kami = A20010_kami(con, mituno) if mituno else None
+    d['kami'] = kami
+    d['midashi'] = A20010_midashi(con, kami) if kami else {}
+    d['hatsu'] = A20010_hatsu(con, kami) if kami else {}
+    d['taisho_gai'] = A20010_taisho_gai(kami) if kami else False
+    d['gaisan'] = (_mo(kami['GAIKBN']) == '1') if kami else False
+    d['check'] = A20010_check_aru(con, mituno) if mituno else None
+    if kami:
+        #   画面を開いた時点の受注予定金額（更新対象の項目）も見せる
+        d['komoku'] = A20010_komoku(con, mituno, _su(kami['BUHINM']) or 1)
+    else:
+        d['komoku'] = []
     return d

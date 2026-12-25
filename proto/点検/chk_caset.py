@@ -1291,7 +1291,202 @@ def main():
     miru('再出荷は枠10', rr76s['atai']['waku'], 10)
     miru('再出荷の処理区分は 2 再出荷', rr76s['atai']['srkbn'], '2')
 
-    print('■ 16 工程との結びつき')
+    print('■ 16 A20010KO 情報物件進捗登録（鑑）… 工程14')
+    #   実データで「受注率」「受注予定金額」の決め方を確かめる。
+    #     受注率   ＝ 画面の未受注分計 ÷ 鑑の未受注分標準原価（添字＝部品メーカ）
+    #                 ×100、小数点第二位を四捨五入
+    #     受注予定 ＝ 標準総原価×受注率、小数点以下切捨て、
+    #                 配制分のみ千円未満四捨五入、最後に端数処理
+    miru('見積Ｎｏでひける鑑の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('AJBGFP'))['n']), 12953)
+    miru('情報物件データ（項目）の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('AJBKFP'))['n']), 753364)
+    miru('概算区分が立っている鑑', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1'"
+        % (Q('AJBGFP'), Q('GAIKBN')))['n']), 0)
+    miru('発行日が0（追加93.06.08 の処理対象外）', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s WHERE %s = 0'
+        % (Q('AJBGFP'), Q('HAKOHI')))['n']), 663)
+    #   名称マスタの区分（画面項目仕様 ＰＧ固定）
+    for kbn, na, kazu in ((caset.A20010_NAM_SEDI, '施主大分類', 6),
+                          (caset.A20010_NAM_SINKBN, '進捗区分', 7),
+                          (caset.A20010_NAM_NANIDO, '難易度', 3),
+                          (caset.A20010_NAM_HTYKBN, '不注区分', 20),
+                          (caset.A20010_NAM_BUHINM, '部品メーカ', 5)):
+        miru('名称マスタ 区分%s（%s）の本数' % (kbn, na),
+             len(caset.meisho_hiku(con, kbn)), kazu)
+
+    #   受注率と、項目の受注予定金額の合計を**鑑の全件**で突き合わせる。
+    #   （項目側は 1本の GROUP BY で集めるので、全件でも1秒ほどで終わる）
+    sql14 = ('SELECT TRIM(%s) AS no,'
+             ' SUM(CASE WHEN TRIM(%s) IN (?, ?, ?) THEN %s ELSE 0 END) AS h,'
+             ' SUM(CASE WHEN TRIM(%s) IN (?, ?, ?) THEN 0 ELSE %s END) AS o,'
+             ' COUNT(*) AS n FROM %s'
+             " WHERE TRIM(%s) <> '1' AND TRIM(%s) = ''"
+             ' GROUP BY TRIM(%s)'
+             % (Q('MITUNO'), Q('SEIKBN_1'), Q('JYOTEI'), Q('SEIKBN_1'),
+                Q('JYOTEI'), Q('AJBKFP'), Q('DELFLG'), Q('SEIBAN'),
+                Q('MITUNO')))
+    kom14 = {}
+    for r in cimdb.q(con, sql14, caset.A20010_HAISEI + caset.A20010_HAISEI):
+        kom14[_mo(r['no'])] = (_su(r['h']), _su(r['o']), _su(r['n']))
+    ok14 = ng14 = z14 = 0
+    ok14b = ng14b = nashi14 = 0
+    for g in cimdb.q(con, "SELECT * FROM %s WHERE %s <> 0 AND TRIM(%s) <> '1'"
+                     % (Q('AJBGFP'), Q('JRITHM'), Q('DELFLG'))):
+        m = _su(g['BUHINM']) or 1
+        bun = (_su(g['MHAIHY_%d' % m]) + _su(g['MSEIHY_%d' % m])
+               + _su(g['MBUNHY_%d' % m]))
+        sh = _su(g['MHAIJU']) + _su(g['MSEIJU']) + _su(g['MBUNJU'])
+        if not bun:
+            z14 += 1
+        elif caset.A20010_ritsu(sh, bun) == decimal.Decimal(str(g['JRITHM'])):
+            ok14 += 1
+        else:
+            ng14 += 1
+        h14, o14, n14 = kom14.get(_mo(g['MITUNO']), (0, 0, 0))
+        if not n14:
+            nashi14 += 1
+        elif h14 == sh and o14 == _su(g['MHOKJU']):
+            ok14b += 1
+        else:
+            ng14b += 1
+    miru('受注率配制分Ｍが式どおりだった鑑（全件）', ok14, 6589)
+    miru('　〃 合わなかった鑑（あとから標準原価が引き直された分）', ng14, 47)
+    miru('　〃 分母（標準原価）が0で出せない鑑', z14, 91)
+    miru('標準原価が0なら受注率も0', str(caset.A20010_ritsu(1000, 0)), '0')
+    miru('小数点第二位を四捨五入（1/3→33.3）',
+         str(caset.A20010_ritsu(1, 3)), '33.3')
+    miru('　〃 （2/3→66.7）', str(caset.A20010_ritsu(2, 3)), '66.7')
+    miru('項目の受注予定金額の合計＝鑑の未受注予定（全件）', ok14b, 6565)
+    miru('　〃 **合わなかった鑑**', ng14b, 0)
+    miru('　〃 更新対象の項目が1本も無い鑑（全部受注済）', nashi14, 162)
+
+    #   1件を実際に通して、鑑に入っている値を再現できるか
+    no14 = '9A360002'
+    kami14 = caset.A20010_kami(con, no14)
+    miru('練習用 %s の件名' % no14, _mo(kami14['KENME1']), 'テスト・テスト')
+    hatsu14 = caset.A20010_hatsu(con, kami14)
+    k14 = caset.A20010_keisan(con, kami14, _su(kami14['BUHINM']),
+                              hatsu14['mikei_h'], hatsu14['mikei_s'])
+    miru('更新対象の項目数（製番が振られていないもの）', len(k14['rows']), 28)
+    miru('出した受注率 配制分', str(k14['ritsu_h']),
+         str(decimal.Decimal(str(kami14['JRITHM'])).quantize(
+             decimal.Decimal('0.1'))))
+    miru('出した受注率 その他', str(k14['ritsu_s']),
+         str(decimal.Decimal(str(kami14['JRITSM'])).quantize(
+             decimal.Decimal('0.1'))))
+    miru('未受注予定 配電盤(01)', k14['kei']['01'], _su(kami14['MHAIJU']))
+    miru('未受注予定 制御盤(02)', k14['kei']['02'], _su(kami14['MSEIJU']))
+    miru('未受注予定 分電盤(03)', k14['kei']['03'], _su(kami14['MBUNJU']))
+    miru('未受注予定 その他', k14['kei']['ta'], _su(kami14['MHOKJU']))
+
+    #   端数処理（画面の計と①の合計の差を、最も大きい項目で増減する）
+    hasu14 = [{'haisei': True, 'yotei': 100, 'hasu': 0},
+              {'haisei': True, 'yotei': 300, 'hasu': 0},
+              {'haisei': True, 'yotei': 300, 'hasu': 0}]
+    sa14 = caset._a20010_hasu(hasu14, 700, True)
+    miru('端数処理の差', sa14, 0)
+    hasu14 = [{'haisei': True, 'yotei': 100, 'hasu': 0},
+              {'haisei': True, 'yotei': 300, 'hasu': 0},
+              {'haisei': True, 'yotei': 300, 'hasu': 0}]
+    caset._a20010_hasu(hasu14, 705, True)
+    miru('同額なら先頭の項目で増やす（2本目）', hasu14[1]['yotei'], 305)
+    miru('　〃 3本目はそのまま', hasu14[2]['yotei'], 300)
+
+    #   千円未満の四捨五入は配制分だけ
+    miru('配制分 1,555,294×97%→千円未満四捨五入',
+         caset._a20010_yotei1(1555294, decimal.Decimal('97'), True), 1509000)
+    miru('その他 1,555,294×97%→切捨てのみ',
+         caset._a20010_yotei1(1555294, decimal.Decimal('97'), False), 1508635)
+
+    #   画面チェック
+    def shi14(**ire):
+        moto = {'mituno': no14, 'sinkbn': '6', 'nanido': '3', 'buhinm': '1',
+                'tanto': 'A300', 'mikei_h': hatsu14['mikei_h'],
+                'mikei_s': hatsu14['mikei_s']}
+        moto.update(ire)
+        return caset.A20010_shiraberu(con, moto, 'TENKEN')
+
+    def ban14(s):
+        return sorted(set(b for _r, b, _c in s['ayamari'] if b))
+
+    miru('そのままなら誤りなし', ban14(shi14()), [])
+    miru('見積Ｎｏ未入力 → ERR001', ban14(shi14(mituno='')), ['ERR001'])
+    miru('無い見積Ｎｏ → ERR002', ban14(shi14(mituno='ZZZZZZZZ')), ['ERR002'])
+    miru('削除フラグ1 → ERR007', 'ERR007' in ban14(
+        shi14(mituno='62130113', tanto=None)), True)
+    miru('進捗区分が名称マスタに無い → ERR004',
+         ban14(shi14(sinkbn='9')), ['ERR004'])
+    miru('難易度が名称マスタに無い → ERR004',
+         ban14(shi14(nanido='9')), ['ERR004'])
+    miru('部品メーカが名称マスタに無い → ERR004',
+         'ERR004' in ban14(shi14(buhinm='9')), True)
+    miru('日付が変 → ERR005', ban14(shi14(nyusat='991332')), ['ERR005'])
+    miru('担当者の上2桁が違う → ERR006', ban14(shi14(tanto='B300')),
+         ['ERR006'])
+    miru('取引先マスタに無い施主 → ERR004', ban14(shi14(sesycd='ZZZZZ')),
+         ['ERR004'])
+    miru('不注区分が名称マスタに無い → ERR004', ban14(shi14(htykbn='ZZ')),
+         ['ERR004'])
+    #   ＥＲＲ００８（更新対象の項目が無いのに金額が入っている）
+    s14e = caset.A20010_shiraberu(
+        con, {'mituno': '6YD30044', 'sinkbn': '6', 'nanido': '3',
+              'buhinm': '1', 'tanto': '2725', 'mikei_h': 13005000,
+              'mikei_s': 521741}, 'TENKEN')
+    miru('更新対象の項目が無いのに金額あり → ERR008',
+         sorted(set(b for _r, b, _c in s14e['ayamari'])), ['ERR008'])
+    miru('　〃 ERR008 は入力された方の欄に出る',
+         sorted(r for r, _b, _c in s14e['ayamari']),
+         ['未受注分その他計', '未受注分配制分計'])
+    s14z = caset.A20010_shiraberu(
+        con, {'mituno': '6YD30044', 'sinkbn': '6', 'nanido': '3',
+              'buhinm': '1', 'tanto': '2725', 'mikei_h': 0, 'mikei_s': 0},
+        'TENKEN')
+    miru('金額が0なら ERR008 にならない', s14z['ayamari'], [])
+    #   追加93.06.08（発行日0かつ概算区分なし）
+    s14g = caset.A20010_shiraberu(
+        con, {'mituno': '32540046', 'sinkbn': '6', 'nanido': '3',
+              'buhinm': '1'}, 'TENKEN')
+    miru('発行日0は処理対象外のメッセージ',
+         any(caset.A20010_MSG_HAKKO in c for _r, _b, c in s14g['ayamari']),
+         True)
+    #   日付の年補正（出力項目仕様：90以上は1900、以外は2000）
+    miru('ＹＹＭＭＤＤ 900101 → 19900101', caset._a20010_hi('900101')[1],
+         19900101)
+    miru('ＹＹＭＭＤＤ 261231 → 20261231', caset._a20010_hi('261231')[1],
+         20261231)
+    miru('西暦8桁はそのまま', caset._a20010_hi('20261231')[1], 20261231)
+    miru('0は入力なし', caset._a20010_hi('0'), (True, 0))
+    miru('ありえない日付', caset._a20010_hi('261332')[0], False)
+
+    #   出力（必ず ROLLBACK）
+    cimdb.tr_hajime(con)
+    try:
+        s14 = shi14()
+        k14o = caset.A20010_dasu(con, s14, 'TENKEN')
+        miru('情報物件データ（項目）の更新件数', k14o['kom_kensu'], 28)
+        miru('情報物件データ（鑑）の更新件数', k14o['kami_kensu'], 1)
+        miru('見積履歴ファイルは新規出力', k14o['riri'], 'insert')
+        miru('チェックファイルを削除した（排他解除）', k14o['ck_kesu'], 1)
+        #   もう一度出すと、見積履歴は更新になる
+        caset.A20010_check_dasu(con, no14, 'TENKEN')
+        k14p = caset.A20010_dasu(con, shi14(), 'TENKEN')
+        miru('2回目の見積履歴ファイルは更新', k14p['riri'], 'update')
+        ato14 = caset.A20010_kami(con, no14)
+        miru('鑑の受注率配制分Ｍ',
+             str(decimal.Decimal(str(ato14['JRITHM'])).quantize(
+                 decimal.Decimal('0.1'))), str(k14['ritsu_h']))
+        miru('鑑の未受注予定制御盤', _su(ato14['MSEIJU']), k14['kei']['02'])
+        miru('チェックファイルは残っていない',
+             caset.A20010_check_aru(con, no14), None)
+    finally:
+        con.rollback()
+    miru('ＲＯＬＬＢＡＣＫ後の鑑の受注率配制分Ｍ',
+         _su(caset.A20010_kami(con, no14)['JRITHM']), _su(kami14['JRITHM']))
+
+    print('■ 17 工程との結びつき')
+    miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')

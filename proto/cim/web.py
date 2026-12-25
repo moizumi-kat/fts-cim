@@ -513,6 +513,31 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'A20010KO':
+            #   工程14 情報物件進捗登録（鑑）。
+            #   画面から返ってきた欄だけを ire に入れる（無い欄は鑑の値を使う）。
+            ire = {'mituno': request.values.get('mituno') or ''}
+            for na in ('sinkbn', 'nanido', 'buhinm', 'mikei_h', 'mikei_s',
+                       'jukei_h', 'jukei_s', 'juyote', 'nyusat', 'genset',
+                       'juden', 'syunko', 'tanto', 'sesycd', 'sekecd',
+                       'kengcd', 'ketden', 'gennam', 'genju1', 'genju2',
+                       'bikou1', 'bikou2', 'htykbn', 'htyriy',
+                       'meknam1', 'meknam2', 'meknam3', 'meknam4',
+                       'meknam5', 'meknam6', 'meknam7', 'meknam8'):
+                if na in request.values:
+                    ire[na] = request.values.get(na)
+            d = casetmod.A20010_gamen(con, ire)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.A20010_shiraberu(con, ire, 'GAMEN')
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.A20010_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'D40040KO':
             ire = {'shori': request.values.get('shori') or '1',
                    'denpno': request.values.get('denpno') or '',
