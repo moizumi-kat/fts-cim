@@ -513,6 +513,21 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'C10010KO':
+            #   工程335（ＣＬ ＣＣ１Ｚ００１０）。一覧→詳細（設計／生産）。
+            ire = {}
+            for na in ('seiban', 'komoku', 'wsid', 'mode', 'skomoku'):
+                if na in request.values:
+                    ire[na] = request.values.get(na)
+            d = casetmod.C10010_gamen(con, ire)
+        elif j['pgm'] == 'B11310KO':
+            #   工程333（ＣＬ ＣＢ１Ｚ１３００）。一覧（20明細）→カーソル→詳細。
+            ire = {}
+            for na in ('seiban', 'kenmei', 'jcyucd', 'siyou1', 'siyou2',
+                       'jyokbn', 'page', 'gyoban', 'shousai'):
+                if na in request.values:
+                    ire[na] = request.values.get(na)
+            d = casetmod.B11310_gamen(con, ire)
         elif j['pgm'] == 'E20190KP':
             #   工程195（ＣＬ ＣＥ２Ｄ０１９０・パラメタ無し）
             d = {'cho': casetmod.E20190KP(con),

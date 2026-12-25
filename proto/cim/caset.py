@@ -158,6 +158,31 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    335: dict(pgm='C10010KO', nm='工程進捗照会',
+              shurui='nyuryoku',
+              setsu='製番・項目を入れて**作業指示・実績日を一覧で照会**し、'
+                    '項目の詳細（設計工程／生産工程）へ進む。照会する作業と'
+                    '画面の見出しは**工程進捗照会コントロール ＣＣＴＬＭＰ** を'
+                    '**自プロフィール名（端末ごと）**で引いて決める'
+                    '（無ければプロフィール空白の汎用レコード）。'
+                    '一覧は完了実績日が零なら完了予定日を見て、'
+                    '実績＝白／指示＝青で色分けし、月／日の二桁で出す。',
+              moto='C1SS11 プログラム概要定義／C1PS13 プログラム処理定義／'
+                   'C1PS14 画面項目仕様（一覧・詳細2ページ）／'
+                   'B2UI11 画面レイアウト・画面遷移図／'
+                   '**ＣＬ原文 CC1Z0010.CL**'),
+    333: dict(pgm='B11310KO', nm='物件検索抽出',
+              shurui='nyuryoku',
+              setsu='ＤＰＳ（対話型の抽出）で作った検索用ファイルから'
+                    '**20明細ずつの一覧画面**を出し、カーソルで選んだ物件の'
+                    '詳細情報を物件検索ファイルから出す。ＰＦ１（↑）で前ページ、'
+                    'ＰＦ２（↓）で次ページ。先頭／最終ページでは'
+                    'ＥＲＲ００１／ＥＲＲ００２、カーソルが3行〜22行の外か'
+                    'その行の製番が空白ならＥＲＲ００３。',
+              moto='C1SS11 プログラム概要定義／C1PS11 ＣＡＰＥユニット定義／'
+                   'C1PS13 プログラム処理定義／C1PS14 画面項目仕様（一覧・詳細）／'
+                   'C1PS18 画面メッセージ定義／B2UI11 画面遷移図／'
+                   '**ＣＬ原文 CB1Z1300.CL**'),
     195: dict(pgm='E20190KP', nm='出図明細書出力',
               shurui='chouhyou',
               setsu='完了実績ジャーナルから**実績計上区分＝2**のものを選び、'
@@ -7253,3 +7278,589 @@ def E20190_rei(con):
                         Q('JKKBN'))):
         out.append({'jkkbn': _mo(r['k']) or '（空）', 'kazu': _su(r['n'])})
     return out
+
+
+# ================================================================
+#  B11310KO  物件検索（一覧・詳細）… 工程333
+# ================================================================
+#   冊子9ページ（C1SS11 概要／C1PS11 ＣＡＰＥユニット定義／C1PS13 処理定義／
+#   C1PS14 画面項目仕様（一覧 Ｂ１１３１０Ｄ１・詳細 Ｂ１１３１０Ｄ２）／
+#   C1PS18 画面メッセージ定義／B2UI11 画面遷移図）
+#   ＋ＣＬ原文 ＣＢ１Ｚ１３００．ＣＬ。
+#
+#   ■ ＣＬの手順（ＣＢ１Ｚ１３００）
+#     STEP2 **ＳＴＲＤＰＳＤ Ｂ１１３００ＵＳ**（ＤＰＳ＝対話型の抽出）で
+#           ワーク Ｂ１１３００Ｓ１ を作る
+#     STEP3 ＳＥＴＩＳＦ で索引付きの**検索用ファイル Ｂ１１３１０Ｉ１**にする
+#     STEP4 ＣＡＬＬ Ｂ１１３１０ＫＯ。ＰＦ５（抽出へ）で戻ると STEP2 からやり直し
+#     ※ 検索用ファイルは **レコード長56・キーは41桁目から6桁** と書いてあり、
+#        画面項目仕様の項目を並べると
+#        件名N(20)=40＋製番X(6)＋受注先コードX(5)＋仕様1X(2)＋仕様2X(2)＋状態区分X(1)
+#        ＝ちょうど56桁で、**キーは製番**。つまり**製番順**に読む。
+#
+#   ■ ＤＰＳ（対話型抽出）は手元に無い
+#     Ｂ１１３００ＵＳ の抽出条件は原文が無いので、試作では
+#     **物件検索ファイル ＡＢＫＮＦＰ そのものを検索用ファイルの代わり**にして、
+#     画面で入れた条件（製番・件名・受注先・仕様・状態区分）で絞り、
+#     **製番順**に並べている。ページ送りの決まりは仕様書どおりに写した。
+#
+#   ■ 処理定義（ページ送り）
+#     前処理   … 検索用ファイルの先頭から順に読み、**ＥＯＤか20明細**になるまで
+#                1ページ目を編集。キー保存ファイルに1ページ目の先頭の製番を
+#                キー＝ページ数で出力する。
+#     ＰＦ１(↑) … 1ページ目なら「先頭ページです。」（ＥＲＲ００１）。
+#                そうでなければ**ページ数−1**をキーにキー保存ファイルを読み、
+#                その製番で検索用ファイルを位置付けて20明細編集。
+#     ＰＦ２(↓) … **20明細目の製番が空白**なら「最終ページです。」（ＥＲＲ００２）。
+#                そうでなければ**20明細目の製番より大きい**ところへ位置付け。
+#                位置付けが正常でなければ同じく「最終ページです。」。
+#     実行キー … システムサブルーチン **'ＸＢＳＣＣＳＲＰ'** でカーソル位置を取り、
+#                **3行≦カーソル位置≦22行**の外、または
+#                その行の製番が空白なら「カーソル位置に誤りがあります。」（ＥＲＲ００３）。
+#                よければその製番を**物件検索ファイル**から読んで詳細画面へ。
+#     詳細の実行キー … 直前の一覧のページ数をキーにキー保存ファイルを読み、一覧へ戻る。
+#     ＰＦ５ … 連絡域に'Ｙ'（＝ＣＬが抽出からやり直す）／ＰＦ１０ … 空白（終了）
+B11310_KENSAKU = 'ABKNFP'       # 物件検索ファイル ＡＢＫＮＦＬ１
+B11310_SIYMAS = 'ASIYMP'        # 仕様マスタ ＡＳＩＹＭＬ１
+B11310_TORMAS = 'ATORMP'        # 取引先マスタ ＡＴＯＲＭＬ１
+B11310_SOSMAS = 'ASOSMP'        # 組織マスタ ＡＳＯＳＭＬ１
+B11310_NAM_SEDI = '00'          # 施主大分類の名称区分（'00'＋施主大分類コード）
+B11310_GYO = 20                 # 一覧の明細は20行
+B11310_CURSOR = (3, 22)         # カーソル位置は3行〜22行
+B11310_JYOKBN = {'1': '受注', '3': '受注', '2': '完納'}
+B11310_NINTEI_ARI = '1'
+
+B11310_MSG = {
+    'MSG001': '行にカーソルを合わせ入力／実行を押して下さい→詳細情報画面へ',
+    'MSG002': '入力／実行キーで一覧画面に戻ります',
+}
+B11310_ERR = {
+    'ERR001': '先頭ページです。',
+    'ERR002': '最終ページです。',
+    'ERR003': 'カーソル位置に誤りがあります。',
+}
+B11310_DPS_CHUKI = (
+    '検索用ファイルは ＣＬ の ＳＴＲＤＰＳＤ Ｂ１１３００ＵＳ（ＤＰＳ＝対話型の抽出）'
+    'が作るもので、その抽出条件の原文は手元にありません。試作では'
+    '**物件検索ファイル ＡＢＫＮＦＰ そのもの**を検索用ファイルの代わりにして、'
+    'この画面で条件を入れて絞っています（並びは仕様書どおり**製番順**）。'
+)
+
+
+def _b11310_siyo_hyo(con):
+    """仕様マスタを 仕様コード→仕様名称 の辞書に。"""
+    Q = cimdb.Q
+    d = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('SIYOCD'), Q('SIYONA'), Q(B11310_SIYMAS))):
+        d[_mo(r['cd'])] = _mo(r['na'])
+    return d
+
+
+def _b11310_tori_hyo(con):
+    """取引先マスタを 取引先コード→取引略名 の辞書に。"""
+    Q = cimdb.Q
+    d = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('TORICD'), Q('TORNAR'), Q(B11310_TORMAS))):
+        d[_mo(r['cd'])] = _mo(r['na'])
+    return d
+
+
+def B11310_kensaku(con, joken=None):
+    """検索用ファイルの代わり。条件で絞って**製番順**に並べる。"""
+    Q = cimdb.Q
+    j = dict(joken or {})
+    doko, atai = [], []
+    for ran, col in (('seiban', 'SEIBAN'), ('jcyucd', 'JCYUCD'),
+                     ('siyou1', 'SIYOU1'), ('siyou2', 'SIYOU2'),
+                     ('jyokbn', 'JYOKBN')):
+        v = _mo(j.get(ran))
+        if v:
+            doko.append('TRIM(%s) = ?' % Q(col))
+            atai.append(v)
+    kenmei = _mo(j.get('kenmei'))
+    if kenmei:
+        doko.append('%s LIKE ?' % Q('KENMEI'))
+        atai.append('%' + kenmei + '%')
+    sql = ('SELECT %s AS sb, %s AS ke, %s AS ju, %s AS s1, %s AS s2,'
+           ' %s AS jk FROM %s%s ORDER BY %s'
+           % (Q('SEIBAN'), Q('KENMEI'), Q('JCYUCD'), Q('SIYOU1'),
+              Q('SIYOU2'), Q('JYOKBN'), Q(B11310_KENSAKU),
+              (' WHERE ' + ' AND '.join(doko)) if doko else '',
+              Q('SEIBAN')))
+    siyo = _b11310_siyo_hyo(con)
+    tori = _b11310_tori_hyo(con)
+    out = []
+    for r in cimdb.q(con, sql, tuple(atai)):
+        jk = _mo(r['jk'])
+        out.append({
+            'seiban': _mo(r['sb']), 'seiban_h': _seiban_hyouji(r['sb']),
+            'kenmei': _mo(r['ke']),
+            'jcyucd': _mo(r['ju']), 'jcyuna': tori.get(_mo(r['ju']), ''),
+            'siyou1': _mo(r['s1']), 'siyo1na': siyo.get(_mo(r['s1']), ''),
+            'siyou2': _mo(r['s2']), 'siyo2na': siyo.get(_mo(r['s2']), ''),
+            'jyokbn': jk, 'jyokna': B11310_JYOKBN.get(jk, '')})
+    return out
+
+
+def B11310_ichiran(con, joken=None, page=1, zenbu=None):
+    """一覧画面1ページぶん（20明細）。ページ送りの誤りも返す。"""
+    if zenbu is None:
+        zenbu = B11310_kensaku(con, joken)
+    saidai = max(1, -(-len(zenbu) // B11310_GYO)) if zenbu else 1
+    #   ページ数が指定されていなければ1ページ目。
+    #   0以下が来たら「1ページ目でＰＦ１を押した」＝ＥＲＲ００１。
+    p = _su(page)
+    if not _mo(page):
+        p = 1
+    a = []
+    if p < 1:
+        a.append(('ページ', 'ERR001', ''))      # 先頭ページです。
+        p = 1
+    if p > saidai:
+        a.append(('ページ', 'ERR002', ''))      # 最終ページです。
+        p = saidai
+    gyo = zenbu[(p - 1) * B11310_GYO:p * B11310_GYO]
+    #   20明細に満たないぶんは空白行（＝製番が空白なので次ページは無い）
+    aki = [None] * (B11310_GYO - len(gyo))
+    return {'page': p, 'saidai': saidai, 'kazu': len(zenbu),
+            'gyo': gyo, 'aki': len(aki), 'ayamari': a,
+            'sentou': gyo[0]['seiban'] if gyo else '',
+            'owari': gyo[-1]['seiban'] if len(gyo) == B11310_GYO else ''}
+
+
+def B11310_cursor(ichiran, gyoban):
+    """実行キーのカーソル位置チェック（3行≦カーソル位置≦22行）。
+
+      一覧の明細は画面の3行目から22行目なので、
+      明細の1行目＝3行、20行目＝22行。
+    """
+    n = _su(gyoban)
+    ue, shita = B11310_CURSOR
+    if n < ue or n > shita:
+        return None, [('カーソル位置', 'ERR003', '3行〜22行の外です')]
+    i = n - ue
+    if i >= len(ichiran['gyo']):
+        return None, [('カーソル位置', 'ERR003', 'その行の製番が空白です')]
+    return ichiran['gyo'][i], []
+
+
+def B11310_shousai(con, seiban):
+    """詳細画面＝物件検索ファイルの1件。"""
+    Q = cimdb.Q
+    if not _mo(seiban):
+        return None
+    r = cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ?'
+                 % (Q(B11310_KENSAKU), Q('SEIBAN')), (_mo(seiban),))
+    if not r:
+        return None
+    siyo = _b11310_siyo_hyo(con)
+    tori = _b11310_tori_hyo(con)
+    sos = _e49_soshiki(con)
+    sedi = meisho_hiku(con, B11310_NAM_SEDI)
+    bsy, kkr = _mo(r['BSYOCD']), _mo(r['KKRICD'])
+    jk = _mo(r['JYOKBN'])
+    return {
+        'seiban': _mo(r['SEIBAN']), 'seiban_h': _seiban_hyouji(r['SEIBAN']),
+        'kenmei': _mo(r['KENMEI']),
+        'siyou1': _mo(r['SIYOU1']), 'siyo1na': siyo.get(_mo(r['SIYOU1']), ''),
+        'siyou2': _mo(r['SIYOU2']), 'siyo2na': siyo.get(_mo(r['SIYOU2']), ''),
+        'nintei': 'あり' if _mo(r['NINTEI']) == B11310_NINTEI_ARI else 'なし',
+        'bsyocd': bsy, 'kkricd': kkr,
+        'bsynam': sos.get((bsy, kkr), ('', ''))[0],
+        'tannam': sos.get((bsy, kkr), ('', ''))[1],
+        'sedicd': _mo(r['SEDICD']),
+        'sedina': _meisho_atari(sedi, _mo(r['SEDICD'])),
+        'sesycd': _mo(r['SESYCD']), 'sesyna': tori.get(_mo(r['SESYCD']), ''),
+        'skeicd': _mo(r['SKEICD']), 'skeina': tori.get(_mo(r['SKEICD']), ''),
+        'kengcd': _mo(r['KENGCD']), 'kengna': tori.get(_mo(r['KENGCD']), ''),
+        'jcyucd': _mo(r['JCYUCD']), 'jcyuna': tori.get(_mo(r['JCYUCD']), ''),
+        'dengcd': _mo(r['DENGCD']), 'dengna': tori.get(_mo(r['DENGCD']), ''),
+        'jyokbn': jk, 'jyokna': B11310_JYOKBN.get(jk, ''),
+        'jyohzk': _su(r['JYOHZK']), 'mituno': _mo(r['MITUNO']),
+        'okurim': _mo(r['OKURIM']), 'okrad1': _mo(r['OKRAD1']),
+        'okrad2': _mo(r['OKRAD2']), 'okrtel': _mo(r['OKRTEL']),
+        'jyotei': _su(r['JYOTEI']), 'jritu': r['JRITU'],
+        'urikin': _su(r['URIKIN'])}
+
+
+def B11310_rei(con, kazu=6):
+    """画面の練習用に、受注（状態区分1）の物件をいくつか。"""
+    Q = cimdb.Q
+    sql = ("SELECT %s AS sb, %s AS ke FROM %s WHERE TRIM(%s) = '1'"
+           ' ORDER BY %s DESC'
+           % (Q('SEIBAN'), Q('KENMEI'), Q(B11310_KENSAKU), Q('JYOKBN'),
+              Q('SEIBAN')))
+    return [{'seiban': _mo(r['sb']), 'kenmei': _mo(r['ke'])}
+            for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu))]
+
+
+def B11310_gamen(con, ire=None, kyou=None):
+    """物件検索（一覧・詳細）の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    joken = dict((k, ire.get(k)) for k in
+                 ('seiban', 'kenmei', 'jcyucd', 'siyou1', 'siyou2',
+                  'jyokbn'))
+    zenbu = B11310_kensaku(con, joken)
+    ichi = B11310_ichiran(con, joken, ire.get('page') or 1, zenbu)
+    d = {'ire': ire, 'kyou': hi, 'msg': B11310_MSG, 'err': B11310_ERR,
+         'gyo': B11310_GYO, 'cursor': B11310_CURSOR,
+         'chuki': B11310_DPS_CHUKI, 'rei': B11310_rei(con),
+         'siyo_hyo': _b11310_siyo_hyo(con),
+         'jyokbn_hyo': B11310_JYOKBN,
+         'ichiran': ichi, 'joken': joken}
+    #   実行キー（カーソル位置）→ 詳細画面
+    d['shousai'], d['cursor_err'] = None, []
+    if _mo(ire.get('gyoban')):
+        eranda, a = B11310_cursor(ichi, ire.get('gyoban'))
+        d['cursor_err'] = a
+        if eranda:
+            d['shousai'] = B11310_shousai(con, eranda['seiban'])
+    elif _mo(ire.get('shousai')):
+        d['shousai'] = B11310_shousai(con, ire.get('shousai'))
+    return d
+
+
+# ================================================================
+#  C10010KO  工程進捗照会 … 工程335
+# ================================================================
+#   冊子8ページ（C1SS11 概要／C1PS13 処理定義／B2UI11 画面遷移図／
+#   B2UI11 画面レイアウト（一覧 Ｃ１００１０Ｄ１・詳細 Ｃ１００１０Ｄ２）／
+#   C1PS14 画面項目仕様（一覧1ページ・詳細2ページ））
+#   ＋ＣＬ原文 ＣＣ１Ｚ００１０．ＣＬ。
+#
+#   ■ 何をする画面か（C1SS11 処理概要）
+#     1. ヘッド部で製番・項目を入力し、**作業指示・実績日を一覧で照会**する。
+#     2. ヘッド部又はボディ部より**項目の詳細情報表示画面**に推移する。
+#     3. 一覧・詳細画面で照会する作業と画面上の見出しは、
+#        **工程進捗照会コントロールを自プロフィール名で参照し決定する**。
+#     4. ヘッド部の製番に ＳＥＴＵＰ１／２／３ を入れるとカスタマイズ画面
+#        （Ｃ１００１１ＫＯ／Ｃ１００１２ＫＯ）を呼び出す。
+#        ※ その2本は冊子が無いので、試作では**呼び出すところまで**（村上様へのご確認）。
+#
+#   ■ 工程進捗照会コントロール ＣＣＴＬＭＰ（この画面の肝）
+#     キーは ①自プロフィール名（ＣＬより受け取る＝端末ごと）
+#            ②コントロール区分（**1:一覧見出／2:設計見出／3:生産見出**）
+#     「インバリッドの時はプロフィールに空白をセットして参照する。
+#       プロフィール空白のレコードは**汎用レコード**であり、端末で見出を
+#       設定していない場合に参照するレコードである。」
+#     実データは34本（区分1が23・区分2が9・区分3が2）で、
+#     **プロフィール空白の汎用レコードが区分1・2・3 とも1本ずつ**ある。
+#
+#   ■ 一覧画面（Ｃ１００１０Ｄ１）
+#     ・製番は必須（ＥＲＲ：製番は省略できません／受注（鑑）に無ければ
+#       「製番が存在しません 再入力して下さい」）。
+#     ・項目を入れたら受注（項目）の製番＋項目を、入れなければ製番を存在チェック。
+#     ・見出×11 ＝ コントロール（区分1）の作業名称。
+#     ・完了予定日／完了実績日×11 ＝ 作業実績ファイルを
+#       （キー1:製番、2:受注項目、3:作業コード）で引き、
+#       **完了実績日が零なら完了予定日**を見る。
+#       表示色は **完了実績日⇒白（＝実績）／完了予定日⇒青（＝指示）**、
+#       年月日を**月／日に二桁編集**。
+#     ・先出納期＝受注（項目）のＢＯＸ納期・ＣＨ納期・ダクト納期の**最早納期**（月日）。
+#       完成品納期も月日。
+#
+#   ■ 詳細画面（Ｃ１００１０Ｄ２）設計／生産の2モード
+#     ・標準工数＝原価項目ファイル（キー 製番・受注項目）の
+#       **設計＝社内合計工数(1)／生産＝社内組立工数(1)**。
+#     ・実績工数＝**設計＝社内合計工数(3)+(4)+社外合計工数(3)+(4)**、
+#                 **生産＝社内組立工数(3)+(4)+社外組立工数(3)+(4)**。
+#     ・作業工程は**コントロール区分2（設計）／区分3（生産）**の作業コード。
+#       各工程に 指示変更回数ＯＲ保留月／実績変更回数ＯＲ保留日／
+#       着手指示日／完了指示日／着手実績日／完了実績日。
+#       生産側の保留は「保留フラグが1の時→赤、2の時→黄」で表示する。
+C10010_CONTROL = 'CCTLMP'       # 工程進捗照会コントロール ＣＣＴＬＭＬ１
+C10010_KAMI = 'AJUGFP'          # 受注ファイル鑑
+C10010_KOMOKU = 'AJUKFP'        # 受注ファイル項目
+C10010_JISSEKI = 'CJISFP'       # 作業実績ファイル
+C10010_GENKA = 'AGEKFP'         # 原価項目ファイル
+C10010_SIYMAS = 'ASIYMP'        # 仕様マスタ
+C10010_SOSMAS = 'ASOSMP'        # 組織マスタ
+C10010_ICHIRAN_KU = 1           # コントロール区分 1＝一覧見出
+C10010_SEKKEI_KU = 2            # 　〃　　　　　　 2＝設計見出
+C10010_SEISAN_KU = 3            # 　〃　　　　　　 3＝生産見出
+C10010_ICHIRAN_GYO = 11         # 一覧の作業は11
+C10010_SHOUSAI_GYO = 26         # 詳細の作業工程は 13×2
+C10010_SETUP = {
+    'SETUP1': ('一覧照会カスタマイズ', 'C10011KO'),
+    'SETUP2': ('設計詳細カスタマイズ', 'C10012KO'),
+    'SETUP3': ('生産詳細カスタマイズ', 'C10012KO'),
+}
+C10010_SETUP_CHUKI = (
+    'ヘッドの製番に ＳＥＴＵＰ１／２／３ を入れると見出のカスタマイズ画面'
+    '（Ｃ１００１１ＫＯ／Ｃ１００１２ＫＯ）を呼び出します。その2本は冊子が'
+    '手元に無いので、試作では**呼び出すところまで**にしてあります。'
+)
+C10010_ERR = {
+    'ERR001': '製番は省略できません',
+    'ERR002': '製番が存在しません 再入力して下さい',
+    'ERR003': '項目が存在しません 再入力して下さい',
+}
+C10010_SHIKI = {'jisseki': '白（実績）', 'shiji': '青（指示）'}
+
+
+def _c10010_tsuki_hi(v):
+    """年月日を 月／日 に二桁編集（画面項目仕様 14・15・16）。"""
+    n = _su(v)
+    if not n:
+        return ''
+    s = str(n).zfill(8)
+    return '%s/%s' % (s[4:6], s[6:8])
+
+
+def C10010_control(con, wsid, ctlku):
+    """工程進捗照会コントロールを（自プロフィール名, 区分）で引く。
+
+      インバリッドの時はプロフィールに空白をセットして参照する
+      （＝端末で見出を設定していない場合の汎用レコード）。
+    """
+    Q = cimdb.Q
+    sql = ('SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+           % (Q(C10010_CONTROL), Q('WSID'), Q('CTLKU')))
+    r = cimdb.q1(con, sql, (_mo(wsid), _su(ctlku)))
+    hanyou = False
+    if not r:
+        r = cimdb.q1(con, sql, ('', _su(ctlku)))
+        hanyou = True
+    if not r:
+        return {'aru': False, 'hanyou': False, 'wsid': _mo(wsid),
+                'ctlku': _su(ctlku), 'sagyo': []}
+    sagyo = []
+    for i in range(1, 31):
+        cd = _mo(r['WORKCD_%d' % i])
+        na = _mo(r['WORKNM_%d' % i])
+        if not (cd or na):
+            continue
+        sagyo.append({'cd': cd, 'na': na})
+    return {'aru': True, 'hanyou': hanyou, 'wsid': _mo(r['WSID']),
+            'ctlku': _su(r['CTLKU']), 'sagyo': sagyo}
+
+
+def C10010_jisseki_hyo(con, seiban):
+    """作業実績ファイルを**製番で1回だけ読んで**（項目, 作業コード）の辞書にする。
+
+      1件ずつ引くと 817,223件のファイルを何十回も走査して画面が1分以上かかる。
+      製番は char(06) でぴったり6桁なので TRIM を使わずに索引
+      （ＩＸ＿ＣＪＩＳＦＰ＿３：製番＋項目＋作業コード）に乗せる。
+    """
+    Q = cimdb.Q
+    d = {}
+    if not _mo(seiban):
+        return d
+    for r in cimdb.q(con, 'SELECT * FROM %s WHERE %s = ?'
+                     % (Q(C10010_JISSEKI), Q('SEIBAN')), (_mo(seiban),)):
+        d[(_su(r['KOMOKU']), _mo(r['WORKCD']))] = r
+    return d
+
+
+def C10010_jisseki(con, seiban, komoku, workcd):
+    """作業実績ファイルを（製番・受注項目・作業コード）で1本。"""
+    Q = cimdb.Q
+    if not (_mo(seiban) and _mo(workcd)):
+        return None
+    return cimdb.q1(con, 'SELECT * FROM %s'
+                    ' WHERE TRIM(%s) = ? AND %s = ? AND TRIM(%s) = ?'
+                    % (Q(C10010_JISSEKI), Q('SEIBAN'), Q('KOMOKU'),
+                       Q('WORKCD')), (_mo(seiban), _su(komoku), _mo(workcd)))
+
+
+def C10010_shiraberu(con, ire):
+    """ヘッド部の入力チェック（製番・項目）。"""
+    Q = cimdb.Q
+    ire = dict(ire or {})
+    a = []
+    seiban = _mo(ire.get('seiban'))
+    komoku = _mo(ire.get('komoku'))
+    setup = C10010_SETUP.get(seiban.upper())
+    if setup:
+        return {'ayamari': [], 'setup': setup, 'seiban': seiban,
+                'komoku': komoku, 'kami': None}
+    if not seiban:
+        a.append(('製番', 'ERR001', ''))
+        return {'ayamari': a, 'setup': None, 'seiban': seiban,
+                'komoku': komoku, 'kami': None}
+    kami = E20030_kami(con, seiban)
+    if not kami:
+        a.append(('製番', 'ERR002', ''))
+        return {'ayamari': a, 'setup': None, 'seiban': seiban,
+                'komoku': komoku, 'kami': None}
+    if komoku:
+        if not cimdb.q1(con, 'SELECT %s AS k FROM %s'
+                        ' WHERE TRIM(%s) = ? AND %s = ?'
+                        % (Q('JYUKOU'), Q(C10010_KOMOKU), Q('SEIBAN'),
+                           Q('JYUKOU')), (seiban, _su(komoku))):
+            a.append(('項目', 'ERR003', ''))
+    return {'ayamari': a, 'setup': None, 'seiban': seiban,
+            'komoku': komoku, 'kami': kami}
+
+
+def C10010_ichiran(con, seiban, komoku='', wsid=''):
+    """一覧画面（Ｃ１００１０Ｄ１）。項目省略時は先頭から。"""
+    Q = cimdb.Q
+    ctl = C10010_control(con, wsid, C10010_ICHIRAN_KU)
+    midashi = ctl['sagyo'][:C10010_ICHIRAN_GYO]
+    kami = E20030_kami(con, seiban)
+    siyo = _b11310_siyo_hyo(con)
+    sos = _e49_soshiki(con)
+    atama = {}
+    if kami:
+        s1, s2 = _mo(kami['SIYOU1']), _mo(kami['SIYOU2'])
+        #   仕様1が設定されておらず、仕様2が設定されている場合は仕様2を仕様1に表示
+        if not s1 and s2:
+            s1, s2 = s2, ''
+        bsy, kkr = _mo(kami['BSYOCD']), _mo(kami['KKRICD'])
+        tan = sos.get((bsy, kkr))
+        atama = {
+            'seiban': _mo(kami['SEIBAN']),
+            'kenmei': _mo(kami['KENMEI']),
+            'siyou1': s1, 'siyou2': s2,
+            'siyo1na': siyo.get(s1, '？？？？？') if s1 else '',
+            'siyo2na': siyo.get(s2, '？？？？？') if s2 else '',
+            'siyo_midashi': '仕様' if (s1 or s2) else '',
+            'tan_midashi': '担当者' if (bsy or kkr) else '',
+            #   担当者名係名漢字。空白なら部署名漢字。無ければ ？×10
+            'tannam': (tan[1] or tan[0]) if tan else '？？？？？？？？？？',
+            'lastnk': _su(kami['LASTNK']),
+            'lastnk_midashi': '最終納期' if _su(kami['LASTNK']) else ''}
+    #   明細＝受注（項目）。項目を入れたらそこから、省略なら先頭から。
+    doko = [('TRIM(%s) = ?' % Q('SEIBAN'), _mo(seiban))]
+    if _mo(komoku):
+        doko.append(('%s >= ?' % Q('JYUKOU'), _su(komoku)))
+    sql = ('SELECT * FROM %s WHERE %s ORDER BY %s'
+           % (Q(C10010_KOMOKU), ' AND '.join(x for x, _v in doko),
+              Q('JYUKOU')))
+    gyo = []
+    jhyo = C10010_jisseki_hyo(con, seiban)
+    for r in cimdb.q(con, sql, tuple(v for _x, v in doko)):
+        hi = []
+        for m in midashi:
+            j = jhyo.get((_su(r['JYUKOU']), m['cd']))
+            if not j:
+                hi.append({'hi': '', 'shiki': ''})
+                continue
+            #   完了実績日が零の場合、完了予定日を参照する
+            if _su(j['KJSKBI']):
+                hi.append({'hi': _c10010_tsuki_hi(j['KJSKBI']),
+                           'shiki': 'jisseki'})
+            else:
+                hi.append({'hi': _c10010_tsuki_hi(j['KYOTEI']),
+                           'shiki': 'shiji'})
+        gyo.append({
+            'komoku': _su(r['JYUKOU']), 'seimei': _mo(r['SEIMEI']),
+            'hi': hi,
+            'sakide': _c10010_tsuki_hi(E20190_unit_nouki(r)),
+            'kannok': _c10010_tsuki_hi(r['KANNOK'])})
+    return {'ctl': ctl, 'midashi': midashi, 'atama': atama, 'gyo': gyo,
+            'kazu': len(gyo), 'shiki': C10010_SHIKI}
+
+
+def _c10010_kosu(r, na, i):
+    """原価項目ファイルの工数（添字つき）。"""
+    return _kosu(r['%s_%d' % (na, i)]) if r else decimal.Decimal(0)
+
+
+def C10010_shousai(con, seiban, komoku, mode='2', wsid=''):
+    """詳細画面（Ｃ１００１０Ｄ２）。mode 2＝設計工程照会／3＝生産工程照会。"""
+    Q = cimdb.Q
+    ku = C10010_SEISAN_KU if _mo(mode) == '3' else C10010_SEKKEI_KU
+    ctl = C10010_control(con, wsid, ku)
+    kom = cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                   % (Q(C10010_KOMOKU), Q('SEIBAN'), Q('JYUKOU')),
+                   (_mo(seiban), _su(komoku)))
+    if not kom:
+        return None
+    #   原価項目ファイルのキーは 製番＋**項目**（ＫＯＭＯＫＵ）
+    gen = cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                   % (Q(C10010_GENKA), Q('SEIBAN'), Q('KOMOKU')),
+                   (_mo(seiban), _su(komoku)))
+    if ku == C10010_SEISAN_KU:
+        hyojun = _c10010_kosu(gen, 'IKMIKO', 1)
+        jisseki = (_c10010_kosu(gen, 'IKMIKO', 3)
+                   + _c10010_kosu(gen, 'IKMIKO', 4)
+                   + _c10010_kosu(gen, 'OKMIKO', 3)
+                   + _c10010_kosu(gen, 'OKMIKO', 4))
+    else:
+        hyojun = _c10010_kosu(gen, 'IGSEKO', 1)
+        jisseki = (_c10010_kosu(gen, 'IGSEKO', 3)
+                   + _c10010_kosu(gen, 'IGSEKO', 4)
+                   + _c10010_kosu(gen, 'OGSEKO', 3)
+                   + _c10010_kosu(gen, 'OGSEKO', 4))
+    kotei = []
+    jhyo = C10010_jisseki_hyo(con, seiban)
+    for m in ctl['sagyo'][:C10010_SHOUSAI_GYO]:
+        j = jhyo.get((_su(komoku), m['cd']))
+        if ku == C10010_SEISAN_KU:
+            #   生産は「保留月／保留日」。保留フラグ1→赤、2→黄
+            hoyd = str(_su(j['HOYMD'])).zfill(8) if j else ''
+            ue = hoyd[4:6] if hoyd and _su(hoyd) else ''
+            shita = hoyd[6:8] if hoyd and _su(hoyd) else ''
+            flg = _mo(j['HOFLG']) if j else ''
+            iro = {'1': '赤', '2': '黄'}.get(flg, '')
+        else:
+            ue = str(_su(j['SIJIHE'])) if j else ''
+            shita = str(_su(j['JISEHE'])) if j else ''
+            iro = ''
+        kotei.append({
+            'cd': m['cd'], 'na': m['na'], 'aru': bool(j),
+            'ue': ue, 'shita': shita, 'iro': iro,
+            'tyotei': _c10010_tsuki_hi(j['TYOTEI']) if j else '',
+            'kyotei': _c10010_tsuki_hi(j['KYOTEI']) if j else '',
+            'tjskbi': _c10010_tsuki_hi(j['TJSKBI']) if j else '',
+            'kjskbi': _c10010_tsuki_hi(j['KJSKBI']) if j else ''})
+    naisu = (_mo(kom['NAISU1']) + str(_su(kom['NAISU2'])
+                                      if _su(kom['NAISU2']) else ''))
+    return {
+        'mode': '生産' if ku == C10010_SEISAN_KU else '設計',
+        'ctl': ctl, 'seiban': _mo(seiban),
+        'seiban_h': _seiban_hyouji(seiban), 'komoku': _su(komoku),
+        'seimei': _mo(kom['SEIMEI']), 'suryo': _su(kom['SURYO']),
+        'kingaku': _su(kom['JYOTEI']), 'naisu': naisu,
+        'kosu_midashi': '生産工数' if ku == C10010_SEISAN_KU else '設計工数',
+        'hyojun': hyojun, 'jisseki': jisseki,
+        'seijtd': _su(kom['SEIJTD']), 'szuday': _su(kom['SZUDAY']),
+        'seiday': _su(kom['SEIDAY']), 'uriday': _su(kom['URIDAY']),
+        'kannok': _su(kom['KANNOK']), 'boxnok': _su(kom['BOXNOK']),
+        'chnoki': _su(kom['CHNOKI']), 'dctnok': _su(kom['DCTNOK']),
+        'triday': _c10010_tsuki_hi(kom['TRIDAY']),
+        'naimen': _mo(kom['NAIMEN']), 'gaimen': _mo(kom['GAIMEN']),
+        'tobura': _mo(kom['TOBURA']), 'sonota': _mo(kom['SONOTA']),
+        'makatu': _su(kom['MAKATU']), 'kotei': kotei}
+
+
+def C10010_rei(con, kazu=6):
+    """画面の練習用に、作業実績のある製番をいくつか。"""
+    Q = cimdb.Q
+    sql = ('SELECT %s AS sb, %s AS ke FROM %s'
+           " WHERE TRIM(%s) = '' AND %s <> 0 ORDER BY %s DESC"
+           % (Q('SEIBAN'), Q('KENMEI'), Q(C10010_KAMI), Q('DELFLG'),
+              Q('GOKE'), Q('SEIBAN')))
+    return [{'seiban': _mo(r['sb']), 'kenmei': _mo(r['ke'])}
+            for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu))]
+
+
+def C10010_gamen(con, ire=None, kyou=None):
+    """工程進捗照会の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    wsid = _mo(ire.get('wsid'))
+    d = {'ire': ire, 'kyou': hi, 'err': C10010_ERR, 'rei': C10010_rei(con),
+         'wsid': wsid, 'setup_hyo': C10010_SETUP,
+         'setup_chuki': C10010_SETUP_CHUKI,
+         'profile': [_mo(r['w']) for r in cimdb.q(
+             con, 'SELECT DISTINCT %s AS w FROM %s ORDER BY %s'
+             % (cimdb.Q('WSID'), cimdb.Q(C10010_CONTROL),
+                cimdb.Q('WSID')))]}
+    sh = C10010_shiraberu(con, ire)
+    d['shirabe'] = sh
+    d['ichiran'], d['shousai'] = None, None
+    if sh['setup'] or sh['ayamari']:
+        return d
+    if sh['kami']:
+        d['ichiran'] = C10010_ichiran(con, sh['seiban'], sh['komoku'], wsid)
+        if _mo(ire.get('mode')) and _mo(ire.get('skomoku')):
+            d['shousai'] = C10010_shousai(con, sh['seiban'],
+                                          ire.get('skomoku'),
+                                          ire.get('mode'), wsid)
+    return d

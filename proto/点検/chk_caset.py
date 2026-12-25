@@ -1974,12 +1974,187 @@ def main():
          caset.E20190_unit_nouki({'BOXNOK': 0, 'CHNOKI': 0, 'DCTNOK': 0}), 0)
     miru('金額は千円単位', c195['sen'], 1000)
 
-    print('■ 23 工程との結びつき')
+    print('■ 23 B11310KO 物件検索（一覧・詳細）… 工程333')
+    miru('物件検索ファイル ＡＢＫＮＦＰ の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('ABKNFP'))['n']), 9052)
+    miru('　〃 状態区分1（受注）', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1'"
+        % (Q('ABKNFP'), Q('JYOKBN')))['n']), 457)
+    miru('　〃 状態区分2（完納）', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '2'"
+        % (Q('ABKNFP'), Q('JYOKBN')))['n']), 8595)
+    miru('　〃 認定フラグが立っているもの', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1'"
+        % (Q('ABKNFP'), Q('NINTEI')))['n']), 162)
+    miru('一覧の明細行数', caset.B11310_GYO, 20)
+    miru('カーソル位置の範囲', caset.B11310_CURSOR, (3, 22))
+    miru("状態区分 '1'→受注", caset.B11310_JYOKBN.get('1'), '受注')
+    miru("　〃 '3'→受注", caset.B11310_JYOKBN.get('3'), '受注')
+    miru("　〃 '2'→完納", caset.B11310_JYOKBN.get('2'), '完納')
+
+    z333 = caset.B11310_kensaku(con, {'jyokbn': '1'})
+    miru('状態区分1 で絞った件数', len(z333), 457)
+    miru('並びは製番順', [x['seiban'] for x in z333]
+         == sorted(x['seiban'] for x in z333), True)
+    i333 = caset.B11310_ichiran(con, {'jyokbn': '1'}, 1, z333)
+    miru('1ページ目の明細', len(i333['gyo']), 20)
+    miru('ページ数（457件÷20）', i333['saidai'], 23)
+    miru('ＰＦ１を1ページ目で押す → ERR001',
+         [b for _r, b, _c in caset.B11310_ichiran(
+             con, {'jyokbn': '1'}, 0, z333)['ayamari']], ['ERR001'])
+    miru('最終ページの先 → ERR002',
+         [b for _r, b, _c in caset.B11310_ichiran(
+             con, {'jyokbn': '1'}, 99, z333)['ayamari']], ['ERR002'])
+    sue333 = caset.B11310_ichiran(con, {'jyokbn': '1'}, 23, z333)
+    miru('最終ページの明細は20未満', len(sue333['gyo']) < 20, True)
+    miru('　〃 空白行がある（＝次ページ無し）', sue333['aki'] > 0, True)
+    miru('　〃 20明細目の製番は空白', sue333['owari'], '')
+    miru('カーソル3行目＝明細の1行目',
+         caset.B11310_cursor(i333, 3)[0]['seiban'], i333['gyo'][0]['seiban'])
+    miru('カーソル22行目＝明細の20行目',
+         caset.B11310_cursor(i333, 22)[0]['seiban'],
+         i333['gyo'][19]['seiban'])
+    miru('カーソル2行目 → ERR003',
+         [b for _r, b, _c in caset.B11310_cursor(i333, 2)[1]], ['ERR003'])
+    miru('カーソル23行目 → ERR003',
+         [b for _r, b, _c in caset.B11310_cursor(i333, 23)[1]], ['ERR003'])
+    miru('製番が空白の行 → ERR003',
+         [b for _r, b, _c in caset.B11310_cursor(
+             sue333, 22)[1]], ['ERR003'])
+    s333 = caset.B11310_shousai(con, i333['gyo'][0]['seiban'])
+    miru('詳細の製番は Ｘ－ＸＸＸＸＸ', s333['seiban_h'],
+         caset._seiban_hyouji(i333['gyo'][0]['seiban']))
+    miru('　〃 認定品は あり／なし', s333['nintei'] in ('あり', 'なし'), True)
+    miru('　〃 状態区分の表示', s333['jyokna'], '受注')
+    miru('　〃 営業所名は組織マスタの部所名漢字',
+         s333['bsynam'] != '' or s333['bsyocd'] == '', True)
+    miru('無い製番の詳細は None',
+         caset.B11310_shousai(con, 'ZZZZZZ'), None)
+
+    print('■ 24 C10010KO 工程進捗照会 … 工程335')
+    miru('工程進捗照会コントロール ＣＣＴＬＭＰ の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('CCTLMP'))['n']), 34)
+    for ku, kazu in ((1, 23), (2, 9), (3, 2)):
+        miru('　〃 コントロール区分%d の本数' % ku, _su(cimdb.q1(
+            con, 'SELECT COUNT(*) AS n FROM %s WHERE %s = ?'
+            % (Q('CCTLMP'), Q('CTLKU')), (ku,))['n']), kazu)
+        miru('　〃 区分%d の汎用レコード（プロフィール空白）' % ku, _su(cimdb.q1(
+            con, "SELECT COUNT(*) AS n FROM %s WHERE %s = ? AND TRIM(%s) = ''"
+            % (Q('CCTLMP'), Q('CTLKU'), Q('WSID')), (ku,))['n']), 1)
+    miru('一覧の作業は11', caset.C10010_ICHIRAN_GYO, 11)
+    miru('詳細の作業工程は13×2', caset.C10010_SHOUSAI_GYO, 26)
+    c1 = caset.C10010_control(con, '', 1)
+    miru('汎用レコード（区分1）の見出', [x['na'] for x in c1['sagyo'][:3]],
+         ['打１作成', '打２作成', '承１作成'])
+    miru('　〃 汎用レコードそのものなので hanyou は False', c1['hanyou'],
+         False)
+    c2 = caset.C10010_control(con, 'FTS104', 1)
+    miru('端末 FTS104 の見出は違う', [x['na'] for x in c2['sagyo'][:3]],
+         ['打１指示', '打１作成', '打２指示'])
+    c3 = caset.C10010_control(con, 'ZZZZZZ', 1)
+    miru('無い端末はプロフィール空白で参照する', c3['hanyou'], True)
+    miru('　〃 中身は汎用レコードと同じ', [x['na'] for x in c3['sagyo'][:3]],
+         [x['na'] for x in c1['sagyo'][:3]])
+
+    miru('月／日に二桁編集', caset._c10010_tsuki_hi(20200406), '04/06')
+    miru('　〃 0は空', caset._c10010_tsuki_hi(0), '')
+
+    #   ヘッド部のチェック
+    sb335 = '929040'
+    miru('製番が空 → ERR001', [b for _r, b, _c in caset.C10010_shiraberu(
+        con, {'seiban': ''})['ayamari']], ['ERR001'])
+    miru('受注（鑑）に無い製番 → ERR002',
+         [b for _r, b, _c in caset.C10010_shiraberu(
+             con, {'seiban': 'ZZZZZZ'})['ayamari']], ['ERR002'])
+    miru('受注（項目）に無い項目 → ERR003',
+         [b for _r, b, _c in caset.C10010_shiraberu(
+             con, {'seiban': sb335, 'komoku': '9999'})['ayamari']],
+         ['ERR003'])
+    miru('ふつうの製番は誤りなし',
+         caset.C10010_shiraberu(con, {'seiban': sb335})['ayamari'], [])
+    miru('製番に SETUP1 → カスタマイズ画面を呼ぶ',
+         caset.C10010_shiraberu(con, {'seiban': 'SETUP1'})['setup'],
+         ('一覧照会カスタマイズ', 'C10011KO'))
+    miru('　〃 SETUP2 は設計詳細',
+         caset.C10010_shiraberu(con, {'seiban': 'SETUP2'})['setup'][1],
+         'C10012KO')
+    miru('　〃 SETUP3 は生産詳細',
+         caset.C10010_shiraberu(con, {'seiban': 'SETUP3'})['setup'][0],
+         '生産詳細カスタマイズ')
+
+    i335 = caset.C10010_ichiran(con, sb335, '', '')
+    miru('一覧の見出は11本', len(i335['midashi']), 11)
+    miru('　〃 件名', i335['atama']['kenmei'], '（仮称）サクラ食品工業株式会社')
+    miru('　〃 明細は受注（項目）のぶん', i335['kazu'] > 0, True)
+    miru('　〃 1行目の日付欄は11個', len(i335['gyo'][0]['hi']), 11)
+    #   完了実績日が零なら完了予定日（色は 白＝実績／青＝指示）
+    tashika = 0
+    jhyo = caset.C10010_jisseki_hyo(con, sb335)
+    for g in i335['gyo']:
+        for m, x in zip(i335['midashi'], g['hi']):
+            j = jhyo.get((g['komoku'], m['cd']))
+            if not j:
+                if x['hi'] or x['shiki']:
+                    tashika += 1
+                continue
+            if _su(j['KJSKBI']):
+                if x['shiki'] != 'jisseki' or x['hi'] != caset._c10010_tsuki_hi(
+                        j['KJSKBI']):
+                    tashika += 1
+            else:
+                if x['shiki'] != 'shiji' or x['hi'] != caset._c10010_tsuki_hi(
+                        j['KYOTEI']):
+                    tashika += 1
+    miru('完了実績日が零なら完了予定日・色も仕様どおり（食い違い）', tashika, 0)
+    miru('先出納期はＢＯＸ・ＣＨ・ダクトの最早（月／日）',
+         i335['gyo'][0]['sakide'],
+         caset._c10010_tsuki_hi(caset.E20190_unit_nouki(cimdb.q1(
+             con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+             % (Q('AJUKFP'), Q('SEIBAN'), Q('JYUKOU')),
+             (sb335, i335['gyo'][0]['komoku'])))))
+
+    s335 = caset.C10010_shousai(con, sb335, i335['gyo'][0]['komoku'], '2', '')
+    miru('詳細（設計）のモード', s335['mode'], '設計')
+    miru('　〃 工数の見出', s335['kosu_midashi'], '設計工数')
+    gen335 = cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ? AND %s = ?'
+                      % (Q('AGEKFP'), Q('SEIBAN'), Q('KOMOKU')),
+                      (sb335, i335['gyo'][0]['komoku']))
+    miru('　〃 標準工数＝社内合計工数(1)', s335['hyojun'],
+         caset._kosu(gen335['IGSEKO_1']))
+    miru('　〃 実績工数＝社内合計(3)+(4)+社外合計(3)+(4)', s335['jisseki'],
+         caset._kosu(gen335['IGSEKO_3']) + caset._kosu(gen335['IGSEKO_4'])
+         + caset._kosu(gen335['OGSEKO_3'])
+         + caset._kosu(gen335['OGSEKO_4']))
+    s335s = caset.C10010_shousai(con, sb335, i335['gyo'][0]['komoku'], '3',
+                                 '')
+    miru('詳細（生産）のモード', s335s['mode'], '生産')
+    miru('　〃 標準工数＝社内組立工数(1)', s335s['hyojun'],
+         caset._kosu(gen335['IKMIKO_1']))
+    miru('　〃 実績工数＝社内組立(3)+(4)+社外組立(3)+(4)', s335s['jisseki'],
+         caset._kosu(gen335['IKMIKO_3']) + caset._kosu(gen335['IKMIKO_4'])
+         + caset._kosu(gen335['OKMIKO_3'])
+         + caset._kosu(gen335['OKMIKO_4']))
+    miru('　〃 作業工程は区分3（生産見出）から',
+         [x['cd'] for x in s335s['kotei'][:3]],
+         [x['cd'] for x in caset.C10010_control(con, '', 3)['sagyo'][:3]])
+    miru('詳細（設計）の作業工程は区分2（設計見出）から',
+         [x['cd'] for x in s335['kotei'][:3]],
+         [x['cd'] for x in caset.C10010_control(con, '', 2)['sagyo'][:3]])
+    miru('無い項目の詳細は None',
+         caset.C10010_shousai(con, sb335, 9999, '2', ''), None)
+    #   作業実績は製番で1回読む（1件ずつ引くと画面が1分以上かかっていた）
+    miru('作業実績ファイルの件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('CJISFP'))['n']), 817223)
+    miru('　〃 製番 %s のぶんだけ読む' % sb335, len(jhyo) > 0, True)
+
+    print('■ 25 工程との結びつき')
     miru('工程7 は A20315KP', caset.KOUTEI[7]['pgm'], 'A20315KP')
     miru('工程49 は E10080KP', caset.KOUTEI[49]['pgm'], 'E10080KP')
     miru('工程83 は D40050KO', caset.KOUTEI[83]['pgm'], 'D40050KO')
     miru('工程84 は D40070KO', caset.KOUTEI[84]['pgm'], 'D40070KO')
     miru('工程195 は E20190KP', caset.KOUTEI[195]['pgm'], 'E20190KP')
+    miru('工程333 は B11310KO', caset.KOUTEI[333]['pgm'], 'B11310KO')
+    miru('工程335 は C10010KO', caset.KOUTEI[335]['pgm'], 'C10010KO')
     miru('工程8 も A20315KP', caset.KOUTEI[8]['pgm'], 'A20315KP')
     miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
     miru('工程240 は B11000KO', caset.KOUTEI[240]['pgm'], 'B11000KO')

@@ -2271,4 +2271,234 @@
 </div>
 {% endif %}
 
+{% if j.pgm == 'B11310KO' %}
+<div class="card">
+  <div class="sec">抽出条件（ＤＰＳ ＳＴＲＤＰＳＤ Ｂ１１３００ＵＳ の代わり）</div>
+  <form method="get" action="/caset/{{ no }}">
+    <label>製番<input name="seiban" value="{{ d.joken.seiban or '' }}" size="8"></label>
+    <label>件名（部分一致）<input name="kenmei" value="{{ d.joken.kenmei or '' }}" size="16"></label>
+    <label>受注先コード<input name="jcyucd" value="{{ d.joken.jcyucd or '' }}" size="6"></label>
+    <label>仕様1<input name="siyou1" value="{{ d.joken.siyou1 or '' }}" size="3"></label>
+    <label>仕様2<input name="siyou2" value="{{ d.joken.siyou2 or '' }}" size="3"></label>
+    <label>状態区分
+      <select name="jyokbn"><option value=""></option>
+        {% for cd, na in d.jyokbn_hyo|dictsort %}
+        <option value="{{ cd }}"{% if d.joken.jyokbn == cd %} selected{% endif %}>{{ cd }} {{ na }}</option>
+        {% endfor %}
+      </select></label>
+    <button class="hb">抽出</button>
+  </form>
+  <p class="path" style="margin-top:6px">{{ d.chuki }}</p>
+  <p class="path">練習用（受注の物件）：
+    {% for r in d.rei %}<a href="/caset/{{ no }}?shousai={{ r.seiban }}">{{ r.seiban }}</a>{% if not loop.last %}／{% endif %}{% endfor %}
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">物件検索一覧（Ｂ１１３１０Ｄ１）　{{ d.ichiran.kazu }}件中
+    {{ d.ichiran.page }}／{{ d.ichiran.saidai }}ページ</div>
+  {% for ran, ban, chuki in d.ichiran.ayamari %}
+  <div class="banner ng">{{ ban }} {{ d.err.get(ban, '') }}</div>
+  {% endfor %}
+  <table class="t">
+    <tr><th>画面の行</th><th>選択</th><th>製番</th><th>件名</th><th>受注先</th>
+      <th>仕様1</th><th>仕様2</th><th>受注売納表示</th></tr>
+    {% for g in d.ichiran.gyo %}
+    <tr><td class="r">{{ loop.index + d.cursor[0] - 1 }}</td>
+      <td><a href="/caset/{{ no }}?{% for k, v in d.joken.items() %}{% if v %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}page={{ d.ichiran.page }}&amp;gyoban={{ loop.index + d.cursor[0] - 1 }}">選ぶ</a></td>
+      <td>{{ g.seiban_h }}</td><td>{{ g.kenmei }}</td><td>{{ g.jcyuna }}</td>
+      <td>{{ g.siyo1na }}</td><td>{{ g.siyo2na }}</td><td>{{ g.jyokna }}</td></tr>
+    {% endfor %}
+    {% for i in range(d.ichiran.aki) %}
+    <tr class="path"><td class="r">{{ d.ichiran.gyo|length + i + d.cursor[0] }}</td>
+      <td colspan="7">（製番が空白）</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top:8px">
+    <a class="hb" href="/caset/{{ no }}?{% for k, v in d.joken.items() %}{% if v %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}page={{ d.ichiran.page - 1 }}">ＰＦ１（↑）前ページ</a>
+    <a class="hb" href="/caset/{{ no }}?{% for k, v in d.joken.items() %}{% if v %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}page={{ d.ichiran.page + 1 }}">ＰＦ２（↓）次ページ</a>
+  </p>
+  <p class="path">{{ d.msg.MSG001 }}</p>
+  {% for ran, ban, chuki in d.cursor_err %}
+  <div class="banner ng">{{ ban }} {{ d.err.get(ban, '') }}（{{ chuki }}）</div>
+  {% endfor %}
+</div>
+
+{% if d.shousai %}
+<div class="card">
+  <div class="sec">物件検索詳細（Ｂ１１３１０Ｄ２）　{{ d.shousai.seiban_h }}</div>
+  <table class="t">
+    <tr><th>件名</th><td colspan="3">{{ d.shousai.kenmei }}</td>
+      <th>見積ナンバー</th><td>{{ d.shousai.mituno }}</td></tr>
+    <tr><th>仕様1</th><td>{{ d.shousai.siyou1 }} {{ d.shousai.siyo1na }}</td>
+      <th>仕様2</th><td>{{ d.shousai.siyou2 }} {{ d.shousai.siyo2na }}</td>
+      <th>認定品</th><td>{{ d.shousai.nintei }}</td></tr>
+    <tr><th>営業所名</th><td>{{ d.shousai.bsynam }}</td>
+      <th>担当者</th><td>{{ d.shousai.tannam }}</td>
+      <th>施主大分類</th><td>{{ d.shousai.sedina }}</td></tr>
+    <tr><th>施主</th><td>{{ d.shousai.sesyna }}</td>
+      <th>設計先</th><td>{{ d.shousai.skeina }}</td>
+      <th>建設業者</th><td>{{ d.shousai.kengna }}</td></tr>
+    <tr><th>受注先</th><td>{{ d.shousai.jcyuna }}</td>
+      <th>施工業者名</th><td>{{ d.shousai.dengna or d.shousai.dengcd }}</td>
+      <th>状態区分</th><td>{{ d.shousai.jyokna }}（{{ d.shousai.jyohzk }}）</td></tr>
+    <tr><th>送先名</th><td colspan="5">{{ d.shousai.okurim }}</td></tr>
+    <tr><th>送先住所</th><td colspan="3">{{ d.shousai.okrad1 }} {{ d.shousai.okrad2 }}</td>
+      <th>送先ＴＥＬ</th><td>{{ d.shousai.okrtel }}</td></tr>
+    <tr><th>受注予定金額</th><td class="r">{{ '{:,}'.format(d.shousai.jyotei) }}</td>
+      <th>受注率</th><td class="r">{{ d.shousai.jritu }}</td>
+      <th>売上金額</th><td class="r">{{ '{:,}'.format(d.shousai.urikin) }}</td></tr>
+  </table>
+  <p class="path">{{ d.msg.MSG002 }}</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">この画面のきまり（仕様書・ＣＬ原文より）</div>
+  <ul class="path">
+    <li>ＣＬ ＣＢ１Ｚ１３００ は <b>ＳＴＲＤＰＳＤ Ｂ１１３００ＵＳ</b>（ＤＰＳ＝対話型の抽出）で
+      ワークを作り、<b>ＳＥＴＩＳＦ</b> で索引付きの検索用ファイルにしてから
+      Ｂ１１３１０ＫＯ を呼びます。ＰＦ５（抽出へ）で戻ると抽出からやり直しです。</li>
+    <li>検索用ファイルは<b>レコード長56・キーは41桁目から6桁</b>。画面項目仕様の項目を並べると
+      件名N(20)=40＋製番X(6)＋受注先コードX(5)＋仕様1X(2)＋仕様2X(2)＋状態区分X(1)＝
+      ちょうど56桁で、<b>キーは製番</b>＝<b>製番順</b>に読むとわかります。</li>
+    <li><b>一覧は20明細ずつ</b>。ＰＦ１（↑）で1ページ目なら<b>ＥＲＲ００１</b>、
+      ＰＦ２（↓）で20明細目の製番が空白なら<b>ＥＲＲ００２</b>。
+      キー保存ファイルに<b>ページ数をキーにして先頭の製番</b>を持ち、戻るときに使います。</li>
+    <li>実行キーはシステムサブルーチン <b>'ＸＢＳＣＣＳＲＰ'</b> でカーソル位置を取り、
+      <b>{{ d.cursor[0] }}行≦カーソル位置≦{{ d.cursor[1] }}行</b>の外か、その行の製番が空白なら
+      <b>ＥＲＲ００３</b>。よければその製番を物件検索ファイルから読んで詳細画面へ。</li>
+    <li><b>受注売納表示／状態区分</b>は「'1' 又は '3' の時 '受注'、'2' の時 '完納'」。
+      <b>認定品</b>は認定フラグが '1' なら「あり」、それ以外は「なし」。
+      <b>施主大分類</b>は <b>'00'＋施主大分類コード</b>をキーに名称マスタを参照します。</li>
+    <li><b>実データ</b>：物件検索ファイル ＡＢＫＮＦＰ は<b>9,052件</b>（状態区分 1＝457件／2＝8,595件）、
+      認定フラグが立っているのは162件です。</li>
+  </ul>
+</div>
+{% endif %}
+
+{% if j.pgm == 'C10010KO' %}
+<div class="card">
+  <div class="sec">工程進捗照会一覧（Ｃ１００１０Ｄ１）</div>
+  <form method="get" action="/caset/{{ no }}">
+    <label>製番<input name="seiban" value="{{ d.ire.seiban or '' }}" size="8"></label>
+    <label>項目<input name="komoku" value="{{ d.ire.komoku or '' }}" size="5"></label>
+    <label>自プロフィール名（端末）
+      <select name="wsid"><option value="">（空白＝汎用レコード）</option>
+        {% for w in d.profile %}{% if w %}<option value="{{ w }}"{% if d.wsid == w %} selected{% endif %}>{{ w }}</option>{% endif %}{% endfor %}
+      </select></label>
+    <button class="hb">照会</button>
+  </form>
+  <p class="path" style="margin-top:6px">製番を入れて下さい。項目省略時は先頭より表示します。
+    練習用：{% for r in d.rei %}<a href="/caset/{{ no }}?seiban={{ r.seiban }}">{{ r.seiban }}</a>{% if not loop.last %}／{% endif %}{% endfor %}</p>
+  {% for ran, ban, chuki in d.shirabe.ayamari %}
+  <div class="banner ng">{{ ban }} {{ d.err.get(ban, '') }}（{{ ran }}）</div>
+  {% endfor %}
+  {% if d.shirabe.setup %}
+  <div class="banner">製番に <b>{{ d.ire.seiban }}</b> が入ったので
+    「{{ d.shirabe.setup[0] }}画面を呼び出します しばらくお待ち下さい：{{ d.shirabe.setup[1] }}」。
+    <br>{{ d.setup_chuki }}</div>
+  {% endif %}
+</div>
+
+{% if d.ichiran %}
+<div class="card">
+  <div class="sec">工程進捗照会コントロール（区分1＝一覧見出）
+    {% if d.ichiran.ctl.hanyou %}<span class="path">※ この端末の見出が無いので
+      <b>プロフィール空白の汎用レコード</b>を使いました</span>
+    {% else %}<span class="path">プロフィール「{{ d.ichiran.ctl.wsid or '（空白＝汎用）' }}」</span>{% endif %}</div>
+  <table class="t">
+    <tr><th>製番</th><td>{{ d.ichiran.atama.seiban }}</td>
+      <th>件名</th><td colspan="3">{{ d.ichiran.atama.kenmei }}</td></tr>
+    <tr><th>{{ d.ichiran.atama.siyo_midashi or '仕様' }}</th>
+      <td colspan="2">{{ d.ichiran.atama.siyo1na }} {{ d.ichiran.atama.siyo2na }}</td>
+      <th>{{ d.ichiran.atama.tan_midashi or '担当者' }}</th><td>{{ d.ichiran.atama.tannam }}</td>
+      <th>{{ d.ichiran.atama.lastnk_midashi or '最終納期' }}</th><td>{{ d.ichiran.atama.lastnk }}</td></tr>
+  </table>
+  <p class="path" style="margin-top:6px">
+    <b>白＝実績（完了実績日）／青＝指示（完了予定日）</b>。完了実績日が零のときは完了予定日を見ます。</p>
+  <table class="t" style="margin-top:6px">
+    <tr><th>項目</th><th>製品名</th>
+      {% for m in d.ichiran.midashi %}<th>{{ m.na }}<br><span class="path">{{ m.cd }}</span></th>{% endfor %}
+      <th>先出納期</th><th>完成納期</th><th>詳細</th></tr>
+    {% for g in d.ichiran.gyo %}
+    <tr><td class="r">{{ '%03d' % g.komoku }}</td><td>{{ g.seimei }}</td>
+      {% for x in g.hi %}<td class="r"{% if x.shiki == 'shiji' %} style="color:#1b6ac9"{% endif %}>{{ x.hi }}</td>{% endfor %}
+      <td class="r">{{ g.sakide }}</td><td class="r">{{ g.kannok }}</td>
+      <td><a href="/caset/{{ no }}?seiban={{ d.shirabe.seiban }}&amp;wsid={{ d.wsid }}&amp;skomoku={{ g.komoku }}&amp;mode=2">設計</a>／<a href="/caset/{{ no }}?seiban={{ d.shirabe.seiban }}&amp;wsid={{ d.wsid }}&amp;skomoku={{ g.komoku }}&amp;mode=3">生産</a></td></tr>
+    {% endfor %}
+  </table>
+  <p class="path">{{ d.ichiran.kazu }}項目。⇐：設計情報／⇒：生産情報（この画面では「設計」「生産」のリンク）。</p>
+</div>
+{% endif %}
+
+{% if d.shousai %}
+<div class="card">
+  <div class="sec">工程進捗照会詳細（Ｃ１００１０Ｄ２）　［{{ d.shousai.mode }}］
+    {{ d.shousai.seiban_h }}　項目 {{ '%03d' % d.shousai.komoku }}</div>
+  <table class="t">
+    <tr><th>製品名</th><td>{{ d.shousai.seimei }}</td>
+      <th>数量</th><td class="r">{{ d.shousai.suryo }}</td>
+      <th>金額</th><td class="r">{{ '{:,}'.format(d.shousai.kingaku) }}</td>
+      <th>内容数</th><td>{{ d.shousai.naisu }}</td></tr>
+    <tr><th>{{ d.shousai.kosu_midashi }}</th>
+      <td colspan="3">標準 {{ d.shousai.hyojun }}　実績 {{ d.shousai.jisseki }}</td>
+      <th>取消</th><td>{{ d.shousai.triday or '―' }}</td></tr>
+    <tr><th>受注計上</th><td class="r">{{ d.shousai.seijtd }}</td>
+      <th>出図計上</th><td class="r">{{ d.shousai.szuday }}</td>
+      <th>生産計上</th><td class="r">{{ d.shousai.seiday }}</td>
+      <th>売上計上</th><td class="r">{{ d.shousai.uriday }}</td></tr>
+    <tr><th>完成納期</th><td class="r">{{ d.shousai.kannok }}</td>
+      <th>ＢＯＸ納期</th><td class="r">{{ d.shousai.boxnok }}</td>
+      <th>ＣＨ納期</th><td class="r">{{ d.shousai.chnoki }}</td>
+      <th>ダクト納期</th><td class="r">{{ d.shousai.dctnok }}</td></tr>
+    <tr><th>内</th><td>{{ d.shousai.naimen }}</td>
+      <th>外</th><td>{{ d.shousai.gaimen }}</td>
+      <th>裏</th><td>{{ d.shousai.tobura }}</td>
+      <th>他／厚</th><td>{{ d.shousai.sonota }}／{{ d.shousai.makatu }}μ</td></tr>
+  </table>
+  <table class="t" style="margin-top:8px">
+    <tr><th>作業工程</th>
+      <th>{{ '保留月' if d.shousai.mode == '生産' else '指示変更回数' }}</th>
+      <th>{{ '保留日' if d.shousai.mode == '生産' else '実績変更回数' }}</th>
+      <th>着手指示日</th><th>完了指示日</th><th>着手実績日</th><th>完了実績日</th></tr>
+    {% for k in d.shousai.kotei %}
+    <tr><td>{{ k.na }} <span class="path">{{ k.cd }}</span></td>
+      <td class="r"{% if k.iro == '赤' %} style="color:#c00"{% elif k.iro == '黄' %} style="color:#b58900"{% endif %}>{{ k.ue }}</td>
+      <td class="r"{% if k.iro == '赤' %} style="color:#c00"{% elif k.iro == '黄' %} style="color:#b58900"{% endif %}>{{ k.shita }}</td>
+      <td class="r">{{ k.tyotei }}</td><td class="r">{{ k.kyotei }}</td>
+      <td class="r">{{ k.tjskbi }}</td><td class="r">{{ k.kjskbi }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="path">作業工程は工程進捗照会コントロールの
+    <b>区分{{ 3 if d.shousai.mode == '生産' else 2 }}（{{ d.shousai.mode }}見出）</b>から。
+    {% if d.shousai.ctl.hanyou %}（この端末の見出が無いので汎用レコード）{% endif %}
+    {% if d.shousai.mode == '生産' %}生産の保留は<b>保留フラグ1→赤・2→黄</b>で出します。{% endif %}</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">この画面のきまり（仕様書・ＣＬ原文より）</div>
+  <ul class="path">
+    <li><b>工程進捗照会コントロール ＣＣＴＬＭＰ</b> がこの画面の肝です。
+      キーは<b>①自プロフィール名（ＣＬより受け取る＝端末ごと）②コントロール区分
+      （1:一覧見出／2:設計見出／3:生産見出）</b>。
+      「インバリッドの時はプロフィールに空白をセットして参照する。
+      プロフィール空白のレコードは<b>汎用レコード</b>であり、端末で見出を設定して
+      いない場合に参照するレコードである。」</li>
+    <li><b>実データ</b>：ＣＣＴＬＭＰ は<b>34本</b>（区分1が23・区分2が9・区分3が2）で、
+      <b>プロフィール空白の汎用レコードが区分1・2・3 とも1本ずつ</b>あります。
+      上のプルダウンで端末を変えると見出が変わるのが見られます。</li>
+    <li><b>一覧</b>は作業実績ファイルを（製番・受注項目・作業コード）で引き、
+      <b>完了実績日が零なら完了予定日</b>を見ます。
+      表示色は<b>完了実績日⇒白（実績）／完了予定日⇒青（指示）</b>、年月日は<b>月／日の二桁</b>。
+      先出納期は受注（項目）のＢＯＸ・ＣＨ・ダクト納期の<b>最早納期</b>です。</li>
+    <li><b>詳細</b>の工数は原価項目ファイルから。
+      標準＝<b>設計:社内合計工数(1)／生産:社内組立工数(1)</b>、
+      実績＝<b>設計:社内合計(3)+(4)+社外合計(3)+(4)／生産:社内組立(3)+(4)+社外組立(3)+(4)</b>。</li>
+    <li>{{ d.setup_chuki }}</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}
