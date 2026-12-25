@@ -513,6 +513,16 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'A20315KP':
+            #   工程7（ＣＡ２Ｄ０３１０）／工程8（ＣＡ２Ｄ０３１２・部数指定）
+            rei = casetmod.A20315_rei(con)
+            moto = rei[0] if rei else {'bsyocd': '21', 'syubi': 0}
+            bsyocd = request.values.get('bsyocd') or moto['bsyocd']
+            syubi = request.values.get('syubi')
+            if syubi in (None, ''):
+                syubi = moto['syubi']
+            busu = request.values.get('busu') or 1
+            d = casetmod.A20315_hitotoori(con, bsyocd, syubi, busu)
         elif j['pgm'] == 'B11000KO':
             #   工程240 入金情報入力。
             ire = {'shori': request.values.get('shori') or '1',

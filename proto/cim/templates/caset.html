@@ -1869,4 +1869,80 @@
 </div>
 {% endif %}
 
+{% if j.pgm == 'A20315KP' %}
+<div class="card">
+  <div class="sec">出力の指示（ＣＬ ＣＡ２Ｄ０３１０／ＣＡ２Ｄ０３１２ のパラメタ）</div>
+  <form method="get" action="/caset/{{ no }}">
+    <label>出力対象部所（2桁）<input name="bsyocd" value="{{ d.bsyocd }}" size="3"></label>
+    <label>出力日（6桁）<input name="syubi" value="{{ d.syubi }}" size="8"></label>
+    {% if no == 8 %}<label>印刷部数（1〜10）<input name="busu" value="{{ d.busu }}" size="3"></label>{% endif %}
+    <button class="hb">出す</button>
+  </form>
+  <p class="path" style="margin-top:6px">練習用（件数の多い部所・出力日）：
+    {% for r in d.rei %}<a href="/caset/{{ no }}?bsyocd={{ r.bsyocd }}&amp;syubi={{ r.syubi }}">{{ r.bsyocd }}／{{ r.syubi }}（{{ r.kazu }}件）</a>{% if not loop.last %}／{% endif %}{% endfor %}
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">帳票 {{ d.cho.na }}　{{ d.cho.midashi }}{% if no == 8 %}（{{ d.busu }}部）{% endif %}</div>
+  <pre style="font-family:monospace;font-size:12px;line-height:1.5;overflow-x:auto">{{ d.cho.na }}{{ ' ' * 36 }}作成日：{{ d.cho.hiduke }}{{ ' ' * 6 }}PAGE: {{ '%4d' % d.cho.page }}
+  支店・営業所名（{{ d.cho.bsynam }}）  ≫≪ {{ d.cho.midashi }} ≫≪　（金額単位は千円）
+  出力対象日：{{ d.cho.taisho_hi }}
+見積№　 件名{{ ' ' * 26 }}見積金額　受注予定金額 見積率 依 頼 先
+{% for m in d.cho.meisai %}{{ '%-8s' % m.mituno }} {{ '%-20s' % m.kenmei }} {{ '{:>13,}'.format(m.mitkin // 1000) }} {{ '{:>11,}'.format(m.jyotei // 1000) }} {{ '%4d' % m.mitrit }}  {% for i in m.irai %}{{ i }}{% if not loop.last %} {% endif %}{% endfor %}
+{% endfor %}{{ ' ' * 9 }}百万円以下 {{ '%5d' % d.cho.shita_kensu }} 件{{ ' ' * 4 }}{{ '{:>13,}'.format(d.cho.shita_mitkin // 1000) }} {{ '{:>11,}'.format(d.cho.shita_jyotei // 1000) }}
+{{ ' ' * 9 }}【合計】　 {{ '%5d' % d.cho.kensu }} 件{{ ' ' * 4 }}{{ '{:>13,}'.format(d.cho.mitkin_kei // 1000) }} {{ '{:>11,}'.format(d.cho.jyotei_kei // 1000) }}</pre>
+  <p class="path">部所 {{ d.cho.bsyocd }} の範囲＝{{ d.cho.hani[0] }}〜{{ d.cho.hani[1] }}。
+    金額は<b>千円未満を切り捨て</b>て、帳票の見出しどおり<b>千円単位</b>で出しています。
+    依頼先欄は 修正履歴94.01.18 の
+    〔依頼先名〕〔他ＸＸ社〕〔施主〕〔設計事務所〕〔建設業者〕の5枠です。</p>
+</div>
+
+<div class="card">
+  <div class="sec">中間ファイル Ａ２０３１０Ｓ１（ＮＩＰＨＮ１ＣＦ が作り、ＳＯＲＴ したもの）</div>
+  <table class="t">
+    <tr><th>見積№</th><th>件名</th><th class="r">見積金額</th><th class="r">受注予定金額</th>
+      <th class="r">見積率</th><th>部所</th><th>係</th><th>依頼先</th><th>施主</th>
+      <th>設計事務所</th><th>建設業者</th></tr>
+    {% for g in d.chukan %}
+    <tr><td>{{ g.mituno }}</td><td>{{ g.kenmei }}</td>
+      <td class="r">{{ '{:,}'.format(g.mitkin) }}</td>
+      <td class="r">{{ '{:,}'.format(g.jyotei) }}</td>
+      <td class="r">{{ g.mitrit }}</td>
+      <td>{{ g.crtbsy }}{% if g.crtbsy != g.moto_bsy %}<span class="path">（元 {{ g.moto_bsy }}）</span>{% endif %}</td>
+      <td>{{ g.crtkkr }}</td><td>{{ g.iraim }}</td><td>{{ g.sesyum }}</td>
+      <td>{{ g.sekeim }}</td><td>{{ g.kenset }}</td></tr>
+    {% endfor %}
+  </table>
+  {% if not d.chukan %}<p class="path">この部所・出力日に当てはまる物件はありません。</p>{% endif %}
+</div>
+
+<div class="card">
+  <div class="sec">この帳票のきまり（ＣＯＢＯＬ原文・ＣＬ原文・仕様書より）</div>
+  <ul class="path">
+    <li><b>この工程はＣＯＢＯＬ原文もＣＬ原文もあります</b>（ＮＩＰＨＮ１ＣＦ．ＣＯＢ／
+      ＣＡ２Ｄ０３１０．ＣＬ／ＣＡ２Ｄ０３１２．ＣＬ）。仕様書だけでなく原文に合わせました。</li>
+    <li><b>拾う条件</b>＝情報物件データ（鑑）の<b>削除フラグ・不注区分・概算区分が
+      すべてＳＰＡＣＥ</b>で、<b>発行日＝出力日</b>のもの。
+      出力日（6桁）には<b>2000を足して西暦8桁</b>にします（原文に +19000000 の分岐はありません）。</li>
+    <li><b>部所の範囲</b>は原文どおり <b>'10'→11〜19</b>、<b>'20'→21〜29</b>、
+      それ以外はその部所だけ。</li>
+    <li><b>集約部所変換マスタ ＡＳＢＨＭＬ１</b>（2012.05.09 追加）を
+      （部所コード＋担当者係コード）で引き、あれば<b>集約部所コード</b>、
+      無ければそのままの部所コードを使って範囲判定します。
+      実データでは7本の変換があり、例えば<b>見積52540021（部所25・係04）は
+      部所21として出ます</b>（部所25では出ません）。</li>
+    <li><b>受注予定金額</b>＝未受注予定（配電盤＋制御盤＋分電盤＋その他）
+      ＋受注予定（配電盤＋制御盤＋分電盤＋その他）。
+      <b>見積金額</b>は鑑の<b>見積総額(1)</b>。</li>
+    <li><b>並び</b>はＣＬのＳＯＲＴどおり<b>部所コード昇順・見積金額降順</b>
+      （仕様書の前提条件「明細データが見積金額の大きい順にＳＯＲＴがかけられている事」）。</li>
+    <li><b>支店・営業所名</b>は組織マスタを<b>部所コード＋'00'</b>をキーに引いた部所名
+      （処理定義「部所名の出力について」93.04.07）。</li>
+    <li>工程8（ＣＡ２Ｄ０３１２）は<b>同じものを部数ぶん印刷するだけ</b>で、
+      集計も並びも工程7 と変わりません。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

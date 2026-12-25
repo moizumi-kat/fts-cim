@@ -1565,7 +1565,92 @@ def main():
          _mo(caset.B11000_kami(con, '929038')['NYUFLG']),
          _mo(moto240['NYUFLG']))
 
-    print('■ 18 工程との結びつき')
+    print('■ 18 A20315KP 見積状況日報出力 … 工程7（／工程8 部数指定版）')
+    #   この工程はＣＯＢＯＬ原文（NIPHN1CF.COB）・ＣＬ原文（CA2D0310/0312.CL）が
+    #   あるので、仕様書だけでなく原文どおりかを確かめる。
+    miru("部所の範囲 '10'", caset.A20315_hani('10'), ('11', '19'))
+    miru("部所の範囲 '20'", caset.A20315_hani('20'), ('21', '29'))
+    miru("部所の範囲 '12'（ふつうの部所）", caset.A20315_hani('12'),
+         ('12', '12'))
+    miru('出力日6桁に2000を足して西暦8桁', caset.A20315_taisho_hi(261225),
+         20261225)
+    miru('　〃 西暦8桁で渡したらそのまま',
+         caset.A20315_taisho_hi(20261225), 20261225)
+    miru('　〃 0は0', caset.A20315_taisho_hi(0), 0)
+    miru('千円未満を切り捨て', caset._a20315_sen(1234567), 1234000)
+    miru('　〃 ちょうどはそのまま', caset._a20315_sen(1234000), 1234000)
+    miru('集約部所変換マスタ ＡＳＢＨＭＰ の本数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('ASBHMP'))['n']), 7)
+    miru("支店・営業所名は部所コード＋'00' で引く（21）",
+         caset.A20315_bsynam(con, '21'), '東京支店')
+    miru('　〃 （29）', caset.A20315_bsynam(con, '29'), '関西支店')
+    miru('　〃 （10 東北支社）', caset.A20315_bsynam(con, '10'), '東北支社')
+
+    #   集約部所変換が効いているか（部所25・係04 → 集約部所21）
+    g78a = caset.NIPHN1CF(con, '21', 140306)
+    miru('部所21・出力日140306 で拾えた件数', len(g78a), 1)
+    miru('　〃 見積Ｎｏ', g78a[0]['mituno'] if g78a else '', '52540021')
+    miru('　〃 もとの部所コード', g78a[0]['moto_bsy'] if g78a else '', '25')
+    miru('　〃 集約後の部所コード', g78a[0]['crtbsy'] if g78a else '', '21')
+    miru('部所25で出すと出てこない（集約先へ移ったので）',
+         len(caset.NIPHN1CF(con, '25', 140306)), 0)
+
+    #   抽出条件（削除・不注・概算がすべてＳＰＡＣＥ／発行日＝出力日）
+    miru('鑑で 削除・不注・概算がすべて空のもの', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = ''"
+        " AND TRIM(%s) = '' AND TRIM(%s) = ''"
+        % (Q('AJBGFP'), Q('DELFLG'), Q('HTYKBN'), Q('GAIKBN')))['n']),
+        12940)
+    g78 = caset.NIPHN1CF(con, '29', 230803)
+    miru('部所29・出力日230803 の件数', len(g78), 23)
+    miru('　〃 発行日が全部 20230803', sorted(set(
+        _su(cimdb.q1(con, 'SELECT %s AS h FROM %s WHERE TRIM(%s) = ?'
+                     % (Q('HAKOHI'), Q('AJBGFP'), Q('MITUNO')),
+                     (x['mituno'],))['h']) for x in g78)), [20230803])
+
+    #   ＳＯＲＴ（部所コード昇順・見積金額降順）
+    s78 = caset.A20315_sort(caset.NIPHN1CF(con, '20', 260423))
+    miru('部所20（21〜29）の件数', len(s78), 30)
+    miru('部所コードは昇順',
+         [x['crtbsy'] for x in s78] == sorted(x['crtbsy'] for x in s78), True)
+    miru('同じ部所の中で見積金額は降順', all(
+        s78[i]['mitkin'] >= s78[i + 1]['mitkin']
+        for i in range(len(s78) - 1)
+        if s78[i]['crtbsy'] == s78[i + 1]['crtbsy']), True)
+
+    #   帳票の集計
+    c78 = caset.A20315KP(con, '29', 230803)
+    miru('帳票の件数', c78['kensu'], 23)
+    miru('見積金額合計（千円未満切り捨て）', c78['mitkin_kei'], 29099710000)
+    miru('受注予定金額合計', c78['jyotei_kei'], 2536770000)
+    miru('100万円以下の件数', c78['shita_kensu'], 1)
+    miru('100万円以下の見積金計', c78['shita_mitkin'], 104000)
+    miru('100万円以下は見積金額が100万円以下だけ', all(
+        x['mitkin'] <= caset.A20315_HYAKUMAN
+        for x in caset.NIPHN1CF(con, '29', 230803)
+        if x['mitkin'] <= caset.A20315_HYAKUMAN), True)
+    miru('件名は先頭20桁', all(len(m['kenmei']) <= 20
+                             for m in c78['meisai']), True)
+    miru('依頼先欄は5枠（94.01.18 の修正）',
+         len(c78['meisai'][0]['irai']) if c78['meisai'] else 0, 5)
+    miru('支店・営業所名', c78['bsynam'], '関西支店')
+    miru('出力対象日', c78['taisho_hi'], 20230803)
+
+    #   工程8（部数指定版）は中身が同じ
+    h78 = caset.A20315_hitotoori(con, '29', 230803, 3)
+    miru('工程8 の部数', h78['busu'], 3)
+    miru('工程8 の中身は工程7 と同じ（件数）', h78['cho']['kensu'],
+         c78['kensu'])
+    miru('工程8 の中身は工程7 と同じ（見積金額合計）',
+         h78['cho']['mitkin_kei'], c78['mitkin_kei'])
+    miru('部数は1〜10に収める（0→1）',
+         caset.A20315_hitotoori(con, '29', 230803, 0)['busu'], 1)
+    miru('　〃 （99→10）',
+         caset.A20315_hitotoori(con, '29', 230803, 99)['busu'], 10)
+
+    print('■ 19 工程との結びつき')
+    miru('工程7 は A20315KP', caset.KOUTEI[7]['pgm'], 'A20315KP')
+    miru('工程8 も A20315KP', caset.KOUTEI[8]['pgm'], 'A20315KP')
     miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
     miru('工程240 は B11000KO', caset.KOUTEI[240]['pgm'], 'B11000KO')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')

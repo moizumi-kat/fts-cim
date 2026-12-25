@@ -158,6 +158,25 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    7: dict(pgm='A20315KP', nm='見積日報出力',
+            shurui='chouhyou',
+            setsu='情報物件データ（鑑）から、指定した部所・出力日の物件を拾って'
+                  '見積状況日報を出す。ＣＬ ＣＡ２Ｄ０３１０ が '
+                  'ＮＩＰＨＮ１ＣＦ（集約部所対応・2012.05.09）で中間ファイルを'
+                  '作り、部所コード昇順・見積金額降順にＳＯＲＴしてから'
+                  'Ａ２０３１５ＫＰ が印字する。金額は千円未満を切り捨て、'
+                  '見積金額が100万円以下のものの小計と、全体の合計を出す。',
+            moto='C1SS11 プログラム概要定義／修正履歴台帳94.01.18／'
+                 'C1PS11 ＣＡＰＥユニット定義／C1PS13 プログラム処理定義'
+                 '（＋「部所名の出力について」93.04.07）／'
+                 'B2UI12 帳票レイアウト（A20315P1）／B1SA14 項目定義表／'
+                 '**ＣＯＢＯＬ原文 NIPHN1CF.COB・ＣＬ原文 CA2D0310.CL**'),
+    8: dict(pgm='A20315KP', nm='ＣＩＭ帳票一括出力処理【手】',
+            shurui='chouhyou',
+            setsu='工程7 と同じ見積状況日報を、**印刷部数（1〜10）を指定して**'
+                  '出す版（ＣＬ ＣＡ２Ｄ０３１２）。中身はまったく同じものを'
+                  '部数ぶん印刷するだけで、集計も並びも工程7 と変わらない。',
+            moto='工程7 と同じ冊子（A20315KP）／**ＣＬ原文 CA2D0312.CL**'),
     240: dict(pgm='B11000KO', nm='入金情報入力',
               shurui='nyuryoku',
               setsu='画面から製番を入力し、受注ファイル（鑑）の入金日・'
@@ -6057,3 +6076,226 @@ def B11000_gamen(con, ire=None, kyou=None):
     seiban = _mo(ire.get('seiban'))
     d['kami'] = B11000_kami(con, seiban) if seiban else None
     return d
+
+
+# ================================================================
+#  A20315KP  見積状況日報出力 … 工程7（／工程8＝部数指定版）
+# ================================================================
+#   冊子7ページ（C1SS11 概要／修正履歴台帳94.01.18／C1PS11 ＣＡＰＥユニット定義／
+#   C1PS13 処理定義＋「部所名の出力について」93.04.07／B2UI12 帳票レイアウト
+#   A20315P1／B1SA14 項目定義表）。
+#   **この工程はＣＯＢＯＬ原文もＣＬ原文もある**ので、そちらに合わせて写した。
+#     工程7 … ＣＬ ＣＡ２Ｄ０３１０（パラメタ 出力対象部所2桁・出力日6桁）
+#     工程8 … ＣＬ ＣＡ２Ｄ０３１２（同じ＋印刷部数1〜10。中身は同じものを部数ぶん）
+#
+#   ■ ＣＬの手順（ＣＡ２Ｄ０３１０）
+#     STEP1 中間ファイル Ａ２０３１０Ｓ１（レコード長120）を作る
+#     STEP3 ＮＩＰＨＮ１ＣＦ（2012.05.09 集約部所対応。もとは Ａ２０３１０ＫＢ）
+#           が情報物件データ鑑から中間ファイルを作る
+#     STEP4 ＳＯＲＴ　KEY=75桁目2桁 昇順（部所コード）／
+#                     KEY1=49桁目12桁 降順（見積金額）
+#           ＝仕様書の前提条件「明細データが見積金額の大きい順にＳＯＲＴが
+#             かけられている事」はここで満たされる
+#     STEP5 Ａ２０３１５ＫＰ が帳票を出す
+#
+#   ■ ＮＩＰＨＮ１ＣＦ（原文どおり）
+#     ・出力日（6桁）に **2000を足して西暦8桁** にする（＋19000000 の分岐は無い）
+#     ・部所の範囲：BUSYOCD が '10' なら 11〜19、'20' なら 21〜29、
+#       それ以外は その部所だけ
+#     ・情報物件データ鑑を順に読み、**削除フラグ・不注区分・概算区分が
+#       すべてＳＰＡＣＥ**で、**発行日＝出力日**のものだけを拾う
+#     ・集約部所変換マスタ ＡＳＢＨＭＬ１ を（部所コード＋担当者係コード）で引き、
+#       あれば集約部所コード、無ければそのままの部所コードを使う。
+#       その部所コードが範囲の外なら飛ばす
+#     ・中間レコード：見積ナンバー／件名１／**見積総額(1)**／
+#       受注予定金額＝未受注予定（配電盤＋制御盤＋分電盤＋その他）
+#                     ＋受注予定（配電盤＋制御盤＋分電盤＋その他）／
+#       見積率／集約部所コード／担当者係コード／
+#       施主名・設計事務所・建設業者名・依頼先名＝取引先マスタの**取引略名**
+#
+#   ■ Ａ２０３１５ＫＰ（帳票）
+#     ・支店・営業所名＝組織マスタを **部所コード＋'00'** をキーに引いた部所名
+#       （93.04.07「部所名の出力について」）
+#     ・見積金額・受注予定金額とその合計は**千円未満を切り捨て**て出す
+#       （帳票の見出しも「（金額単位は千円）」）
+#     ・制御脚書2＝見積金額が**100万円以下**の件数・見積金計・受注金計
+#     ・制御脚書1＝【合計】件数・見積金額合計・受注予定金額合計
+#     ・修正履歴94.01.18（ＦＴＨ：国安）
+#       「複数依頼先名の出力を"他ＸＸ社"とし、空いたスペースに施主、
+#         設計事務所、建設業者名を出力する。部所指定で出力した場合、
+#         総合計（部所計）を出力する。」
+#       → 中間ファイルに施主名・設計事務所・建設業者名・他依頼先数が
+#         あるのはこのため。依頼先欄は
+#         〔依頼先名〕〔他ＸＸ社〕〔施主〕〔設計事務所〕〔建設業者〕の5枠。
+A20315_CHUKAN = 'A20310S1'      # 中間ファイル（作業用。試作では書かない）
+A20315_KAMI = 'AJBGFP'          # 情報物件データ鑑 ＡＪＢＧＦＬ１
+A20315_SBHMAS = 'ASBHMP'        # 集約部所変換マスタ ＡＳＢＨＭＬ１
+A20315_SOSMAS = 'ASOSMP'        # 組織マスタ ＡＳＯＳＭＬ１
+A20315_TORMAS = 'ATORMP'        # 取引先マスタ ＡＴＯＲＭＬ１
+A20315_HYAKUMAN = 1000000       # 「１００万円以下」の境目
+A20315_SENYEN = 1000            # 千円未満は切り捨て
+A20315_HANI = {'10': ('11', '19'), '20': ('21', '29')}   # 原文の分岐
+A20315_BUSU = (1, 10)           # 工程8 の印刷部数（1〜10）
+
+
+def A20315_hani(bsyocd):
+    """部所の範囲。'10'→11〜19、'20'→21〜29、それ以外はその部所だけ。"""
+    cd = _mo(bsyocd)
+    return A20315_HANI.get(cd, (cd, cd))
+
+
+def A20315_taisho_hi(syubi):
+    """出力日（6桁）に 2000 を足して西暦8桁にする（ＮＩＰＨＮ１ＣＦ 原文）。"""
+    n = _su(syubi)
+    if n == 0:
+        return 0
+    if n >= 10000000:          # すでに西暦8桁で渡された時はそのまま
+        return n
+    return n + 20000000
+
+
+def A20315_bsynam(con, bsyocd):
+    """組織マスタを **部所コード＋'00'** で引いた部所名（93.04.07 の註）。"""
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT %s AS na FROM %s'
+                 ' WHERE TRIM(%s) = ? AND TRIM(%s) = ?'
+                 % (Q('BSYNAM'), Q(A20315_SOSMAS), Q('BSYOCD'), Q('TANCD')),
+                 (_mo(bsyocd), '00'))
+    return _mo(r['na']) if r else ''
+
+
+def _a20315_ryakuna(hyo, cd):
+    """取引先マスタの取引略名。無ければＳＰＡＣＥ（原文の INVALID 分岐）。"""
+    return hyo.get(_mo(cd), '')
+
+
+def A20315_torihiki_hyo(con):
+    """取引先マスタを一度に読んで コード→取引略名 の辞書にする。"""
+    Q = cimdb.Q
+    d = {}
+    for r in cimdb.q(con, 'SELECT %s AS cd, %s AS na FROM %s'
+                     % (Q('TORICD'), Q('TORNAR'), Q(A20315_TORMAS))):
+        d[_mo(r['cd'])] = _mo(r['na'])
+    return d
+
+
+def A20315_sbh_hyo(con):
+    """集約部所変換マスタを（部所コード, 担当者係コード）→集約部所コード に。"""
+    Q = cimdb.Q
+    d = {}
+    for r in cimdb.q(con, 'SELECT %s AS b, %s AS t, %s AS s FROM %s'
+                     % (Q('BSYOCD'), Q('TANCD'), Q('SBSYCD'),
+                        Q(A20315_SBHMAS))):
+        d[(_mo(r['b']), _mo(r['t']))] = _mo(r['s'])
+    return d
+
+
+def NIPHN1CF(con, bsyocd, syubi):
+    """中間ファイル Ａ２０３１０Ｓ１ を作る（ＣＯＢＯＬ原文どおり）。
+
+       返りは中間レコードの一覧。**ファイルには書かない**（試作なので）。
+    """
+    Q = cimdb.Q
+    kaishi, syurou = A20315_hani(bsyocd)
+    hi = A20315_taisho_hi(syubi)
+    sbh = A20315_sbh_hyo(con)
+    tori = A20315_torihiki_hyo(con)
+    out = []
+    #   抽出条件：削除フラグ・不注区分・概算区分がすべてＳＰＡＣＥ、
+    #             かつ 発行日＝出力日
+    sql = ("SELECT * FROM %s WHERE TRIM(%s) = '' AND TRIM(%s) = ''"
+           " AND TRIM(%s) = '' AND %s = ? ORDER BY %s"
+           % (Q(A20315_KAMI), Q('DELFLG'), Q('HTYKBN'), Q('GAIKBN'),
+              Q('HAKOHI'), Q('MITUNO')))
+    for r in cimdb.q(con, sql, (hi,)):
+        bsy = _mo(r['CRTBSY'])
+        tan = _mo(r['CRTKKR'])
+        cd = sbh.get((bsy, tan), bsy)       # 変換マスタに無ければそのまま
+        if cd < kaishi or cd > syurou:
+            continue
+        jukin = (_su(r['MHAIJU']) + _su(r['MSEIJU']) + _su(r['MBUNJU'])
+                 + _su(r['MHOKJU']) + _su(r['JHAIJU']) + _su(r['JSEIJU'])
+                 + _su(r['JBUNJU']) + _su(r['JHOKJU']))
+        out.append({
+            'mituno': _mo(r['MITUNO']), 'kenmei': _mo(r['KENME1']),
+            'mitkin': _su(r['MITGAK_1']), 'jyotei': jukin,
+            'mitrit': _su(r['MITRIT']), 'crtbsy': cd, 'crtkkr': tan,
+            'moto_bsy': bsy,
+            'sesyum': _a20315_ryakuna(tori, r['SESYCD']),
+            'sekeim': _a20315_ryakuna(tori, r['SEKECD']),
+            'kenset': _a20315_ryakuna(tori, r['KENGCD']),
+            'iraim': _a20315_ryakuna(tori, r['IRAICD']),
+            'iraisu': 0})
+    return out
+
+
+def A20315_sort(gyo):
+    """ＣＬ STEP4 のＳＯＲＴ。部所コード 昇順、見積金額 降順。"""
+    return sorted(gyo, key=lambda g: (g['crtbsy'], -g['mitkin']))
+
+
+def _a20315_sen(v):
+    """千円未満を切り捨てる（帳票は金額単位が千円）。"""
+    return (_su(v) // A20315_SENYEN) * A20315_SENYEN
+
+
+def A20315KP(con, bsyocd, syubi, gyo=None, kyou=None):
+    """見積状況日報（帳票 Ａ２０３１５Ｐ１）。"""
+    hi, ji = _nichiji(kyou)
+    if gyo is None:
+        gyo = A20315_sort(NIPHN1CF(con, bsyocd, syubi))
+    meisai = []
+    for g in gyo:
+        meisai.append({
+            'mituno': g['mituno'], 'kenmei': g['kenmei'][:20],
+            'mitkin': _a20315_sen(g['mitkin']),
+            'jyotei': _a20315_sen(g['jyotei']),
+            'mitrit': g['mitrit'], 'crtbsy': g['crtbsy'],
+            #   修正履歴94.01.18 の依頼先欄（5枠）
+            'irai': [g['iraim'],
+                     ('他%d社' % g['iraisu']) if _su(g['iraisu']) else '',
+                     g['sesyum'], g['sekeim'], g['kenset']]})
+    #   制御脚書2（見積金額が100万円以下）
+    shita = [g for g in gyo if _su(g['mitkin']) <= A20315_HYAKUMAN]
+    #   制御脚書1（合計＝$総計）
+    return {
+        'na': 'Ａ２０３１５Ｐ１', 'midashi': '見積状況日報',
+        'hiduke': hi, 'jikan': ji, 'page': 1,
+        'bsyocd': _mo(bsyocd), 'bsynam': A20315_bsynam(con, bsyocd),
+        'hani': A20315_hani(bsyocd),
+        'taisho_hi': A20315_taisho_hi(syubi), 'syubi': _su(syubi),
+        'meisai': meisai,
+        'shita_kensu': len(shita),
+        'shita_mitkin': _a20315_sen(sum(_su(g['mitkin']) for g in shita)),
+        'shita_jyotei': _a20315_sen(sum(_su(g['jyotei']) for g in shita)),
+        'kensu': len(gyo),
+        'mitkin_kei': _a20315_sen(sum(_su(g['mitkin']) for g in gyo)),
+        'jyotei_kei': _a20315_sen(sum(_su(g['jyotei']) for g in gyo)),
+    }
+
+
+def A20315_rei(con, kazu=10):
+    """画面の練習用に、出力できる（発行日に鑑がある）部所と日付をいくつか。"""
+    Q = cimdb.Q
+    sql = ('SELECT %s AS bsy, %s AS hi, COUNT(*) AS n FROM %s'
+           " WHERE TRIM(%s) = '' AND TRIM(%s) = '' AND TRIM(%s) = ''"
+           ' AND %s <> 0 GROUP BY %s, %s ORDER BY COUNT(*) DESC, %s DESC'
+           % (Q('CRTBSY'), Q('HAKOHI'), Q(A20315_KAMI), Q('DELFLG'),
+              Q('HTYKBN'), Q('GAIKBN'), Q('HAKOHI'), Q('CRTBSY'),
+              Q('HAKOHI'), Q('HAKOHI')))
+    out = []
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu)):
+        hi = _su(r['hi'])
+        out.append({'bsyocd': _mo(r['bsy']), 'hakohi': hi,
+                    'syubi': hi - 20000000 if hi > 20000000 else hi,
+                    'kazu': _su(r['n'])})
+    return out
+
+
+def A20315_hitotoori(con, bsyocd='12', syubi=0, busu=1, kyou=None):
+    """工程7／工程8 を通しで。busu は工程8 の印刷部数（1〜10）。"""
+    busu = max(A20315_BUSU[0], min(A20315_BUSU[1], _su(busu) or 1))
+    gyo = A20315_sort(NIPHN1CF(con, bsyocd, syubi))
+    return {'bsyocd': _mo(bsyocd), 'syubi': _su(syubi), 'busu': busu,
+            'chukan': gyo, 'rei': A20315_rei(con),
+            'cho': A20315KP(con, bsyocd, syubi, gyo, kyou)}
