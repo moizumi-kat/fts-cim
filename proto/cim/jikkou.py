@@ -756,7 +756,7 @@ def _ire_na(ire, iri):
     return {'ire': out, 'kara': kara}
 
 
-def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
+def ugokasu(na, ire=None, byou=25, kakikomu=False, kai=None):
     """プログラム1本を動かして、画面と止まった場所を返す。
 
        ■ 時間切れの見張りと、つなぎ先の置き場所
@@ -778,6 +778,7 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
 
     def _honbun():
         con = cimdb.connect()
+        hako['con'] = con          # 時間切れのとき、外から閉じて止めるため
         try:
             # 取引の開始。ＳＱＬ Ｓｖ では不要なので db に任せる。
             try:
@@ -793,6 +794,8 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
             p = cls(con=con, db=cimdb, kyou=None,
                     sousa=Sousa(ire, kai=(k2 or 9), iri=gamen_iri(na)))
             p.gamen_tome = k2         # 画面がこの枚数書かれたら止める
+            # 画面の入力待ちで回り続けないように（`_machi_yomu` の註を参照）
+            p.gamen_machi_tome = True
             if ire:
                 # 変換したプログラムは `vld`（Sousa）を通らず、Pgm の
                 #   ファイル層（`_machi_yomu`）で画面を読み返す。
@@ -822,7 +825,9 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
                                  else 'EXIT PROGRAM'))
         except Yameta:
             hako['tomatta'] = ('%d秒で終わらないので、やめました'
-                               '（入力待ちの作りかもしれません）' % byou)
+                               '（画面の入力待ちかもしれません。'
+                               '上の「画面に条件を入れて動かす」から'
+                               '条件を入れてみてください）' % byou)
         except BaseException as e:            # noqa: BLE001
             # メッセージは切らない（原因は後ろに書いてあることが多い。
             #   2026-12-09 に取り込み側で実害が出た）
@@ -850,9 +855,49 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
         if p0 is not None:
             p0.yamete = True
         th.join(3)                       # 抜けるのを少しだけ待つ
+        if th.is_alive():
+            # ■ **つなぎを閉じて、むりやり止める**（2026-12-25 実測）
+            #   `yamete` は段落の呼び出しごとに見るので、段落1つの中で
+            #   回り続けるもの（生成した `while` の中）には効かない。
+            #   そのままだと daemon スレッドが **ＣＰＵを 100% 使い続け**、
+            #   あとから開いた工程まで遅くなる（サーバの %CPU を実測）。
+            #   405工程の測定が 58本目から**まったく進まなくなった**のが
+            #   これ。つなぎを閉じれば、次にＳＱＬを出したところで
+            #   例外になって抜ける。
+            try:
+                hako['con'].close()
+            except Exception:
+                pass
+            th.join(2)
+        if th.is_alive():
+            # ■ **それでも止まらないものは、例外を投げ込んで止める**
+            #   （2026-12-25 実測）
+            #   ＳＱＬを出さずにＣＰＵだけ回しているものは、つなぎを
+            #   閉じても抜けない。実際に 405工程の測定が **58本目から
+            #   まったく進まなくなり**、サーバは %CPU 98・スレッド3 だった。
+            #   きれいな状態で測り直すと、止まって見えた `/caset/59` は
+            #   **5.1秒**で返る＝遅いのではなく、暴走スレッドに
+            #   ＣＰＵ（ＧＩＬ）を取られていただけ。
+            #   Python が用意している唯一の手が `PyThreadState_SetAsyncExc`。
+            #   乱暴だが、試作の「試しに動かす」は**後に何も残さない**ことが
+            #   先（書き込みはどのみち ROLLBACK）。
+            try:
+                import ctypes
+                ctypes.pythonapi.PyThreadState_SetAsyncExc(
+                    ctypes.c_ulong(th.ident), ctypes.py_object(Yameta))
+                th.join(2)
+            except Exception:
+                pass
         kekka['tomatta'] = ('%d秒で終わりませんでした'
-                            '（入力待ちの作りかもしれません）' % byou)
-        return kekka
+                            '（画面の入力待ちかもしれません。'
+                            '上の「画面に条件を入れて動かす」から'
+                            '条件を入れてみてください）' % byou)
+        # ★**ここで返さない**（2026-12-25）
+        #   以前は時間切れのときだけ、下の「画面に書かれたものを切り分ける」
+        #   を通らずに返していた。そのため**途中まで書けていた画面や帳票を
+        #   捨てて**いた。時間切れでも、書けたところまでは見せるほうがよい。
+        #   （`IF X = SPACES` を直したら、条件なしで奥まで進む工程が増えて
+        #     時間切れも増えた。そのとき画面まで消えるのは具合が悪い。）
     kekka['tomatta'] = hako.get('tomatta')
     kekka['ato'] = hako.get('ato')
     kekka['dekita'] = hako.get('dekita')

@@ -208,6 +208,11 @@ class Moji(str):
         if not isinstance(hoka, str) or hoka[:1] != '\x00':
             return None
         n = len(self)
+        if n == 0:
+            # 長さ0の値は、どの印とも「等しい」ことになってしまう
+            #   （空白とも ＬＯＷ－ＶＡＬＵＥ とも等しい＝矛盾）。
+            #   ほどかずに従来どおり比べる（安全側）。
+            return None
         if hoka == SPACE:
             return ' ' * n
         if hoka == HIKUI:
@@ -1132,6 +1137,26 @@ class Pgm:
             return None
         nami = self.machi.get(f) or []
         if not nami:
+            # ★画面の入力待ちは、そう言って止める（2026-12-25）
+            #   いちど書いたファイル（＝画面）をもう一度読むのに待ち行列が
+            #   空なのは、現行なら**人が打つのを待っている**ところ。
+            #   試作では打つ人がいないので ＡＴ ＥＮＤ を返していたが、
+            #   原文がそれを「もう一度出し直す」と受け取って同じところを
+            #   回り、**60秒の打ち切り**になる工程があった
+            #   （`IF X = SPACES` を直した 2026-12-25 に 24工程中4本で発生。
+            #     直す前はこの枝へ入らなかったので表に出ていなかった）。
+            #   打ち切りを待つより「入力待ちです」と出すほうが早くて正しい。
+            #   `gamen_machi_tome` は `/ugokasu/`（試しに動かす）だけで立てる。
+            #   ＣＬ・帳票の通し実行では従来どおり ＡＴ ＥＮＤ を返す。
+            if getattr(self, 'gamen_machi_tome', False):
+                # 書いたファイル（＝画面）なら、その場で入力待ちとして止める。
+                #   まだ1枚も書いていない場合も、**空読みが続いたら**止める
+                #   （A10010PO → A10040PO の GRPA01-START は
+                #     「画面入力Ｒ → 鍵が無い → 出し直し」を1枚も書かずに
+                #     回るため、枚数では止まらない）。
+                self._kara_yomi = getattr(self, '_kara_yomi', 0) + 1
+                if self.kaita.get(f) or self._kara_yomi >= 20:
+                    raise GamenDeta()
             self.f_jotai[f] = OWARI
             self._jotai_kaku(f, OWARI)
             return OWARI
