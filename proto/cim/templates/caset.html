@@ -461,7 +461,8 @@
       {% for x in p.gyo %}
       <tr><td>{{ x.seiban }}</td><td class="r">{{ x.komoku }}</td>
         <td>{{ x.unitcd }} {{ x.unitna }}</td><td class="r">{{ x.skjdat }}</td>
-        <td>{{ x.srkbn }}</td><td>{{ x.skkbn }}</td><td>{{ x.skkeij }}</td>
+        <td>{{ x.srkbn }} {{ x.srkna }}</td><td>{{ x.skkbn }} {{ x.gamen }}</td>
+        <td>{{ x.skkeij }} {{ x.keijo }}</td>
         <td class="r">{{ x.suryo }}</td><td>{{ x.untkbn }} {{ x.untna }}</td>
         <td class="r">{{ x.denpno }}</td></tr>
       {% endfor %}
@@ -471,6 +472,19 @@
   {% else %}
   <div class="empty">出荷実績ファイルが空なので、プルーフも空になります。</div>
   {% endif %}
+  <div class="sec" style="margin-top:10px">4つの欄の出し方（村上様ご回答・2026-12-25）</div>
+  <ul class="path" style="margin-left:18px">
+    <li><b>処理区分</b>＝出荷実績ファイルの処理区分 1→出荷／2→再出荷／3→取消／
+      上記以外→<code>????</code></li>
+    <li><b>入力画面</b>＝出荷実績ファイルの<b>出荷区分</b> 1か2→完成品／3→ユニット／
+      上記以外→<code>????</code></li>
+    <li><b>出荷計上</b>＝出荷実績ファイルの出荷計上 1→する／2→しない／
+      上記以外→<code>???</code></li>
+    <li><b>運輸担当</b>＝出荷実績ファイルの<b>運輸担当区分</b> 1→する／2→しない／
+      上記以外→<code>???</code>　※こちらが名称マスタの区分43で引いていたのが誤りで、
+      ご指示を頂いて直しました。</li>
+    <li>ユニット名称だけは従来どおり名称マスタの区分41で引いています。</li>
+  </ul>
 </div>
 {% endif %}
 
@@ -1161,6 +1175,131 @@
     <li><b>{{ d.err.ERR021 }}</b>…仕様書 E-3 ⑥には ＥＲＲ０２０ と印字されていますが、
       その本文は「数量を入力してください」（E-5 ① のもの）で条件に合わないため、
       ＥＲＲ０２１ を当てています。</li>
+  </ul>
+</div>
+{% endif %}
+
+
+{% if j.pgm == 'D40020KO' %}
+<div class="card">
+  <div class="sec">ユニット出荷指示入力（画面レイアウト B2UI11 のとおり）</div>
+  {% if d.shirabe and d.shirabe.ayamari %}
+  <div class="banner ng" style="margin-bottom:8px">
+    入力項目チェックで {{ d.shirabe.ayamari|length }} 件みつかりました
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban in d.shirabe.ayamari %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] }}
+        {% if d.shirabe.chuki[ban] %}<br><span class="path">{{ d.shirabe.chuki[ban] }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% elif d.shirabe %}
+  <div class="banner" style="margin-bottom:8px">
+    入力項目チェックは通りました。{{ d.msg.MSG006 }}
+    （選んだユニット {{ d.shirabe.atai.unitcd|length }} 件）
+  </div>
+  {% endif %}
+  {% if d.shirabe and d.shirabe.keikoku %}
+  <div class="banner ng" style="margin-bottom:8px">
+    警告（出力は止めません）
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban in d.shirabe.keikoku %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>処理区分</th><td>
+        {% for k, v in d.shori_hyo.items() %}
+        <label><input type="radio" name="shori" value="{{ k }}"
+          {{ 'checked' if d.ire.shori == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td>
+        <th>取消指示書発行</th><td>
+        {% for k, v in d.torisi_hyo.items() %}
+        <label><input type="radio" name="torisi" value="{{ k }}"
+          {{ 'checked' if d.ire.torisi == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}
+        <span class="path">処理区分が 3.取消 のとき入力</span></td></tr>
+      <tr><th>製番</th><td>
+          <input name="seiban" value="{{ d.ire.seiban }}" size="8" maxlength="6" list="reilist67">
+          <datalist id="reilist67">
+            {% for r in d.rei %}<option value="{{ r.seiban }}">{{ r.seiban }}（項目{{ r.komoku }}・{{ r.hi }}）</option>{% endfor %}
+          </datalist></td>
+        <th>出荷予定日</th><td><input name="skydat" value="{{ d.ire.skydat }}" size="10" maxlength="8">
+          <span class="path">新規・再出荷は当日（{{ d.kyou }}）以降</span></td></tr>
+      <tr><th>件名</th><td>{{ d.midashi.kenmei }}</td>
+        <th>担当営業／仕様</th><td>{{ d.midashi.tantou }}　{{ d.midashi.siyou }}</td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">指示内容</div>
+    <table class="t">
+      <tr><th>搬入日</th><td><input name="handat" value="{{ d.ire.handat }}" size="10" maxlength="8"></td>
+        <th>搬入時間</th><td><input name="hantim" value="{{ d.ire.hantim }}" size="6" maxlength="4"></td></tr>
+      <tr><th>立会検査日</th><td><input name="tacdat" value="{{ d.ire.tacdat }}" size="10" maxlength="8"></td>
+        <th>立会時間</th><td><input name="tactim" value="{{ d.ire.tactim }}" size="6" maxlength="4"></td></tr>
+      <tr><th>項目</th><td><input name="komoku" value="{{ d.ire.komoku }}" size="6" maxlength="4">
+          <span class="path">1つだけ（工程66は開始〜終了で30行）</span></td>
+        <th>製品名</th><td>{{ d.seimei }}</td></tr>
+      <tr><th>数量</th><td><input name="suryo" value="{{ d.ire.suryo }}" size="6" maxlength="4">
+          <span class="path">受注数量 {{ d.jyusuryo }}／内容数 {{ d.naisu }}</span></td>
+        <th>組立職場</th><td><input name="kmsyok" value="{{ d.ire.kmsyok }}" size="6" maxlength="4">
+          <span class="path">組織マスタに在ること</span></td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">ユニット（この項目のユニット構成。出荷するものを選ぶ）</div>
+    <table class="t">
+      <tr><th>選択</th><th>コード</th><th>ユニット</th>
+        <th class="r">出荷予定日</th><th class="r">出荷実績日</th>
+        <th class="path">再出荷の予定／実績（枠10）</th></tr>
+      {% for u in d.ichiran %}
+      <tr><td><input name="u_{{ u.cd }}" value="{{ d.ire.sentaku[u.cd] if d.ire.sentaku and u.cd in d.ire.sentaku else '' }}"
+            size="3" maxlength="1" placeholder="S"></td>
+        <td>{{ u.cd }}</td><td>{{ u.na }}</td>
+        <td class="r">{{ u.yotei9 }}</td><td class="r">{{ u.jisseki9 }}</td>
+        <td class="path">{{ u.yotei10 }} ／ {{ u.jisseki10 }}</td></tr>
+      {% else %}
+      <tr><td colspan="6">製番と項目を入れると、ここにユニット構成が出ます</td></tr>
+      {% endfor %}
+    </table>
+    <p class="path" style="margin-top:6px">{{ d.e1_chuki }}</p>
+    <div style="margin-top:10px">
+      <button class="hb" name="kakunin" value="0">入力項目チェックだけ</button>
+      <button class="hb main" name="kakunin" value="1">確認（データ出力まで）</button>
+    </div>
+  </form>
+</div>
+
+{% if d.ima %}
+<div class="card">
+  <div class="sec">この製番・項目の出荷指示（いま入っているもの）</div>
+  <table class="t">
+    <tr><th class="r">出荷予定日</th><th>処理区分</th><th>出荷区分</th>
+      <th class="r">数量</th><th>ユニットコード</th></tr>
+    {% for x in d.ima %}
+    <tr><td class="r">{{ x.SKYDAT }}</td><td>{{ x.SRKBN }}</td>
+      <td>{{ x.SKKBN }}{% if x.SKKBN|trim == '3' %}（ユニット）{% endif %}</td>
+      <td class="r">{{ x.SURYO }}</td>
+      <td>{% for i in range(1, 11) %}{{ x['UNITCD_' ~ i]|trim }} {% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">工程66（完成品）との違いと、仕様書との食い違い</div>
+  <ul class="path" style="margin-left:18px">
+    <li><b>項目は1つだけ</b>。そのかわり<b>ユニットを画面で選ぶ</b>。</li>
+    <li><b>出荷区分は {{ d.skkbn }}（ユニット出荷）固定。</b></li>
+    <li><b>作業実績ファイルは参照だけ</b>（資源種の更新表に入っていない）＝触りません。
+      工程66は作業実績ファイルの完了予定日を入れるので、そこが違います。</li>
+    <li><b>取消は出荷区分3（ユニット）の行だけ</b>消します。</li>
+    <li>ユニット管理ファイルの枠は工程66と同じ（<b>枠9＝出荷・枠10＝再出荷</b>）。</li>
+    <li><b>{{ d.b6_chuki }}</b></li>
+    <li>取消指示Ｎｏの発番は 発番区分 {{ d.hatkbn }}・発番コードはブランク。
+      次に出る番号は <b>{{ d.tsugi_tdenno }}</b>。</li>
   </ul>
 </div>
 {% endif %}

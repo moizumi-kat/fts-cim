@@ -513,6 +513,34 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'D40020KO':
+            ire = {'shori': request.values.get('shori') or '1',
+                   'torisi': request.values.get('torisi') or '2',
+                   'seiban': request.values.get('seiban') or '',
+                   'komoku': request.values.get('komoku') or '',
+                   'skydat': request.values.get('skydat') or '',
+                   'handat': request.values.get('handat') or '',
+                   'hantim': request.values.get('hantim') or '',
+                   'tacdat': request.values.get('tacdat') or '',
+                   'tactim': request.values.get('tactim') or '',
+                   'suryo': request.values.get('suryo') or '1',
+                   'kmsyok': request.values.get('kmsyok') or ''}
+            #   ユニットの選択欄は u_<ユニットコード> で来る
+            ire['sentaku'] = dict(
+                (k[2:], v) for k, v in request.values.items()
+                if k.startswith('u_'))
+            d = casetmod.D40020_gamen(con, ire)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.D40020_shiraberu(con, ire)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.D40020_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'D40010KO':
             ire = {'shori': request.values.get('shori') or '1',
                    'torisi': request.values.get('torisi') or '2',
