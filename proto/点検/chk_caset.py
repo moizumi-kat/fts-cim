@@ -1065,7 +1065,123 @@ def main():
     finally:
         con.rollback()
 
-    print('■ 14 工程との結びつき')
+    print('■ 14 D40030KO 完成品出荷実績入力（工程75）')
+    #   ★ 伝票Ｎｏの発番（区分63・コードはブランク）を実データで裏取り
+    h63 = cimdb.q1(con, "SELECT %s AS r, %s AS a, %s AS b FROM %s"
+                   " WHERE TRIM(%s) = ? AND TRIM(%s) = ''"
+                   % (Q('RENBAN'), Q('RKAGEN'), Q('RJOGEN'),
+                      Q(caset.D40010_HATUBAN), Q('HATKBN'), Q('HATUCD')),
+                   (caset.D40030_HATKBN,))
+    mxd = cimdb.q1(con, 'SELECT MAX(%s) AS m FROM %s'
+                   % (Q('DENPNO'), Q(caset.D40030_HEADER)))
+    miru('発番ファイルに 区分63・コード空 の行がある', bool(h63), True)
+    miru('その連番＝出荷実績ヘッダーの伝票Ｎｏの最大',
+         _su(h63['r']) if h63 else -1, _su(mxd['m']))
+    miru('次に出る伝票Ｎｏ', caset.D40030_tsugi_denpno(con), _su(mxd['m']) + 1)
+    print('      連番下限 %s ／ 上限 %s' % (_su(h63['a']), _su(h63['b'])))
+
+    #   ★ ＥＲＲ０１４（実績職場が要る）の条件を実データで確かめる
+    code75 = caset.D40010_unyo_code(con)
+    atar = [( _mo(m['SEIKBN']), _mo(m['SEINAM']))
+            for m in cimdb.q(con, 'SELECT * FROM %s' % Q(caset.D40030_SEIKMAS))
+            if _mo(m['SEIKCD']) == code75['1']
+            or _mo(m['SYUKCD']) == code75['1']]
+    miru('出荷作業コードと同じ計上作業を持つ製品区分がある', len(atar) >= 1, True)
+    print('      出荷作業コード %s ／ 当たる製品区分 %s'
+          % (code75['1'], ' '.join('%s(%s)' % x for x in atar)))
+
+    #   出荷区分（Ａ－５）とユニットコード（Ａ－１３）
+    miru('ユニットが無ければ 1 完成品出荷', caset.D40030_shukka_kbn([]), '1')
+    z = [{'cd': '12', 'yotei': 0, 'jisseki': 0},
+         {'cd': '60', 'yotei': 20260101, 'jisseki': 0}]
+    miru('実績日が全部0なら 1', caset.D40030_shukka_kbn(z), '1')
+    nz = [{'cd': '12', 'yotei': 0, 'jisseki': 20260101},
+          {'cd': '60', 'yotei': 0, 'jisseki': 0}]
+    miru('実績日が1つでも入っていたら 2', caset.D40030_shukka_kbn(nz), '2')
+    miru('ユニットコードは実績日0のものだけ', caset.D40030_unitcd(nz), ['60'])
+
+    #   指示項目セット（出荷区分1・2 かつ 実績入力フラグ ブランク）
+    r75 = caset.D40030_rei(con, 1)[0]
+    ich75 = caset.D40030_shiji_ichiran(con, r75['seiban'], r75['hi'])
+    miru('指示項目が出る', len(ich75) >= 1, True)
+    miru('出荷区分は1か2だけ（ユニット出荷3は対象外）',
+         sorted(set(_mo(x['SKKBN']) for x in ich75)) and
+         all(_mo(x['SKKBN']) in ('1', '2') for x in ich75), True)
+    miru('実績入力フラグはブランクだけ',
+         all(not _mo(x['JNYUF']) for x in ich75), True)
+    miru('最大20件', len(ich75) <= caset.D40030_GYO, True)
+    print('      %s %s の指示項目 … %s'
+          % (r75['seiban'], r75['hi'], [_su(x['KOMOKU']) for x in ich75]))
+
+    def shi75(**k):
+        km = [_su(x['KOMOKU']) for x in ich75]
+        ire = {'shori': '1', 'denpno': '', 'seiban': r75['seiban'],
+               'skydat': str(r75['hi']), 'skjdat': '20991231',
+               'adrs1': 'あ', 'adrs2': '', 'name': 'い', 'tel': '0120',
+               'nkosu': '1', 'hanhh': '',
+               'sentaku': {}, 'suryo': dict((str(x), '1') for x in km),
+               'unyu': dict((str(x), '1') for x in km)}
+        ire.update(k)
+        r = caset.D40030_shiraberu(con, ire)
+        return [b for _a, b in r['ayamari']], r
+    miru('処理区分が1/2/3以外 → ERR001', 'ERR001' in shi75(shori='9')[0], True)
+    miru('製番が無い → ERR002', 'ERR002' in shi75(seiban='ZZZZZZ')[0], True)
+    miru('日付が変 → ERR004', 'ERR004' in shi75(skjdat='271345')[0], True)
+    miru('当日以前の実績日 → ERR005', 'ERR005' in shi75(skjdat='900101')[0],
+         True)
+    miru('運搬方法が名称マスタ43に無い → ERR006',
+         'ERR006' in shi75(hanhh='ZZZZ')[0], True)
+    km75 = [_su(x['KOMOKU']) for x in ich75]
+    miru('選択が9以外 → ERR007',
+         'ERR007' in shi75(sentaku={str(km75[0]): 'X'})[0], True)
+    miru('数量0 → ERR008',
+         'ERR008' in shi75(suryo={str(km75[0]): '0'})[0], True)
+    miru('運輸が1/2以外 → ERR009',
+         'ERR009' in shi75(unyu={str(km75[0]): '9'})[0], True)
+    miru('伝票Ｎｏが出荷実績に無い → ERR016',
+         'ERR016' in shi75(shori='3', denpno='999999')[0], True)
+    b75, rr75 = shi75()
+    miru('ふつうの新規はエラー無し', b75, [])
+    miru('出す項目の数＝指示項目の数', len(rr75['atai']['deta']), len(ich75))
+    #   9 を付けた項目は出さない
+    _b, rr75b = shi75(sentaku={str(km75[0]): '9'})
+    miru('9 を付けた項目は出さない', len(rr75b['atai']['deta']),
+         len(ich75) - 1)
+
+    #   出力（お試し。必ず取り消す）
+    mae75 = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                         % Q(caset.D40030_JISSEKI))['n'])
+    cimdb.tr_hajime(con)
+    try:
+        k75 = caset.D40030_dasu(con, rr75, 'TENKEN')
+        miru('出荷実績ファイルへ入れた件数', k75['out'], len(ich75))
+        miru('出荷実績ヘッダーへ1件', k75['header'], 1)
+        miru('伝票Ｎｏは発番の次', k75['denpno'], _su(mxd['m']) + 1)
+        miru('出荷指示の実績入力フラグも立てる', k75['shiji'], len(ich75))
+        miru('ユニット管理も更新する', k75['unit'] >= 0, True)
+        ins75 = cimdb.q1(con, 'SELECT %s AS a, %s AS b, %s AS c FROM %s'
+                         ' WHERE %s = ?'
+                         % (Q('SKKEIJ'), Q('SKKDAT'), Q('WORKCD'),
+                            Q(caset.D40030_JISSEKI), Q('DENPNO')),
+                         (k75['denpno'],))
+        miru('出荷計上は 1（する）固定', _mo(ins75['a']), '1')
+        miru('出荷計上日はシステム日付', _su(ins75['b']) > 0, True)
+        miru('作業コードは運用条件の出荷／再出荷',
+             _mo(ins75['c']) in (code75['1'], code75['2']), True)
+        #   発番ファイルも進む
+        miru('発番ファイルの連番も進む',
+             _su(cimdb.q1(con, "SELECT %s AS r FROM %s WHERE TRIM(%s) = ?"
+                          " AND TRIM(%s) = ''"
+                          % (Q('RENBAN'), Q(caset.D40010_HATUBAN),
+                             Q('HATKBN'), Q('HATUCD')),
+                          (caset.D40030_HATKBN,))['r']), k75['denpno'])
+    finally:
+        con.rollback()
+    miru('お試しなので元どおり',
+         _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                      % Q(caset.D40030_JISSEKI))['n']), mae75)
+
+    print('■ 15 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
@@ -1081,6 +1197,7 @@ def main():
     miru('工程50 は E20350KO', caset.KOUTEI[50]['pgm'], 'E20350KO')
     miru('工程66 は D40010KO', caset.KOUTEI[66]['pgm'], 'D40010KO')
     miru('工程67 は D40020KO', caset.KOUTEI[67]['pgm'], 'D40020KO')
+    miru('工程75 は D40030KO', caset.KOUTEI[75]['pgm'], 'D40030KO')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()

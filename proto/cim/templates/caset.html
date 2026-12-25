@@ -1304,4 +1304,130 @@
 </div>
 {% endif %}
 
+
+{% if j.pgm == 'D40030KO' %}
+<div class="card">
+  <div class="sec">完成品出荷実績入力（画面レイアウト B2UI11 のとおり）</div>
+  {% if d.shirabe and d.shirabe.ayamari %}
+  <div class="banner ng" style="margin-bottom:8px">
+    入力項目チェックで {{ d.shirabe.ayamari|length }} 件みつかりました
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban in d.shirabe.ayamari %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% elif d.shirabe %}
+  <div class="banner" style="margin-bottom:8px">
+    入力項目チェックは通りました。{{ d.msg.MSG006 }}
+    （出す項目 {{ d.shirabe.atai.deta|length }} 件）
+  </div>
+  {% endif %}
+  {% if d.shirabe and d.shirabe.keikoku %}
+  <div class="banner ng" style="margin-bottom:8px">警告（出力は止めません）
+    <ul style="margin:6px 0 0 18px">
+      {% for ran, ban in d.shirabe.keikoku %}
+      <li>{{ ran }} … <code>{{ ban }}</code> {{ d.err[ban] }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>処理区分</th><td>
+        {% for k, v in d.shori_hyo.items() %}
+        <label><input type="radio" name="shori" value="{{ k }}"
+          {{ 'checked' if d.ire.shori == k }}> {{ k }}:{{ v }}</label>
+        {% endfor %}</td>
+        <th>伝票Ｎｏ</th><td><input name="denpno" value="{{ d.ire.denpno }}" size="8" maxlength="6">
+          <span class="path">新規は自動発番（次は <b>{{ d.tsugi_denpno }}</b>・発番区分{{ d.hatkbn }}）／修正・取消は入力</span></td></tr>
+      <tr><th>製番</th><td>
+          <input name="seiban" value="{{ d.ire.seiban }}" size="8" maxlength="6" list="reilist75">
+          <datalist id="reilist75">
+            {% for r in d.rei %}<option value="{{ r.seiban }}">{{ r.seiban }}（{{ r.hi }}・{{ r.kazu }}項目）</option>{% endfor %}
+          </datalist></td>
+        <th>出荷予定日／出荷実績日</th><td>
+          <input name="skydat" value="{{ d.ire.skydat }}" size="10" maxlength="8">
+          <input name="skjdat" value="{{ d.ire.skjdat or d.kyou }}" size="10" maxlength="8">
+          <span class="path">初期値はシステム日付</span></td></tr>
+      <tr><th>件名</th><td>{{ d.midashi.kenmei }}</td>
+        <th>担当営業</th><td>{{ d.midashi.tantou }}</td></tr>
+      <tr><th>注文先</th><td colspan="3">{{ d.chumon }}</td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">届先（受注（鑑）の送先が初期値。届先情報ファイルから選べる）</div>
+    <table class="t">
+      <tr><th>住所1</th><td><input name="adrs1" value="{{ d.ire.adrs1 or d.kami_todoke.adrs1 }}" size="26"></td>
+        <th>住所2</th><td><input name="adrs2" value="{{ d.ire.adrs2 or d.kami_todoke.adrs2 }}" size="26"></td></tr>
+      <tr><th>氏名</th><td><input name="name" value="{{ d.ire.name or d.kami_todoke.name }}" size="26"></td>
+        <th>ＴＥＬ</th><td><input name="tel" value="{{ d.ire.tel or d.kami_todoke.tel }}" size="16" maxlength="12"></td></tr>
+      <tr><th>荷造個数</th><td><input name="nkosu" value="{{ d.ire.nkosu }}" size="6" maxlength="3"></td>
+        <th>運搬方法</th><td><input name="hanhh" value="{{ d.ire.hanhh }}" size="5" maxlength="4" list="unpanlist">
+          <datalist id="unpanlist">
+            {% for k, v in d.unpan_hyo.items() %}<option value="{{ k }}">{{ k }} {{ v }}</option>{% endfor %}
+          </datalist>
+          {{ d.unpan_na }}<span class="path">名称マスタ 区分43</span></td></tr>
+    </table>
+    {% if d.todoke %}
+    <p class="path" style="margin-top:4px">届先情報ファイルに入っているもの：
+      {% for t in d.todoke %}［{{ loop.index }}］{{ t.adrs1 }}{{ t.adrs2 }} {{ t.name }} {{ t.tel }}　{% endfor %}</p>
+    {% endif %}
+
+    <div class="sec" style="margin-top:10px">項目（{{ '出荷指示ファイルから' if d.ire.shori == '1' else '出荷実績ファイルから' }}・最大{{ d.gyo_kazu }}件）</div>
+    <table class="t">
+      <tr><th>選択</th><th class="r">項目</th><th>製品名</th><th class="r">数量</th>
+        <th>運輸</th><th>出荷区分</th><th class="path">ユニット（枠の実績日）</th></tr>
+      {% for x in (d.shirabe.gyo if d.shirabe else []) %}
+      <tr><td><input name="s_{{ x.komoku }}" value="{{ x.sen }}" size="3" maxlength="1" placeholder="9"></td>
+        <td class="r">{{ x.komoku }}</td><td>{{ x.seimei }}</td>
+        <td class="r"><input name="q_{{ x.komoku }}" value="{{ x.suryo }}" size="5" maxlength="4"></td>
+        <td><input name="y_{{ x.komoku }}" value="{{ x.unyu }}" size="3" maxlength="1"></td>
+        <td>{{ x.skkbn }}</td>
+        <td class="path">枠{{ x.waku }}：{% for u in x.units %}{{ u.cd }}({{ u.jisseki }}) {% endfor %}</td></tr>
+      {% else %}
+      {% for r in d.ichiran %}
+      <tr><td><input name="s_{{ r.KOMOKU }}" size="3" maxlength="1" placeholder="9"></td>
+        <td class="r">{{ r.KOMOKU }}</td><td></td>
+        <td class="r"><input name="q_{{ r.KOMOKU }}" value="{{ r.SURYO }}" size="5" maxlength="4"></td>
+        <td><input name="y_{{ r.KOMOKU }}" value="1" size="3" maxlength="1"></td>
+        <td>{{ r.SKKBN }}</td><td class="path">処理区分 {{ r.SRKBN }}</td></tr>
+      {% else %}
+      <tr><td colspan="7">製番と出荷予定日を入れると、ここに出荷指示が出ます</td></tr>
+      {% endfor %}
+      {% endfor %}
+    </table>
+    <p class="path" style="margin-top:6px">
+      選択欄に <b>9</b> を入れた項目は<b>出荷しない</b>（新規）／<b>取消す</b>（修正）。
+      運輸は 1＝古川運輸が担当・2＝担当しない。</p>
+    <div style="margin-top:10px">
+      <button class="hb" name="kakunin" value="0">入力項目チェックだけ</button>
+      <button class="hb main" name="kakunin" value="1">確認（データ出力まで）</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="sec">このとおりに作りました（実データで裏を取ったところ・仕様書に無いところ）</div>
+  <ul class="path" style="margin-left:18px">
+    <li><b>伝票Ｎｏの発番は 発番区分 {{ d.hatkbn }}・発番コードはブランク。</b>
+      発番ファイルのその行の連番と、出荷実績ヘッダーファイルの伝票Ｎｏの最大が
+      <b>139,899</b> でぴたり一致しました。仕様書どおり「連番1に1を加算し、
+      0 や連番上限以上になったときは連番下限を使用する」。</li>
+    <li><b>ＥＲＲ０１４（実績職場入力が必要）が効く製品区分が実データで分かります。</b>
+      いまの運用条件の出荷作業コードは <b>{{ d.code['1'] }}</b>。製品区分マスタで
+      これと同じ生産計上作業／出図計上作業を持つのは：
+      {% for m in d.err014 %}<b>{{ m.cd }} {{ m.na }}</b>（生産計上{{ m.sei }}）　{% endfor %}
+      この5つは受注Ｆの生産計上日が0だとこの画面では処理できず、
+      <b>ユニット出荷実績入力（工程76）</b>へ回ります。</li>
+    <li>ユニット管理ファイルの枠は工程66・67と同じ（<b>枠9＝出荷・枠10＝再出荷</b>）。
+      どちらを使うかは<b>出荷指示ファイルの処理区分</b>で決まります。</li>
+    <li><b>{{ d.syusei_chuki }}</b></li>
+    <li><b>ユニット復元ファイル（ＣＵＨＫＦＰ）は実データ0件</b>なので、
+      取消で「ひとつ前の実績日に戻す」という読み方は現物で確かめられていません。
+      0件のときは 0・ブランクに戻しています。村上様への確認事項。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}
