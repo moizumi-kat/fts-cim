@@ -397,6 +397,10 @@ def _kiri(b, k):
     """
     a = k['ichi']
     n = k.get('naga2') or k.get('naga') or 0
+    # ★動かしたプログラムのレコードは、**定義体の位置では並んでいない**
+    #   （2026-12-25 実測）。`seisei` があればそちらを使う。
+    if k.get('seisei'):
+        a, n = k['seisei']
     if a < 0 or n <= 0 or a + n > len(b):
         return ''
     return b[a:a+n].decode('cp932', 'replace')
@@ -431,15 +435,92 @@ def gamen_iri(na):
             nm = k.get('nm')
             if not nm or nm in out:
                 continue
-            out[nm] = {'nm': nm, 'cob': k.get('cob') or '',
+            # ■ 原文での呼び名の候補（2026-12-25）
+            #   入れるのは**名前で**（`_ire_na` の註を参照）。接頭辞は
+            #   `COPY 〜 OF XMDLIB JOINING 画面 AS PREFIX` から取る。
+            co = k.get('cob') or ''
+            pre = _joining(na, mei)
+            yobi = []
+            for q in ([pre] if pre else []) + ['']:
+                for x in (co, nm):
+                    if x and (q + x) not in yobi:
+                        yobi.append(q + x)
+            out[nm] = {'nm': nm, 'cob': co,
                        'ichi': k['ichi'],
                        'naga': k.get('naga2') or k.get('naga') or 0,
                        'gyo': k.get('gyo'), 'keta': k.get('keta'),
-                       'gamen': mei}
+                       'gamen': mei, 'yobi': yobi}
     return out
 
 
-def gamen_hyo(teigi, rec=None):
+def _joining(na, mei):
+    """`COPY <定義体> OF XMDLIB JOINING 画面 AS PREFIX.` の接頭辞。
+
+       区切りは、接頭辞が日本語なら全角ハイフン U+FF0D、英数なら `-`
+       （`cob2py.kumitate.gamen_ireru` と同じ決まり）。
+    """
+    f = _moto_fairu(na)
+    if not f.exists():
+        return ''
+    hon = _hon_bun(f.read_text(encoding='utf-8', errors='replace'))
+    m = re.search(r'COPY\s+%s\s+OF\s+XMDLIB((?:[^.]|\n)*)' % re.escape(mei),
+                  hon, re.I)
+    if not m:
+        return ''
+    mj = re.search(r'JOINING\s+(\S+)', m.group(1) or '', re.I)
+    if not mj:
+        return ''
+    q = mj.group(1).rstrip('.')
+    return q + ('-' if q.isascii() else '\uff0d')
+
+
+def seisei_ichi(pp, na, mei):
+    """**動かしたプログラムのレコード**での、画面項目の位置と長さ。
+
+       ■ なぜ要るか（2026-12-25 実測・ＳＥＩＢＡＮ１Ｓ）
+         画面の値は定義体（.SMD）の位置で切り出していたが、動かした
+         プログラムのレコードは `cob2py.data.gamen_ko` が組んだもので、
+         **項目ごとの制御部が 5バイト**（EDIT-STATUS ほか5つ）。
+         いっぽう定義体の位置は**制御部 3バイト**で並んでいる。
+         そのため項目1つごとに **2バイトずつ ずれて**いき、
+         画面の値が少しずつ前へ食い込んでいた。
+
+             項目        定義体  動かしたもの
+             操作指示       3  →   5
+             製番１        36  →  40
+             製番２        40  →  46
+             見積番号       48  →  56
+
+         どちらが正しいかではなく**出どころが違う**。見せているのは
+         動かしたレコードなので、そちらの位置で切る。
+
+       戻り：{定義体の項目コード: (位置, 長さ)}
+    """
+    out = {}
+    if pp is None:
+        return out
+    iri = gamen_iri(na)
+    g = teigitai().get(mei) or {}
+    for k in g.get('ko') or []:
+        nm = k.get('nm')
+        if not nm or not k.get('ichi'):
+            continue
+        co = k.get('cob') or ''
+        pre = _joining(na, mei)
+        yobi = (iri.get(nm) or {}).get('yobi') or [
+            x for x in (pre + co if pre and co else '', pre + nm if pre else '',
+                        co, nm) if x]
+        for x in yobi:
+            try:
+                _r, kk = pp._hiku(x, None)
+            except Exception:
+                continue
+            out[nm] = (kk.ichi, kk.naga)
+            break
+    return out
+
+
+def gamen_hyo(teigi, rec=None, seisei=None):
     """画面定義体（＋書かれたレコード）→ 行ごとの枠の並び。
 
        枠 = {gyo, keta, naga, moji, ko(項目名), iri(入力欄か)}
@@ -458,6 +539,8 @@ def gamen_hyo(teigi, rec=None):
     for k in teigi['ko']:
         if k.get('gyo') is None:
             continue
+        if seisei and k.get('nm') in seisei:
+            k = dict(k, seisei=seisei[k['nm']])
         suitei = False
         if k['ichi']:
             moji = _kiri(rec, k) if rec else ''
@@ -636,29 +719,41 @@ def _hon_bun(t):
                       if ln and ln[0] not in '*/Dd')
 
 
-def _ire_baito(ire, iri):
-    """打った値 → （位置, バイト列）の並び（2026-12-25）。
+def _ire_na(ire, iri):
+    """打った値 → 画面へ入れるもの（2026-12-25）。
 
-       詰め方はここも `Sousa.yomu` と同じ当て：
-         ・数字だけ → 右詰め・０埋め  ・それ以外 → 左詰め・空白埋め
-       定義体は「数か英数か」を持っていないので、ここは当てである。
+       戻り：{'ire': [(呼び名の候補, 値)], 'kara': [打たなかった入力欄]}
+
+       ■ 打たなかった入力欄も**空白にする**（これが要る）
+         現行の端末は、人が触らなかった欄を ＬＯＷ－ＶＡＬＵＥ で返し、
+         プログラムが
+             IF 画面－見積番号 = LOW-VALUE  MOVE SPACES TO 画面－見積番号
+         と空白へ直してから判定する。試作では**この LOW-VALUE の比較が
+         当たらない**ため直らず、「見積番号も製番も入っている」＝
+         「検索指定に誤りがあります」の枝へ行っていた
+         （ＳＥＩＢＡＮ１Ｓ で実測。画面には打った値が正しく出るのに
+           検索されないので分かりにくい）。
+         そこで**打たなかった入力欄は、こちらで空白にして渡す**。
+         プログラムがやるはずの直しと同じ形なので、意味は変えていない。
+
+       ■ **位置ではなく名前で入れる**（直した理由）
+         変換したレコードは**定義体の `ichi` では並んでいない**。
+         `cob2py.data.gamen_ko` が「制御部5バイト＋データ」を項目ごとに
+         **詰めて並べ直す**ためで、定義体の位置でバイトを置き換えると
+         **別の項目に入る**。ＳＥＩＢＡＮ１Ｓ で、画面には打った値が
+         見えているのにプログラムは「何も打たれていない」と判断し
+         （３つともＳＰＡＣＥＳ の枝）、ここで気づいた。
     """
-    out = []
-    for na, v in (ire or {}).items():
-        k = iri.get(na)
-        if not k or k['naga'] <= 0:
+    out, kara = [], []
+    for na, k in (iri or {}).items():
+        if not k.get('yobi'):
             continue
-        t = (v or '').strip()
-        if not t:
-            continue
-        try:
-            d = t.encode('cp932', 'replace')
-        except Exception:
-            continue
-        n = k['naga']
-        out.append((k['ichi'],
-                    (d.rjust(n, b'0') if t.isdigit() else d.ljust(n, b' '))[:n]))
-    return out
+        t = ((ire or {}).get(na) or '').strip()
+        if t:
+            out.append((k['yobi'], t))
+        else:
+            kara.append(k['yobi'])
+    return {'ire': out, 'kara': kara}
 
 
 def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
@@ -702,7 +797,7 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
                 # 変換したプログラムは `vld`（Sousa）を通らず、Pgm の
                 #   ファイル層（`_machi_yomu`）で画面を読み返す。
                 #   そちらにも同じ値を渡す。
-                p.gamen_ire = _ire_baito(ire, gamen_iri(na))
+                p.gamen_ire = _ire_na(ire, gamen_iri(na))
                 p.gamen_att = gamen_att(na)
             hako['p'] = p
             if setsu:
@@ -784,8 +879,10 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False, kai=None):
         #   36工程の紙の形が出なくなった**（工程17・18・21・105 ほか・実測）。
         #   帳票の定義体は「出る紙の形」そのものなので、見せる値打ちがある。
         #   どちらなのかは `kind` で札を付けて区別する。
-        kekka['gamen'].append({'na': mei, 'gyo': gamen_hyo(t, rec),
-                               'kind': t.get('kind') or 'gamen'})
+        kekka['gamen'].append(
+            {'na': mei,
+             'gyo': gamen_hyo(t, rec, seisei_ichi(pp, na, mei)),
+             'kind': t.get('kind') or 'gamen'})
     if not kekka['gamen']:
         # 定義体が無い画面は、行・桁が取れないので**項目の一覧**で出す
         #   （推測で桁を置いて、それらしく見せることはしない）。

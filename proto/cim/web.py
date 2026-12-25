@@ -293,10 +293,16 @@ def ugokasu_page(no, pgm=None):
                      if jikkou.genbun_aru(c) and jikkou.gamen_mochi(c)), None)
                or next((c for c in yoberu if jikkou.genbun_aru(c)), None))
     r = {'tomatta': None, 'dekita': None, 'gamen': [], 'gamen_cob': [], 'kaita': {}}
+    # ★画面に条件を入れて動かす（2026-12-25）
+    #   `i_<項目コード>` で渡す。何も入っていなければ**従来どおり**
+    #   条件なしで動かす（巡回・測定の動きは変えない）。
+    iri = jikkou.gamen_iri(pgm) if pgm else {}
+    ire = {k: (request.args.get('i_' + k) or '').strip() for k in iri}
+    ire = {k: v for k, v in ire.items() if v}
     if pgm:
         if pgm not in yoberu:
             abort(404)              # 一覧にあるプログラムだけ動かす
-        r = jikkou.ugokasu(pgm)
+        r = jikkou.ugokasu(pgm, ire=ire or None)
     aru = {c: jikkou.genbun_aru(c) for c in yoberu}
     # 帳票向き＝種別が帳票、または動かす1本が画面定義体を持たない
     #   （画面が無い処理を「止まりました」で見せると、動いていないように
@@ -305,6 +311,10 @@ def ugokasu_page(no, pgm=None):
                      or (pgm is not None and not jikkou.gamen_mochi(pgm)))
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
                            cl_dake=_cl_dake(p, yoberu, aru),
+                           iri=sorted(iri.values(),
+                                      key=lambda x: (x['gyo'] or 0,
+                                                     x['keta'] or 0)),
+                           ire=ire,
                            chouhyou_muki=chouhyou_muki, dasu_na=_dasu_na(p),
                            cl_aru=chouhyou.cl_michi(p.get('cl')) is not None,
                            senyou=(p.get('url') or koutei.IMPLEMENTED.get(p['nm'], '')),

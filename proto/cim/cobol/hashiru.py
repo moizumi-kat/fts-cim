@@ -102,6 +102,11 @@ class Kazu(Decimal):
     def _soroeru(self, h):
         if not isinstance(h, str):
             return None, None
+        # ★印（SPACE）は「数なら 0」（2026-12-25）
+        #   `MOVE SPACES TO 9(n)` を `S()` は 0 にしている（627行）。
+        #   比べるときもそろえないと `IF 数 = SPACES` がいつも偽になる。
+        if h == SPACE:
+            return Decimal(self), Decimal(0)
         s = h.strip()
         try:
             return Decimal(self), Decimal(s or 0)
@@ -175,6 +180,45 @@ class Moji(str):
                 return a, Decimal(str(hoka))
         return None, None
 
+    def _shirushi(self, hoka):
+        """相手が**印**（SPACE／LOW-VALUE／HIGH-VALUE／ALL〜）なら、
+           自分と同じ長さの「埋めた文字」にそろえる。
+
+           ■ これが無くて `IF X = SPACES` が**いつも偽**だった（2026-12-25 実測）
+             印は先頭が \x00 の合図の文字列（15-17行）で、値そのものでは
+             ない。`MOVE SPACES TO X` は `S()` が印をほどいて空白を入れるが、
+             **比べるときはほどいていなかった**ので
+                 Moji('        ') == SPACE
+                   → '        ' と '\x00SPACE' を比べる → 偽
+             となり、逆に `NOT = SPACES` は**いつも真**になっていた。
+             `= SPACES` を比べている原文は **863本中400本**、
+             `= LOW-VALUE` は 102本。影響は広い。
+
+             見つかった経緯：ＳＥＩＢＡＮ１Ｓ（工程13 見積番号・製番照会）で
+             製番を打っても「該当の製番がありません」になる。画面には
+             打った値が正しく出ているのに検索されない。追うと
+                 IF 画面－見積番号 NOT = SPACES AND 製番１ NOT = SPACES …
+                      「検索指定に誤りがあります」
+             の枝へ入っていた（見積番号は空白なのに NOT = SPACES が真）。
+
+           ■ ＨＩＧＨ－ＶＡＬＵＥ の注意
+             記憶域の 0xFF を cp932 で読むと \uf8f3（私用領域）になる。
+             生のバイトでは比べられないので、その文字で埋めてそろえる。
+        """
+        if not isinstance(hoka, str) or hoka[:1] != '\x00':
+            return None
+        n = len(self)
+        if hoka == SPACE:
+            return ' ' * n
+        if hoka == HIKUI:
+            return '\x00' * n
+        if hoka == TAKAI:
+            return '\uf8f3' * n
+        if hoka.startswith('\x00ALL'):
+            moji = hoka[4:] or ' '
+            return (moji * (n // len(moji) + 1))[:n]
+        return None
+
     def _uzume(self, hoka):
         """文字どうしは**短いほうの右を空白で埋めて**から比べる。
 
@@ -195,6 +239,9 @@ class Moji(str):
         return a.ljust(n), b.ljust(n)
 
     def __lt__(self, h):
+        shi = self._shirushi(h)
+        if shi is not None:
+            h = shi
         a, b = self._soroeru(h)
         if a is not None:
             return a < b
@@ -204,6 +251,9 @@ class Moji(str):
         return str.__lt__(self, h)
 
     def __le__(self, h):
+        shi = self._shirushi(h)
+        if shi is not None:
+            h = shi
         a, b = self._soroeru(h)
         if a is not None:
             return a <= b
@@ -213,6 +263,9 @@ class Moji(str):
         return str.__le__(self, h)
 
     def __gt__(self, h):
+        shi = self._shirushi(h)
+        if shi is not None:
+            h = shi
         a, b = self._soroeru(h)
         if a is not None:
             return a > b
@@ -222,6 +275,9 @@ class Moji(str):
         return str.__gt__(self, h)
 
     def __ge__(self, h):
+        shi = self._shirushi(h)
+        if shi is not None:
+            h = shi
         a, b = self._soroeru(h)
         if a is not None:
             return a >= b
@@ -231,6 +287,9 @@ class Moji(str):
         return str.__ge__(self, h)
 
     def __eq__(self, h):
+        shi = self._shirushi(h)
+        if shi is not None:
+            h = shi
         a, b = self._soroeru(h)
         if a is not None:
             return a == b
@@ -1077,43 +1136,54 @@ class Pgm:
             self._jotai_kaku(f, OWARI)
             return OWARI
         moto, nama = nami.pop(0)
-        # ★画面へ打った値を入れる（2026-12-25）
-        #   現行は「画面を出す → 人が打つ → 読む」。試作では打つ人が
-        #   いないので、書いたものがそのまま読み返され、**いつも空の初期画面**
-        #   しか見られなかった。`gamen_ire` に（位置, バイト列）を入れておくと、
-        #   ここで読み返すレコードの**その位置だけ**を置き換える。
-        #   レコードまるごと作らないのは、項目ごとの制御部（属性）を
-        #   壊さないため。入れるのは1回だけ（同じ条件で回り続けないように）。
         ire = getattr(self, 'gamen_ire', None)
-        if ire and nama:
-            na2 = bytearray(nama)
-            for a, d in ire:
-                if 0 <= a and a + len(d) <= len(na2):
-                    na2[a:a + len(d)] = d
-            nama = bytes(na2)
-            self.gamen_ire = None
-            # ★値を入れたので、**次に画面が書かれたところで止める**
-            #   （2026-12-25）。枚数で止めると、プログラムによって
-            #   読む前の書き込みの回数が違う（SEIBAN1S は 初期画面＋
-            #   案内の2枚を書いてから READ する）ので、2枚目で止めると
-            #   **読む前に止まって**打った値が使われなかった。
-            self.gamen_tome = sum(len(v) for v in self.kaita.values()) + 1
-            # ★押された鍵（SELECTED FUNCTION IS 〜）を「実行」にする
-            #   現行の画面プログラムは読んだあと
-            #       IF G-ATT = ENTR  GO TO （処理へ）
-            #       それ以外         （同じ画面を出し直す）
-            #   と分かれる（160本が G-ATT を見ている）。空のままだと
-            #   **いつも出し直しの道**へ行き、打った値が使われない。
+        r = self.ryoiki.get(moto)
+        if r is not None and nama:
+            n = min(len(r.b), len(nama))
+            r.b[:n] = nama[:n]
+        if ire and r is not None:
+            # ★画面へ打った値を**名前で**入れる（2026-12-25）
+            #   現行は「画面を出す → 人が打つ → 読む」。試作では打つ人が
+            #   いないので、書いたものがそのまま読み返され、**いつも空の
+            #   初期画面**しか見られなかった。
+            #   位置（定義体の ichi）でバイトを置き換えてはいけない。
+            #   変換したレコードは `cob2py.data.gamen_ko` が
+            #   「制御部5バイト＋データ」を詰めて並べ直すので、定義体の
+            #   位置とは別物で、**別の項目に入る**（実測）。
+            for yobi, atai in (ire.get('ire') or []):
+                for nm in yobi:
+                    try:
+                        self.S(nm, atai)
+                        break
+                    except Exception:
+                        continue
+            # 打たなかった入力欄は**空白**にする。現行の端末は触っていない欄を
+            #   ＬＯＷ－ＶＡＬＵＥ で返し、プログラムが
+            #       IF 〜 = LOW-VALUE  MOVE SPACES TO 〜
+            #   と直してから判定する。その比較が試作では当たらないため、
+            #   ここで同じ形に揃える（意味は変えていない）。
+            for yobi in (ire.get('kara') or []):
+                for nm in yobi:
+                    try:
+                        self.S(nm, SPACE)
+                        break
+                    except Exception:
+                        continue
+            self.gamen_ire = None       # 入れるのは1回だけ
+            # 押された鍵（SELECTED FUNCTION IS G-ATT）を「実行」にする。
+            #   現行は読んだあと `IF G-ATT = ENTR` で分かれる作りが160本。
+            #   空のままだと**いつも出し直しの道**へ行き、値が使われない。
             att = getattr(self, 'gamen_att', None)
             if att:
                 try:
                     self.S(att[0], att[1])
                 except Exception:
                     pass
-        r = self.ryoiki.get(moto)
-        if r is not None and nama:
-            n = min(len(r.b), len(nama))
-            r.b[:n] = nama[:n]
+            # 値が読まれたので、**次に画面が書かれたところで止める**。
+            #   枚数で止めると、読む前に何枚書くかがプログラムごとに違う
+            #   （ＳＥＩＢＡＮ１Ｓ は2枚書いてから ＲＥＡＤ する）ので、
+            #   2枚目で止めると**読む前に止まって**値が使われない。
+            self.gamen_tome = sum(len(v) for v in self.kaita.values()) + 1
         self.f_jotai[f] = SEIJOU
         self._jotai_kaku(f, SEIJOU)
         return SEIJOU

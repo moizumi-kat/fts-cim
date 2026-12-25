@@ -61,9 +61,40 @@
 </div>
 {% endif %}
 
+{% if pgm and iri %}
+{# ■ 画面に条件を入れて動かす（2026-12-25）
+     条件を入れずに動かすと、出るのは**空の初期画面**だけ。入力欄に
+     値を入れてもう一度読ませると、**実データの入った画面**が見られる。
+     何も入れなければ従来どおり（巡回・測定の動きは変えない）。 #}
+<div class="card">
+  <div class="sec">画面に条件を入れて動かす（入力欄 {{ iri|length }}）</div>
+  <p class="path">現行は「画面を出す → 人が打つ → 読む」で動きます。
+    ここに値を入れると、<b>人が打ったことにして</b>その先まで動かします
+    （実行キー＝ＥＮＴＥＲ）。書き込みは取り消す（ROLLBACK）ので
+    現データは変わりません。打たなかった欄は空白として渡します。</p>
+  <form method="get" action="/ugokasu/{{ p.no }}/{{ pgm }}">
+    <div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0">
+    {% for k in iri %}
+      <label style="font-size:12px;line-height:1.6">
+        <span class="path">{{ k.cob or k.nm }}</span>
+        <span class="path" style="opacity:.6">({{ k.naga }})</span><br>
+        <input name="i_{{ k.nm }}" value="{{ ire.get(k.nm, '') }}"
+               maxlength="{{ k.naga }}"
+               size="{{ [k.naga, 14]|min }}"
+               style="font-family:ui-monospace,monospace;font-size:12px">
+      </label>
+    {% endfor %}
+    </div>
+    <button class="hb main" type="submit">この条件で動かす</button>
+    <a class="hb" href="/ugokasu/{{ p.no }}/{{ pgm }}">条件を消す</a>
+  </form>
+</div>
+{% endif %}
+
 {% if pgm %}
 <div class="card">
-  <div class="sec">{{ pgm }} を実データで動かした結果</div>
+  <div class="sec">{{ pgm }} を実データで動かした結果{% if ire %}
+    （条件つき）{% endif %}</div>
   {% if r.tomatta and r.gamen %}
     {# 画面まで出ていれば、この道具の役目は果たしている。
        赤い「止まりました」を先に出すと、動いていないように見えてしまう。 #}
