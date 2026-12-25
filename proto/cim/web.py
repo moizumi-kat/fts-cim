@@ -233,6 +233,31 @@ def table_rows(name):
                            kazu=kazu, saki=saki, **_nav())
 
 
+def _cl_dake(p, yoberu, aru):
+    """ＣＯＢＯＬ の原文が1本も無い工程の**理由**（2026-12-25）。
+
+       以前はＣＬを ＣＯＢＯＬ として動かそうとして、赤い
+         「写せません: FileNotFoundError: ＣＯＢＯＬ の原文（…）がありません」
+       を出していた。原文が足りないのではないので、理由を分けて書く。
+         caset       … 原文は**元から無い**（ＣＡＳＥＴ生成）。仕様書から起こす
+         tsukuranai  … 作らないと決めた分
+         それ以外    … ＣＬ（手順書）の仕事。ＣＯＢＯＬ ではない
+    """
+    if not yoberu or any(aru.values()):
+        return None
+    moto = {ci.get('n'): ci.get('moto') for ci in (p.get('callinfo') or [])}
+    wake = {moto.get(x) for x in yoberu}
+    if wake == {'caset'}:
+        riyuu = ('呼ぶ先がＣＡＳＥＴ（自動生成）なので、ＣＯＢＯＬ の原文は'
+                 '**元からありません**。仕様書（冊子）から起こします。')
+    elif wake == {'tsukuranai'}:
+        riyuu = '作らないと決めた分です（対象外）。'
+    else:
+        riyuu = ('**原文が足りないのではなく**、ＣＯＢＯＬ ではない仕事'
+                 '（退避・ＦＡＸ送信・一括出力の段取りなど）です。')
+    return {'na': list(yoberu), 'riyuu': riyuu}
+
+
 @app.route('/ugokasu/<int:no>')
 @app.route('/ugokasu/<int:no>/<pgm>')
 def ugokasu_page(no, pgm=None):
@@ -254,11 +279,20 @@ def ugokasu_page(no, pgm=None):
         #     工程が呼ぶ1本目はバッチのことが多く、画面を持つのは
         #     あとのほうにいる（工程155 資材発注価格確認照会 は
         #     FSIZIBCF ではなく FSIZIBCS が画面）。28工程で既定が変わる。
+        #   ★ＣＯＢＯＬ の原文が1本も無い工程は、**何も動かさない**
+        #     （2026-12-25）。以前は `yoberu[0]`（＝ＣＬ）を ＣＯＢＯＬ として
+        #     動かそうとして、赤い
+        #       「写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CD4X0122.COB）
+        #         がありません」
+        #     を出していた。原文が無いのではなく**ＣＬ の仕事**（＝ＣＯＢＯＬ
+        #     ではない）なので、これは不具合ではない。測定では 60工程が
+        #     この見かけで、うち 13工程は専用画面も無いため「壊れている」
+        #     ようにしか見えなかった（工程36・79〜82・139・171・189・232 ほか）。
+        #     下の「帳票を出す／処理の記録」（ＣＬ の道筋）へ誘導する。
         pgm = (next((c for c in yoberu
                      if jikkou.genbun_aru(c) and jikkou.gamen_mochi(c)), None)
-               or next((c for c in yoberu if jikkou.genbun_aru(c)), None)
-               or yoberu[0])
-    r = {'tomatta': None, 'gamen': [], 'kaita': {}}
+               or next((c for c in yoberu if jikkou.genbun_aru(c)), None))
+    r = {'tomatta': None, 'dekita': None, 'gamen': [], 'gamen_cob': [], 'kaita': {}}
     if pgm:
         if pgm not in yoberu:
             abort(404)              # 一覧にあるプログラムだけ動かす
@@ -270,6 +304,7 @@ def ugokasu_page(no, pgm=None):
     chouhyou_muki = (p.get('kind') == '帳票'
                      or (pgm is not None and not jikkou.gamen_mochi(pgm)))
     return render_template('ugokasu.html', p=p, pgm=pgm, r=r, aru=aru,
+                           cl_dake=_cl_dake(p, yoberu, aru),
                            chouhyou_muki=chouhyou_muki, dasu_na=_dasu_na(p),
                            cl_aru=chouhyou.cl_michi(p.get('cl')) is not None,
                            senyou=(p.get('url') or koutei.IMPLEMENTED.get(p['nm'], '')),

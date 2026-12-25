@@ -1,26 +1,29 @@
 # 849本を動かしてみて止まったところ（全件）
+#   測定 2026-12-25（打ち切り 90秒）。前回 2026-12-24（打ち切り 20秒）から
+#   ★「変換できない14本」は**コピー原文**だと分かったので区分を直した
+#   ★「時間切れ8本」のうち4本は打ち切りを90秒にすると完走する（実測）
 # 区分	プログラム	止まった場所と理由
-変換できない	A10CPYPO	ValueError: PROCEDURE DIVISION がありません
-変換できない	A1VLD001	ValueError: PROCEDURE DIVISION がありません
-変換できない	A1VLD002	ValueError: PROCEDURE DIVISION がありません
-変換できない	BUTSYOR1	ValueError: PROCEDURE DIVISION がありません
-変換できない	GENSYOR1	ValueError: PROCEDURE DIVISION がありません
-変換できない	JHYSYORI	ValueError: PROCEDURE DIVISION がありません
-変換できない	JYUSYORI	ValueError: PROCEDURE DIVISION がありません
-変換できない	KETGAMEN	ValueError: PROCEDURE DIVISION がありません
-変換できない	SINSYORI	ValueError: PROCEDURE DIVISION がありません
-変換できない	SYMED001	ValueError: PROCEDURE DIVISION がありません
-変換できない	SYMED002	ValueError: PROCEDURE DIVISION がありません
-変換できない	SZUGAMEN	ValueError: PROCEDURE DIVISION がありません
-変換できない	URIGAMEN	ValueError: PROCEDURE DIVISION がありません
-変換できない	YAMAMED1	ValueError: PROCEDURE DIVISION がありません
-時間切れ	B16100PB	START-PROCESS が 20秒で終わらない
-時間切れ	B16300PB	START-PROCESS が 20秒で終わらない
-時間切れ	F10920PB	INIT-SEC が 20秒で終わらない
-時間切れ	JYUCH2CF	主処理 が 20秒で終わらない
-時間切れ	KUMIKF4S	メイン が 20秒で終わらない
-時間切れ	KUMKAN1S	主処理 が 20秒で終わらない
-時間切れ	SIZSY1CS	主処理 が 20秒で終わらない
-時間切れ	TENSO1CF	主処理 が 20秒で終わらない
+コピー原文（データ部）	A10CPYPO	見積登録画面インターフェース項目。A10010PO/A10040PO/A10050PO/A10060PO/A10070PO/A10080PO/A10090PO が COPY
+コピー原文（データ部）	A1VLD001	メッセージ制御情報領域 REC1。A10010PO/A10020PB/A10040PO/A10050PO/A18020PB が COPY
+コピー原文（データ部）	A1VLD002	メッセージ制御情報領域 REC2。A10010PO/A10030PB/A10040PO/A10050PO が COPY
+コピー原文（データ部）	SYMED001	山積金額変動（総括）照会の画面レコード。SYKAI01S が COPY（FZSLIB）
+コピー原文（データ部）	SYMED002	山積金額変動（総括）照会の選択画面レコード。SYKAI01S が COPY（FZSLIB）
+コピー原文（データ部）	YAMAMED1	山積変動リスト合計金額入力の画面レコード。YAMA010S が COPY（FZSLIB）
+コピー原文（手続き部）	BUTSYOR1	物件検討 照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+コピー原文（手続き部）	GENSYOR1	製番別実行予算集計照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+コピー原文（手続き部）	JHYSYORI	受注票 照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+コピー原文（手続き部）	JYUSYORI	受注一覧照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+コピー原文（手続き部）	KETGAMEN	決定情報照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+コピー原文（手続き部）	SINSYORI	工程進捗照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+コピー原文（手続き部）	SZUGAMEN	出図一覧照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+コピー原文（手続き部）	URIGAMEN	売上一覧照会ルーチン。NPJYU5CS が COPY（FZSLIB）
+おそいが完走	JYUCH2CF	主処理 63.7秒で完走（20秒では切れていた）
+おそいが完走	KUMIKF4S	メイン 23.2秒で完走（20秒では切れていた）
+おそいが完走	KUMKAN1S	主処理 54.0秒で完走（20秒では切れていた）
+おそいが完走	TENSO1CF	主処理 35.3秒で完走（20秒では切れていた）
+ＣＬから区分を受け取る	B16100PB	START-PROCESS が 90秒でも終わらない。Ｌ処理区分 をＣＢ１Ｄ６１００．ＣＬ 等から受け取る（区分を与えれば "1"/"2"/"3" とも完走＝2026-11-26 実測）
+ＣＬから区分を受け取る	B16300PB	同じ形（Ｌ処理区分 を受け取る）
+回り続ける	F10920PB	INIT-SEC が 90秒でも終わらない。DISPLAY を 7,568,653行 出しており、抜ける条件に当たっていない（要調査）
+回り続ける	SIZSY1CS	主処理 が 90秒でも終わらない。出力は無し（要調査）
 Mikansei	F10010PX	CTRL-SEC … 知らない項目 TKSKBN（原文 0行）
-Mikansei	RUNCHK1	INIT-RTN … CALL XSBSSI（原文 0行）
+Mikansei	RUNCHK1	INIT-RTN … CALL XSBSSI（原文 0行・村上様ご指示で対象外）

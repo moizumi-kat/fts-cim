@@ -148,3 +148,6 @@ textarea,select,input[type=text],input[type=date]{font:inherit;border:1px solid 
 .gin.k1{border-bottom:1px solid #cfe3f5}
 .gyoko{position:absolute;border-top:1px solid #cfe3f5;height:0}
 .gtate{position:absolute;border-left:1px solid #cfe3f5;width:0}
+
+/* 定義体が無い画面の項目一覧で、値が空の行（2026-12-25） */
+tr.kara td{color:#9aa5b1;background:#fafbfc}

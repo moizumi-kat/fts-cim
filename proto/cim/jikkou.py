@@ -21,7 +21,7 @@ import os, re, pathlib, types, threading, traceback, json
 
 from . import db as cimdb
 from .cobol import vld
-from .cobol.hashiru import GamenDeta, Yameta
+from .cobol.hashiru import GamenDeta, Yameta, StopRun, ExitProgram
 
 _KOKO = pathlib.Path(__file__).resolve().parent
 
@@ -327,7 +327,17 @@ def gamen_mochi(na):
          （綴りの例外に引っかからない）。28工程で既定が変わる。
     """
     g = teigitai()
-    return [x for x in gamen_mei(na) if (g.get(x) or {}).get('kind') == 'gamen']
+    mochi = [x for x in gamen_mei(na) if (g.get(x) or {}).get('kind') == 'gamen']
+    if mochi:
+        return mochi
+    # ■ 定義体が無くても、画面レコードの形がＣＯＢＯＬ側にあることがある
+    #   （2026-12-25）。ＦＺＳＬＩＢ のコピー原文（SYMED001 等）や
+    #   原文の中の 01 集団項目（SYMED003・SYHMED01・EGNIPSY1 等）。
+    #   これを見ていなかったので、画面ファイルを持ち・動き・ＤＳＰＦへ
+    #   書いているのに**画面が真っ暗**な工程が6つ残っていた
+    #   （224・313・314・315・316・323）。詳しくは `gamen_cob.py`。
+    from . import gamen_cob
+    return gamen_cob.gamen_mei(na)
 
 
 def _kiri(b, k):
@@ -533,7 +543,7 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False):
          SQLite のつなぎは**作ったスレッドでしか使えない**ので、
          つなぐのも閉じるのも、その別スレッドの中でやる。
     """
-    kekka = {'pgm': na, 'tomatta': None, 'ato': None, 'gamen': [], 'kaita': {}}
+    kekka = {'pgm': na, 'tomatta': None, 'ato': None, 'gamen': [], 'gamen_cob': [], 'kaita': {}}
     try:
         cls = _cls(na)
     except Exception as e:
@@ -561,6 +571,18 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False):
                 hako['tomatta'] = '入口が決まりません'
         except (Tometa, GamenDeta):
             hako['dekita'] = '画面が出たところまで動かしました'
+        except (StopRun, ExitProgram) as e:
+            # ■ ＳＴＯＰ ＲＵＮ／ＥＸＩＴ ＰＲＯＧＲＡＭ は**正常終了**
+            #   （2026-12-25 実測）。ここで拾っていなかったので、下の
+            #   `except BaseException` に落ち、最後まで動いた工程まで
+            #   赤い「止まりました：StopRun:」＋Python の控えを出していた。
+            #   12-19 の測定では **104工程** がこれで、現場には
+            #   「動いていない」ように見えていた（＝いちばん多い見かけの不具合）。
+            #   ＣＯＢＯＬ の `STOP RUN` はプログラムの終わりの書き方であって、
+            #   異常ではない。
+            hako['dekita'] = ('最後まで動きました（%s）'
+                              % ('STOP RUN' if isinstance(e, StopRun)
+                                 else 'EXIT PROGRAM'))
         except Yameta:
             hako['tomatta'] = ('%d秒で終わらないので、やめました'
                                '（入力待ちの作りかもしれません）' % byou)
@@ -611,6 +633,21 @@ def ugokasu(na, ire=None, byou=60, kakikomu=False):
         if nami:
             rec = nami[-1]
     for mei in gamen_mei(na):
-        kekka['gamen'].append({'na': mei, 'gyo': gamen_hyo(g[mei], rec)})
+        t = g.get(mei) or {}
+        if not t.get('ko'):
+            continue
+        # ★帳票定義体（kind='chohyo'）も、そのまま出す（2026-12-25 で取り違えた）
+        #   `gamen_mei` は XMDLIB の定義体を画面・帳票の区別なく返す。
+        #   12-25 に「画面だけ」に絞ったところ、**帳票定義体を見せていた
+        #   36工程の紙の形が出なくなった**（工程17・18・21・105 ほか・実測）。
+        #   帳票の定義体は「出る紙の形」そのものなので、見せる値打ちがある。
+        #   どちらなのかは `kind` で札を付けて区別する。
+        kekka['gamen'].append({'na': mei, 'gyo': gamen_hyo(t, rec),
+                               'kind': t.get('kind') or 'gamen'})
+    if not kekka['gamen']:
+        # 定義体が無い画面は、行・桁が取れないので**項目の一覧**で出す
+        #   （推測で桁を置いて、それらしく見せることはしない）。
+        from . import gamen_cob
+        kekka['gamen_cob'] = gamen_cob.hyo(na, rec)
     kekka['kaita'] = {k: len(v) for k, v in kaita.items()}
     return kekka

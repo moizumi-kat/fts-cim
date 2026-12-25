@@ -68,6 +68,10 @@
           {% else %}<span class="tag">{{ x.kubun }}</span>{% endif %}</td>
       <td class="path">{% if x.url and not x.gamen %}専用画面
         {% elif x.gamen %}画面 {{ x.gamen }} 枚
+        {# ★定義体が無く、ＣＯＢＯＬ の項目の並びから起こした画面
+             （行・桁は出せないので項目の一覧）。2026-12-25 #}
+        {% elif x.koichi %}項目の一覧 {{ x.koichi }} 枚（定義体なし）
+        {% elif x.chohyo %}紙の形 {{ x.chohyo }} 枚＋<a href="/chouhyou/{{ x.p.no }}">帳票を出す</a>
         {% elif x.kubun == '帳票' %}<a href="/chouhyou/{{ x.p.no }}">帳票を出す</a>
         {% elif x.kubun == '処理' %}<a href="/chouhyou/{{ x.p.no }}">処理の記録</a>
         {% else %}{{ x.tomatta[:40] }}{% endif %}</td>

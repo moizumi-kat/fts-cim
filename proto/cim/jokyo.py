@@ -76,8 +76,15 @@ def ichiran(kubun=None, q=''):
     out = []
     for p in koutei.all():
         x = m.get(p['no']) or {}
-        if x.get('gamen') or p.get('url'):
+        # ★`koichi`＝画面定義体が無く、ＣＯＢＯＬ の項目の並びから起こした
+        #   画面（項目の一覧）。2026-12-25 に6工程がこれで点いた
+        #   （224・313・314・315・316・323）。詳しくは `gamen_cob.py`。
+        if x.get('gamen') or x.get('koichi') or p.get('url'):
             ku = '画面'
+        elif x.get('chohyo'):
+            # ★帳票定義体を見せている工程（2026-12-25）
+            #   紙の形（定義体どおりの位置）が見られる。画面ではない。
+            ku = '帳票'
         elif not _ugoku(p):
             ku = _kubun_nokori(p)
         elif p['kind'] == '帳票':
@@ -90,6 +97,8 @@ def ichiran(kubun=None, q=''):
             continue
         out.append({'p': p, 'kubun': ku,
                     'gamen': x.get('gamen') or 0,
+                    'koichi': x.get('koichi') or 0,
+                    'chohyo': x.get('chohyo') or 0,
                     'tomatta': x.get('tomatta') or '',
                     'url': p.get('url') or ''})
     return out, s.get('sokutei') or ''

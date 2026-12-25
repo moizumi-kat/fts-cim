@@ -1,2029 +1,3244 @@
 {
- "sokutei": "2026-12-19T08:04",
+ "sokutei": "2026-12-25T08:22",
  "gyo": [
   {
    "no": 1,
    "gamen": 6,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 2,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 3,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 4,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 5,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（A20440KB.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 6,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 7,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 8,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 9,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 10,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 11,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 12,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 13,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 14,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（A20010KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 15,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 16,
    "gamen": 3,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 17,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 18,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 19,
-   "gamen": 3,
+   "gamen": 1,
+   "chohyo": 2,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 20,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 21,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 22,
    "gamen": 5,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 23,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 24,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 25,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 26,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 27,
    "gamen": 1,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 28,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 29,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 30,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 31,
    "gamen": 5,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 32,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 33,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 34,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 35,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 36,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CABZYMD2.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 37,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 38,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 39,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 40,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 41,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 42,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 43,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CE1Z1100.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 44,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CE1Z1100.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 45,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CE1Z1100.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 46,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 47,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 48,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 49,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（E10080KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 50,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（E20350KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 51,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 52,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 53,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 54,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 55,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 56,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 57,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 58,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 59,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 60,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（E20030KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 61,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 62,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 63,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 64,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": "60秒で終わりませんでした（入力待ちの作りかもしれません）"
   },
   {
    "no": 65,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 66,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（D40010KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 67,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（D40020KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 68,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 69,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 70,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 71,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 72,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 73,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 74,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 75,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（D40030KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 76,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（D40040KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 77,
    "gamen": 0,
-   "tomatta": "60秒で終わりませんでした（入力待ちの作りかもしれません）"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 78,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 79,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CD4Z0091.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 80,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CD4X0121.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 81,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CD4X0122.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 82,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CD4X0122.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 83,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（D40050KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 84,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（D40070KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 85,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（D40210KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 86,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 87,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 88,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 89,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 90,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 91,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 92,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 93,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 94,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 95,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 96,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 97,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 98,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 99,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 100,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 101,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 102,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 103,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 104,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 105,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 106,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 107,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 108,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 109,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 110,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 111,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 112,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 113,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 114,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 115,
    "gamen": 3,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 116,
    "gamen": 3,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 117,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 118,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 119,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 120,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 121,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 122,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 123,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 124,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 125,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 126,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 127,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 128,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 129,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 130,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 131,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 132,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 133,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 134,
    "gamen": 3,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 135,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 136,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 137,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 138,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 139,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CF1Z2300.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 140,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 141,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 142,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 143,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 144,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 145,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 146,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 147,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 148,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 149,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 150,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 151,
    "gamen": 3,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 152,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 153,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 154,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 155,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 156,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 157,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 158,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 159,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 160,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 161,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 162,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 163,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 164,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 165,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 166,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 167,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 168,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 169,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 170,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 171,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CB2M5100.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 172,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 173,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 174,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 175,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 176,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 177,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 178,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 179,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 180,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 181,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 182,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 183,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 184,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 185,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 186,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 187,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 188,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 189,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CB1M1141.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 190,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 191,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 192,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 193,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 194,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 195,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（E20190KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 196,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 197,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 198,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 199,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 200,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 201,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 202,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 203,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 204,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 205,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 206,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 207,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 208,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 209,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 210,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 1,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 211,
    "gamen": 5,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 212,
    "gamen": 9,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 213,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 214,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 215,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 216,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 217,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 218,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 219,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 220,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 221,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 222,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 223,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 224,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 1,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 225,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 226,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 227,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 228,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 229,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 230,
-   "gamen": 1,
-   "tomatta": "InvalidOperation: [<class 'decimal.DivisionUndefined'>]"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 231,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 232,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CA1Z3200.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 233,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 234,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
    "tomatta": ""
   },
   {
    "no": 235,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CA1Z0020.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 236,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 237,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 238,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 239,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 240,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（B11000KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 241,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 242,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 243,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 244,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 245,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 246,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 247,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 248,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 249,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 250,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 251,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 252,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 253,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 254,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 255,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 256,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 257,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 258,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 259,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 260,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 261,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 262,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 263,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 264,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 265,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 266,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 267,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 268,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 269,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 270,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 271,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 272,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 273,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 274,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 275,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 276,
    "gamen": 7,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 277,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 278,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 279,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 280,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 281,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 282,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 283,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 284,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 285,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 286,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 287,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 288,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 289,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 290,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 291,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 292,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 293,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 294,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 295,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 296,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 297,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 298,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 299,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 300,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 301,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 302,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 303,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 304,
-   "gamen": 1,
-   "tomatta": "IndexError: 添字が領域の外です（項目 TBL-SOSIKIR・位置 -111・長さ 2・領域 1776）"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 305,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 306,
-   "gamen": 1,
-   "tomatta": "IndexError: 添字が領域の外です（項目 TBL-SOSIKIR・位置 -111・長さ 2・領域 1776）"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 307,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 308,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 309,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 310,
-   "gamen": 1,
-   "tomatta": "IndexError: 添字が領域の外です（項目 TBL-SOSIKIR・位置 -59・長さ 2・領域 885）"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 311,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 312,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 313,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 1,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 314,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 2,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 315,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 2,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 316,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 2,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 317,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 318,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 319,
-   "gamen": 3,
+   "gamen": 2,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 320,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 321,
-   "gamen": 2,
+   "gamen": 1,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 322,
    "gamen": 3,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 323,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 1,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 324,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 325,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 326,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 327,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 328,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 329,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 330,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 331,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 332,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 333,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（B11310KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 334,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（B11330KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 335,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（C10010KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 336,
    "gamen": 2,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 337,
    "gamen": 5,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 338,
    "gamen": 5,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 339,
    "gamen": 5,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 340,
    "gamen": 5,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 341,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 342,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10020KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 343,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10040KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 344,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10050KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 345,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 346,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10080KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 347,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10090KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 348,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10100KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 349,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10110KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 350,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10120KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 351,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10140KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 352,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10160KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 353,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10200KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 354,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M11020KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 355,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M11030KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 356,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 357,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 358,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 359,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 360,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 361,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 362,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 363,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 364,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 365,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10180KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 366,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10190KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 367,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20010KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 368,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20020KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 369,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20030KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 370,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20040KB.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 371,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（CM2Z0270.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 372,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20060KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 373,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20070KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 374,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20080KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 375,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20090KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 376,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M20100KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 377,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 378,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 379,
    "gamen": 4,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 380,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 381,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 382,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 383,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 384,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 385,
-   "gamen": 1,
-   "tomatta": "Mikansei: 知らない項目 TEKARE（原文 0行）"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 386,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 387,
-   "gamen": 1,
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 388,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 389,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 390,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 391,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 392,
    "gamen": 4,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 393,
    "gamen": 0,
-   "tomatta": "StopRun:"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 394,
    "gamen": 4,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 395,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M30610KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 396,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M30611KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 1,
+   "tomatta": ""
   },
   {
    "no": 397,
    "gamen": 0,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 398,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 399,
-   "gamen": 1,
-   "tomatta": "StopRun:"
+   "gamen": 0,
+   "chohyo": 1,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 400,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10220KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 401,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M10230KP.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 402,
    "gamen": 0,
-   "tomatta": "写せません: FileNotFoundError: ＣＯＢＯＬ の原文（M11010KO.COB）がありません。探した場所は /tmp/claude-0/s/776405958786/scratchpad/repo/cim/utf8 です"
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
+   "tomatta": ""
   },
   {
    "no": 403,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 404,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   },
   {
    "no": 405,
    "gamen": 1,
+   "chohyo": 0,
+   "koichi": 0,
+   "caset": 0,
    "tomatta": ""
   }
  ]

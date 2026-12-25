@@ -46,6 +46,21 @@
   </div>
 </div>
 
+{% if cl_dake %}
+{# ■ ＣＯＢＯＬ の原文が1本も無い工程（2026-12-25）
+     呼ぶ先がＣＬ（手順書）だけ。原文が足りないのではなく、
+     ＣＯＢＯＬ ではない仕事（退避・ＦＡＸ送信・一括出力の段取り等）。
+     以前はＣＬを ＣＯＢＯＬ として動かそうとして赤い
+     「写せません: FileNotFoundError」を出していた。 #}
+<div class="card">
+  <div class="sec">この工程は ＣＯＢＯＬ を呼びません</div>
+  <p class="path">呼ぶ先に ＣＯＢＯＬ のプログラムがありません
+    （{{ cl_dake.na|join('・') }}）。{{ cl_dake.riyuu|replace('**','')|safe }}
+    {% if cl_aru %}中身は下の「{{ dasu_na }}」から、ＣＬ の手順どおりに
+      出せます。{% endif %}</p>
+</div>
+{% endif %}
+
 {% if pgm %}
 <div class="card">
   <div class="sec">{{ pgm }} を実データで動かした結果</div>
@@ -69,15 +84,51 @@
       動いていないことに気づけないためです。</p>
     {% if r.ato %}<pre style="font-size:11px;overflow:auto;max-height:240px">{{ r.ato }}</pre>{% endif %}
   {% else %}
-    <p class="path">最後まで動きました。書き込みは取り消して（ROLLBACK）いるので
+    {# ★ＳＴＯＰ ＲＵＮ は正常終了（2026-12-25）。以前は赤い
+         「止まりました：StopRun:」を出していて、最後まで動いた工程が
+         動いていないように見えていた。 #}
+    <p style="color:#1a7f37;font-size:13px;margin:6px 0">
+      <b>{{ r.dekita or '最後まで動きました' }}。</b></p>
+    <p class="path">書き込みは取り消して（ROLLBACK）いるので
       現データは変わりません。画面へ書かれた回数：{{ r.kaita }}</p>
   {% endif %}
 </div>
 
 {% for g in r.gamen %}
-<div class="card">
-  <div class="sec">画面 {{ g.na }}（定義体どおりの位置）</div>
+{# 印（g_gamen／g_chohyo）は測定（bin/gen_jokyo.py）が数えるためのもの。
+   画面と帳票を取り違えて数えないように、札を分けてある（2026-12-25）。 #}
+<div class="card {% if g.kind == 'chohyo' %}g_chohyo{% else %}g_gamen{% endif %}">
+  <div class="sec">{% if g.kind == 'chohyo' %}帳票{% else %}画面{% endif %}
+    {{ g.na }}（定義体どおりの位置）</div>
   {% with gyo = g.gyo %}{% include '_gamen.html' %}{% endwith %}
+</div>
+{% endfor %}
+
+{# ■ 定義体が無い画面（2026-12-25）
+     画面レコードの形が ＣＯＢＯＬ 側（ＦＺＳＬＩＢ のコピー原文、または
+     原文の中の 01 集団項目）にあるぶん。行・桁は定義体だけが持っていて
+     コピー原文には無いので、**項目の一覧**で出す。推測で桁を置いて
+     それらしく見せることはしない（方針1-3「迷ったら安全側」）。 #}
+{% for g in r.gamen_cob %}
+<div class="card">
+  <div class="sec">画面 {{ g.na }}（項目の一覧・{{ g.naga }}バイト）</div>
+  <p class="path">この画面は<b>画面定義体（.SMD）が手元に無い</b>ので、
+    行・桁（どこに置くか）が分かりません。ＣＯＢＯＬ の項目の並びから
+    <b>項目名・位置・長さ・書かれた値</b>を出しています。
+    位置と長さは変換器と同じ読み方（<code>cob2py.data</code>）です。</p>
+  <div class="scroll koichi"><table><thead><tr>
+    <th>項目名</th><th>ＰＩＣ</th><th class="r">位置</th><th class="r">長さ</th>
+    <th>書かれた値</th>
+  </tr></thead><tbody>
+  {% for k in g.gyo %}
+    <tr{% if not k.atai.strip() %} class="kara"{% endif %}>
+      <td style="white-space:nowrap">{{ k.nm }}</td>
+      <td class="path">{{ k.pic }}</td>
+      <td class="r">{{ k.ichi }}</td>
+      <td class="r">{{ k.naga }}</td>
+      <td><code>{{ k.atai }}</code></td></tr>
+  {% endfor %}
+  </tbody></table></div>
 </div>
 {% endfor %}
 {% endif %}

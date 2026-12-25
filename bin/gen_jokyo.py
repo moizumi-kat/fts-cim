@@ -28,12 +28,32 @@ for i, p in enumerate(ko, 1):
             .read().decode('utf-8', 'replace')
     except Exception as e:
         gyo.append({'no': p['no'], 'gamen': 0, 'tomatta': '★%s' % e}); continue
-    g = len(re.findall(r'class="gpaper"', h))
+    # ★画面と帳票を分けて数える（2026-12-25）
+    #   `gamen_mei` は XMDLIB の定義体を画面・帳票の区別なく返すので、
+    #   以前は**帳票定義体を見せている36工程も「画面」と数えていた**。
+    #   紙の形が見られること自体は値打ちがあるが、画面ではない。
+    g = len(re.findall(r'class="card g_gamen"', h))
+    cho = len(re.findall(r'class="card g_chohyo"', h))
+    # ■ 定義体が無い画面（項目の一覧）も数える（2026-12-25）
+    #   ＦＺＳＬＩＢ のコピー原文／原文の中の 01 集団項目から起こした画面。
+    #   `gpaper`（定義体どおりの絵）では出ないので、別の印で数える。
+    ko_ichi = len(re.findall(r'class="scroll koichi"', h))
     t = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', h)).split())
     j = t.find('止まりました：')
     tom = t[j+7:j+7+120].split('止まった場所')[0].strip() if j >= 0 else ''
-    gyo.append({'no': p['no'], 'gamen': g, 'tomatta': tom})
-    print('%3d/%d %3d %-26s 画面%d %s' % (i, len(ko), p['no'], p['nm'][:26], g, tom[:50]),
+    # ■ ＣＡＳＥＴ（仕様書から起こした画面）も見る（2026-12-25）
+    #   原文が元から無いので `/ugokasu/` には出ない。別の道筋。
+    cs = 0
+    try:
+        # 起こしてある工程だけが 200。起こしていない工程は 404。
+        urllib.request.urlopen('%s/caset/%d' % (MOTO, p['no']), timeout=900).read()
+        cs = 1
+    except Exception:
+        cs = 0
+    gyo.append({'no': p['no'], 'gamen': g, 'chohyo': cho, 'koichi': ko_ichi,
+                'caset': cs, 'tomatta': tom})
+    print('%3d/%d %3d %-26s 画面%d 帳票%d 項目一覧%d 仕様書%d %s'
+          % (i, len(ko), p['no'], p['nm'][:26], g, cho, ko_ichi, cs, tom[:50]),
           flush=True)
 SAKI.parent.mkdir(parents=True, exist_ok=True)
 SAKI.write_text(json.dumps({'sokutei': datetime.datetime.now().isoformat(timespec='minutes'),
