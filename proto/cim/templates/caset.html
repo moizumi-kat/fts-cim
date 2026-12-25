@@ -1997,4 +1997,122 @@
 </div>
 {% endif %}
 
+{% if j.pgm == 'D40050KO' %}
+<div class="card">
+  <div class="sec">ＣＬ ＣＤ４Ｚ００５０ の手順</div>
+  <p class="path">STEP1 出荷案内書ファイル ＣＤＥＮＦＰ を<b>ＣＬＲＦＩＬＥ（全消し）</b>
+    → STEP2 Ｄ４００５０ＫＯ（画面）→ STEP3 Ｄ４００６０ＫＰ（帳票 ＡＮＮＡＩＳＹＯ）。
+    <b>画面で入れたぶんだけを、その場で出荷案内書に印刷する</b>作りです。</p>
+  <p class="path">練習用の製番：
+    {% for r in d.rei %}<a href="/caset/{{ no }}?seiban={{ r.seiban }}">{{ r.seiban }}</a>{% if not loop.last %}／{% endif %}{% endfor %}
+  </p>
+</div>
+
+<div class="card">
+  <div class="sec">出荷案内書作成画面（Ｄ４００５０Ｄ１）　次の伝票Ｎｏ {{ d.denpno }}</div>
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>製番（Ａ－３）</th><td><input name="seiban" value="{{ d.ire.seiban }}" size="8"></td>
+        <th>出荷日（Ａ－４）</th><td><input name="skjdat" value="{{ d.ire.skjdat if 'skjdat' in d.ire else d.hatsu.skjdat }}" size="10"></td>
+        <th>受注（鑑）</th><td>{{ 'あり（件名・注文先は転記）' if d.hatsu.aru else 'なし（件名・注文先は手で入れます）' }}</td></tr>
+      <tr><th>件名（Ｂ－１）</th>
+        <td colspan="2"><input name="kenmei" value="{{ d.ire.kenmei if 'kenmei' in d.ire else d.hatsu.kenmei }}" size="22"{% if d.hatsu.aru %} readonly{% endif %}></td>
+        <th>注文先（Ｂ－２）</th>
+        <td colspan="2"><input name="chumon" value="{{ d.ire.chumon if 'chumon' in d.ire else d.hatsu.chumon }}" size="22"{% if d.hatsu.aru %} readonly{% endif %}></td></tr>
+      <tr><th>届先住所1（Ｂ－３）</th><td colspan="2"><input name="adrs1" value="{{ d.ire.adrs1 if 'adrs1' in d.ire else d.hatsu.adrs1 }}" size="22"></td>
+        <th>届先住所2</th><td colspan="2"><input name="adrs2" value="{{ d.ire.adrs2 if 'adrs2' in d.ire else d.hatsu.adrs2 }}" size="22"></td></tr>
+      <tr><th>届先氏名（Ｂ－４）</th><td colspan="2"><input name="name" value="{{ d.ire.name if 'name' in d.ire else d.hatsu.name }}" size="22"></td>
+        <th>届先ＴＥＬ（Ｂ－５）</th><td colspan="2"><input name="tel" value="{{ d.ire.tel if 'tel' in d.ire else d.hatsu.tel }}" size="14"></td></tr>
+      <tr><th>荷造個数（Ｂ－６）</th><td><input name="nkosu" value="{{ d.ire.nkosu if 'nkosu' in d.ire else d.hatsu.nkosu }}" size="5"></td>
+        <th>運搬方法（Ｂ－７）</th><td>
+          <select name="hanhh">
+            <option value="">（ブランク）</option>
+            {% for cd, na in d.unpan_hyo|dictsort %}
+            <option value="{{ cd }}"{% if (d.ire.hanhh if 'hanhh' in d.ire else d.hatsu.hanhh) == cd %} selected{% endif %}>{{ cd }} {{ na }}</option>
+            {% endfor %}
+          </select></td>
+        <th>運搬名称（Ｂ－８）</th><td>{% if d.shirabe %}{{ d.shirabe.unpan_na }}{% endif %}</td></tr>
+    </table>
+
+    <div class="sec" style="margin-top:10px">明細（項目{{ d.gyo }}まで）</div>
+    <table class="t">
+      <tr><th>行</th><th>項目（Ｂ－９）</th><th>品名形式（Ｂ－１０）</th>
+        <th>数量（Ｂ－１１）</th><th>単位（Ｂ－１２）</th></tr>
+      {% for i in range(1, d.gyo + 1) %}
+      <tr><td class="r">{{ i }}</td>
+        <td><input name="k_{{ i }}" value="{{ request.values.get('k_' ~ i, '') }}" size="5"></td>
+        <td><input name="h_{{ i }}" value="{{ request.values.get('h_' ~ i, '') }}" size="22"></td>
+        <td><input name="s_{{ i }}" value="{{ request.values.get('s_' ~ i, '') }}" size="5"></td>
+        <td><select name="t_{{ i }}"><option value=""></option>
+          {% for cd, na in d.tani_hyo|dictsort %}
+          <option value="{{ cd }}"{% if request.values.get('t_' ~ i) == cd %} selected{% endif %}>{{ cd }} {{ na }}</option>
+          {% endfor %}</select></td></tr>
+      {% endfor %}
+    </table>
+    <p style="margin-top:8px">
+      <button class="hb">調べる（項目チェック）</button>
+      <button class="hb main" name="kakunin" value="1">確認してください（実行・お試し）</button>
+    </p>
+  </form>
+</div>
+
+{% if d.shirabe %}
+<div class="card">
+  <div class="sec">項目チェックの結果</div>
+  {% if d.shirabe.ayamari %}
+  <table class="t">
+    <tr><th>欄</th><th>メッセージ番号</th><th>本文</th><th>註</th></tr>
+    {% for ran, ban, chuki in d.shirabe.ayamari %}
+    <tr><td>{{ ran }}</td><td>{{ ban }}</td><td>{{ d.err.get(ban, '') }}</td>
+      <td class="path">{{ chuki }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="banner">誤りはありません。確認してください</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">帳票 ＡＮＮＡＩＳＹＯ　出荷案内書（伝票Ｎｏごとに1枚・{{ d.cho.kazu }}枚）</div>
+  {% if not d.cho.mai %}
+  <p class="path">出荷案内書ファイル ＣＤＥＮＦＰ は空です（ＣＬが毎回全消ししてから使う
+    ワークファイルなので、実データでも0件がふつうの姿です）。
+    上の画面で入れて「実行」すると、この下に出ます（お試しなので取り消します）。</p>
+  {% endif %}
+  {% for m in d.cho.mai %}
+  <pre style="font-family:monospace;font-size:12px;line-height:1.5;overflow-x:auto">　作番 {{ m.seiban }}　　伝票No {{ m.denpno }}　　出荷日 {{ m.skjdat }}
+　御注文先 {{ m.chumon }} 殿
+　御届先　 {{ m.adrs1 }}
+　　　　　 {{ m.adrs2 }}
+　　　　　 {{ m.name }} 殿　　　　運搬方法 {{ m.unpan_na }}　荷造個数 {{ m.nkosu }} 個
+　最終需要家 {{ m.kenmei }}　　電話番号 {{ m.tel }}
+　項　品　名　形　式　　　　　　　　　数量　単位
+{% for g in m.gyo %}　{{ '%4d' % g.komoku }} {{ '%-22s' % g.hkata }} {{ '%5d' % g.suryo }} {{ g.tani_na }}
+{% endfor %}</pre>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="sec">この画面・帳票のきまり（仕様書・ＣＬ原文より）</div>
+  <ul class="path">
+    <li><b>受注（鑑）があるかどうかで動きが変わります</b>（処理定義 2.0.2.1）。
+      <b>ＩＮＶＡＬＩＤ（製番が無い）なら件名・注文先を入力</b>、
+      <b>ＶＡＬＩＤなら出力</b>（受注（鑑）の件名15文字と、受注先コードで引いた取引先名）。
+      届先住所・氏名・ＴＥＬは受注（鑑）の送先から転記して<b>変更可能</b>です。</li>
+    <li><b>Ｂ－７ 運搬方法</b>は名称マスタ<b>名称区分43</b>に存在すること（ＥＲＲ００２）。
+      Ｂ－８ 運搬名称はその漢字名称の<b>先頭7文字</b>。</li>
+    <li><b>Ｂ－９ 項目</b>は、品名形式・数量・単位のいずれかを入れたのに
+      <b>項目が0ならＥＲＲ００３</b>（ゼロ入力はできません）。明細は<b>項目{{ d.gyo }}まで</b>。</li>
+    <li><b>伝票Ｎｏ</b>は発番ファイル（<b>発番区分 {{ d.hatkbn }}</b>・発番コード＝ブランク）の
+      連番1を1カウントアップ。連番下限＞連番1、又は連番上限＜連番1 のときは連番下限から。
+      ※この発番区分は<b>工程75・76 の出荷実績の伝票Ｎｏと同じ発番</b>です。</li>
+    <li><b>帳票の単位</b>は名称マスタ<b>名称区分01</b>、<b>運搬方法</b>は<b>名称区分43</b>の漢字名称。
+      製番は<b>Ｘ－ＸＸＸＸＸ</b>に編集します。</li>
+    <li><b>村上様へのご確認①</b>：{{ d.chumon_chuki }}</li>
+    <li><b>村上様へのご確認②</b>：{{ d.err004_chuki }}</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

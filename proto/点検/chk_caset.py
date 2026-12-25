@@ -1726,9 +1726,109 @@ def main():
     miru('　〃 1本目の帳票名', h49['cho1']['na'], 'Ｂ１００８０Ｐ１')
     miru('　〃 2本目の帳票名', h49['cho2']['na'], 'Ｂ２０２８０Ｐ１')
 
-    print('■ 20 工程との結びつき')
+    print('■ 20 D40050KO／D40060KP 出荷案内書 … 工程83')
+    #   ＣＬ ＣＤ４Ｚ００５０：ＣＤＥＮＦＰ を全消し → 画面 → 帳票。
+    miru('出荷案内書ファイル ＣＤＥＮＦＰ の件数（毎回全消しのワーク）',
+         _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                      % Q('CDENFP'))['n']), 0)
+    miru('明細は項目いくつまで', caset.D40050_GYO, 10)
+    miru('伝票Ｎｏの発番区分（工程75・76 と同じ）', caset.D40050_HATKBN,
+         caset.D40030_HATKBN)
+    miru('発番ファイル 区分63 の連番1', _su(cimdb.q1(
+        con, "SELECT %s AS r FROM %s WHERE TRIM(%s) = '63'"
+        ' AND TRIM(%s) = %s'
+        % (Q('RENBAN'), Q('AHATMP'), Q('HATKBN'), Q('HATUCD'), "''"))['r']),
+        139899)
+    miru('次の伝票Ｎｏ（連番1＋1）', caset.D40050_tsugi_denpno(con), 139900)
+    miru('運搬方法の名称区分', caset.D40050_NAM_UNPAN, '43')
+    miru('単位の名称区分', caset.D40050_NAM_TANI, '01')
+    miru('運搬名称は漢字名称の先頭7文字（00＝古川運輸）',
+         caset.D40050_unpan_na(con, '00'), '古川運輸')
+    miru('名称マスタに無い運搬方法は空', caset.D40050_unpan_na(con, 'ZZ'), '')
+
+    #   受注（鑑）がある製番なら件名・注文先・届先を転記する
+    sb83 = caset.D40050_rei(con, 1)[0]['seiban']
+    h83 = caset.D40050_hatsu(con, sb83)
+    miru('受注（鑑）がある製番', h83['aru'], True)
+    miru('　〃 件名は受注（鑑）の件名の15文字', len(h83['kenmei']) <= 15, True)
+    miru('　〃 注文先は取引先マスタの取引名漢字',
+         h83['chumon'], caset.D40050_torihiki(
+             con, caset.E20030_kami(con, sb83)['JCYUCD']))
+    miru('　〃 届先は受注（鑑）の送先から転記',
+         (h83['adrs1'], h83['name']),
+         (_mo(caset.E20030_kami(con, sb83)['OKRAD1']),
+          _mo(caset.E20030_kami(con, sb83)['OKURIM'])))
+    miru('受注（鑑）が無い製番', caset.D40050_hatsu(con, 'ZZZZZZ')['aru'],
+         False)
+
+    def shi83(**ire):
+        moto = {'seiban': sb83, 'skjdat': '261225', 'nkosu': 3,
+                'hanhh': '00',
+                'meisai': {'1': {'komoku': 1, 'hkata': '配電盤',
+                                 'suryo': 2, 'tani': '1'}}}
+        moto.update(ire)
+        return caset.D40050_shiraberu(con, moto)
+
+    def ban83(s):
+        return sorted(set(b for _r, b, _c in s['ayamari'] if b))
+
+    miru('ふつうに入れたら誤りなし', ban83(shi83()), [])
+    miru('出荷日が変 → ERR001', ban83(shi83(skjdat='261332')), ['ERR001'])
+    miru('出荷日が空 → ERR001', ban83(shi83(skjdat='')), ['ERR001'])
+    miru('運搬方法が名称マスタに無い → ERR002', ban83(shi83(hanhh='ZZ')),
+         ['ERR002'])
+    miru('品名形式を入れたのに項目が0 → ERR003', ban83(shi83(
+        meisai={'1': {'komoku': 0, 'hkata': '配電盤', 'suryo': 2}})),
+        ['ERR003'])
+    miru('同じ項目番号を2回 → ERR004', ban83(shi83(
+        meisai={'1': {'komoku': 1, 'hkata': '配電盤'},
+                '2': {'komoku': 1, 'hkata': '制御盤'}})), ['ERR004'])
+    miru('空の行は読み飛ばす', len(shi83(
+        meisai={'1': {'komoku': 1, 'hkata': '配電盤', 'suryo': 2,
+                      'tani': '1'},
+                '2': {}, '3': {'komoku': '', 'hkata': ''}})['meisai']), 1)
+
+    #   製番が無いときは件名・注文先を手で入れる
+    s83n = caset.D40050_shiraberu(
+        con, {'seiban': 'ZZZZZZ', 'skjdat': '261225',
+              'kenmei': '手入力の件名', 'chumon': '手入力の注文先'})
+    miru('製番が無いときの件名は入力値', s83n['kenmei'], '手入力の件名')
+    miru('　〃 注文先も入力値', s83n['chumon'], '手入力の注文先')
+
+    #   出力（必ず ROLLBACK）
+    cimdb.tr_hajime(con)
+    try:
+        s83 = shi83()
+        k83 = caset.D40050_dasu(con, s83, 'TENKEN')
+        miru('伝票Ｎｏ', k83['denpno'], 139900)
+        miru('発番ファイルの更新件数', k83['hatuban_kensu'], 1)
+        miru('出荷案内書ファイルに入った件数', _su(cimdb.q1(
+            con, 'SELECT COUNT(*) AS n FROM %s' % Q('CDENFP'))['n']), 1)
+        c83 = caset.D40060KP(con)
+        miru('帳票は伝票Ｎｏごとに1枚', c83['kazu'], 1)
+        m83 = c83['mai'][0]
+        miru('　〃 製番は Ｘ－ＸＸＸＸＸ に編集', m83['seiban'],
+             caset._seiban_hyouji(sb83))
+        miru('　〃 運搬方法は名称マスタ43 の漢字名称', m83['unpan_na'],
+             '古川運輸')
+        miru('　〃 単位は名称マスタ01 の漢字名称',
+             m83['gyo'][0]['tani_na'], '面')
+        miru('　〃 荷造個数', m83['nkosu'], 3)
+        miru('発番ファイルの連番1が進んだ', _su(cimdb.q1(
+            con, "SELECT %s AS r FROM %s WHERE TRIM(%s) = '63'"
+            ' AND TRIM(%s) = %s'
+            % (Q('RENBAN'), Q('AHATMP'), Q('HATKBN'), Q('HATUCD'),
+               "''"))['r']), 139900)
+    finally:
+        con.rollback()
+    miru('ＲＯＬＬＢＡＣＫ後の出荷案内書ファイル', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('CDENFP'))['n']), 0)
+    miru('ＲＯＬＬＢＡＣＫ後の連番1', caset.D40050_tsugi_denpno(con), 139900)
+
+    print('■ 21 工程との結びつき')
     miru('工程7 は A20315KP', caset.KOUTEI[7]['pgm'], 'A20315KP')
     miru('工程49 は E10080KP', caset.KOUTEI[49]['pgm'], 'E10080KP')
+    miru('工程83 は D40050KO', caset.KOUTEI[83]['pgm'], 'D40050KO')
     miru('工程8 も A20315KP', caset.KOUTEI[8]['pgm'], 'A20315KP')
     miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
     miru('工程240 は B11000KO', caset.KOUTEI[240]['pgm'], 'B11000KO')

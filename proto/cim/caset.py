@@ -158,6 +158,19 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    83: dict(pgm='D40050KO', nm='出荷案内書作成処理',
+             shurui='chouhyou',
+             setsu='ＣＬ ＣＤ４Ｚ００５０ が出荷案内書ファイル ＣＤＥＮＦＰ を'
+                   '**全消し**してから、Ｄ４００５０ＫＯ（画面）で製番・出荷日・'
+                   '届先・荷造個数・運搬方法・明細（項目10まで）を入れ、'
+                   'Ｄ４００６０ＫＰ が**伝票Ｎｏごとに1枚**出荷案内書を印刷する。'
+                   '受注（鑑）があれば件名・注文先・届先を転記し、無ければ手で入れる。'
+                   '伝票Ｎｏは発番区分 63（工程75・76 の出荷実績と同じ発番）。',
+             moto='C1SS11 プログラム概要定義（2冊）／C1PS12 モジュール構成図／'
+                  'C1PS13 プログラム処理定義／C1PS14 画面項目仕様／'
+                  'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
+                  'B2UI11 画面レイアウト・画面遷移図／B2UI12 帳票レイアウト／'
+                  'B1SA14 項目定義表／**ＣＬ原文 CD4Z0050.CL**'),
     49: dict(pgm='E10080KP', nm='作図指示エラーリスト出力',
              shurui='chouhyou',
              setsu='ＣＬ ＣＥ１Ｄ００８０ がパラメタ無しで2本の帳票を続けて出す。'
@@ -6493,3 +6506,285 @@ def E20280KP(con, kyou=None):
 def E49_hitotoori(con, kyou=None):
     """工程49 を通しで（ＣＬ ＣＥ１Ｄ００８０ の STEP3・STEP9）。"""
     return {'cho1': E10080KP(con, kyou), 'cho2': E20280KP(con, kyou)}
+
+
+# ================================================================
+#  D40050KO 出荷案内書作成 ／ D40060KP 出荷案内書出力2 … 工程83
+# ================================================================
+#   冊子2冊（D40050KO 11ページ／D40060KP 5ページ）＋ＣＬ原文 ＣＤ４Ｚ００５０．ＣＬ。
+#
+#   ■ ＣＬの手順（ＣＤ４Ｚ００５０・パラメタはリスタート用のみ）
+#     STEP1 出荷案内書ファイル ＣＤＥＮＦＰ を **ＣＬＲＦＩＬＥ（全消し）**
+#     STEP2 ＣＡＬＬ Ｄ４００５０ＫＯ（画面。端末名を渡す）
+#     STEP3 ＯＶＲＰＲＴＦ ＦＯＲＭＩＤ-ＡＮＮＡＩＳＹＯ → ＣＡＬＬ Ｄ４００６０ＫＰ
+#     ＝ **画面で入れたぶんだけを、その場で出荷案内書に印刷する**という作り。
+#        （ワークファイルは毎回まっさらにしてから使う）
+#
+#   ■ Ｄ４００５０ＫＯ（出荷案内書作成・画面 Ｄ４００５０Ｄ１）
+#     参照 名称マスタ ＡＮＡＭＭＬ１／取引先マスタ ＡＴＯＲＭＬ１／受注（鑑）ＡＪＵＧＦＬ１
+#     更新 発番ファイル ＡＨＡＴＭＬ１（Ｉ－Ｏ）／出荷案内書ファイル ＣＤＥＮＦＬ１（ＯＵＴ）
+#     画面1（製番・出荷日）→ 画面2（届先住所〜単位）→ 画面3（確認）→ データ出力
+#       ・Ａ－４ 出荷日は必須。日付チェックルーチンでエラーが無いこと（ＥＲＲ００１）。
+#         初期値はシステム日付。
+#       ・2.0.2.1 件名・注文先処理：**受注（鑑）がＩＮＶＡＬＩＤなら件名・注文先を入力、
+#         ＶＡＬＩＤなら出力**（＝製番が無ければ手で入れる）。
+#       ・Ｂ－７ 運搬方法は**名称マスタ 名称区分43** に存在すること（ＥＲＲ００２）。
+#         初期値はブランク。Ｂ－８ 運搬名称はその漢字名称の**先頭7文字**。
+#       ・Ｂ－９ 項目：品名形式・数量・単位のいずれかを入れたのに項目がブランク
+#         （＝0）ならエラー（ＥＲＲ００３「ゼロ入力はできません。」）。
+#       ・明細は **項目10 まで**（出力項目仕様 Ａ－１１〜Ａ－１４ の繰り返し）。
+#     データ出力
+#       ・出荷案内書ファイル（キー＝製番・出荷日）へ**データ追加**。
+#       ・発番ファイル（キー＝発番区分 '63'・発番コード＝ブランク）の**連番1を
+#         1カウントアップして更新**。但し 連番下限>連番1、又は 連番上限<連番1 の時は
+#         連番下限からカウントアップ。伝票Ｎｏはその番号。
+#         ※ この発番区分63 は**工程75・76 の出荷実績の伝票Ｎｏと同じ発番**です。
+#
+#   ■ Ｄ４００６０ＫＰ（出荷案内書出力2・帳票 ＡＮＮＡＩＳＹＯ）
+#     入力 出荷案内書ファイル ＣＤＥＮＦＰ（順次）／参照 名称マスタ ＡＮＡＭＭＬ１
+#     ブレイクユニット＝**伝票Ｎｏごとに1枚**出す。
+#     編集  製番は Ｘ－ＸＸＸＸＸ／御注文先・御届先・最終需要家（件名）は文字ピッチ1.5／
+#           運搬方法＝名称マスタ（**名称区分'43'** と搬入方法コードをキー）の漢字名称／
+#           単位＝名称マスタ（**名称区分'01'** と単位をキー）の漢字名称
+D40050_DENPYO = 'CDENFP'        # 出荷案内書ファイル ＣＤＥＮＦＬ１
+D40050_KAMI = 'AJUGFP'          # 受注（鑑）ファイル ＡＪＵＧＦＬ１
+D40050_TORMAS = 'ATORMP'        # 取引先マスタ ＡＴＯＲＭＬ１
+D40050_HATUBAN = 'AHATMP'       # 発番ファイル ＡＨＡＴＭＬ１
+D40050_HATKBN = '63'            # 伝票Ｎｏの発番区分（発番コードはブランク）
+D40050_GYO = 10                 # 明細は項目10 まで
+D40050_NAM_UNPAN = '43'         # 運搬方法の名称区分
+D40050_NAM_TANI = '01'          # 単位の名称区分
+D40050_UNPAN_KETA = 7           # 運搬名称は漢字名称の先頭7文字
+D40050_KENMEI_KETA = 15         # 画面の件名は受注（鑑）の件名の15文字
+
+D40050_ERR = {
+    'ERR001': '日付に誤りがあります。',
+    'ERR002': '運搬方法に誤りがあります。',
+    'ERR003': 'ゼロ入力はできません。',
+    'ERR004': '同一項目は入力できません。',
+}
+D40050_ERR004_CHUKI = (
+    'ＥＲＲ００４「同一項目は入力できません。」は画面メッセージ定義にあるのに、'
+    '画面項目仕様のどの欄にも番号が振られていません。本文のとおり'
+    '**明細で同じ項目番号を2回入れたとき**に当てています（村上様へのご確認事項）。'
+)
+D40050_CHUMON_CHUKI = (
+    '画面項目仕様 Ｂ－２ は「取引先マスタを入力し、取引略名漢字を出力する」'
+    'ですが、取引先マスタに「取引略名漢字」という項目はありません'
+    '（取引名漢字 ＴＯＲＮＡＳ が N(20)、取引略名 ＴＯＲＮＡＲ が N(5)）。'
+    '画面の注文先は N(20) なので**取引名漢字（ＴＯＲＮＡＳ）**を当てています。'
+)
+
+
+def D40050_torihiki(con, cd):
+    """取引先マスタの取引名漢字（画面の注文先 N(20)）。"""
+    Q = cimdb.Q
+    if not _mo(cd):
+        return ''
+    r = cimdb.q1(con, 'SELECT %s AS na FROM %s WHERE TRIM(%s) = ?'
+                 % (Q('TORNAS'), Q(D40050_TORMAS), Q('TORICD')), (_mo(cd),))
+    return _mo(r['na']) if r else ''
+
+
+def D40050_unpan_na(con, cd):
+    """Ｂ－８ 運搬名称＝名称マスタ（区分43）の漢字名称の先頭7文字。"""
+    return _meisho_atari(meisho_hiku(con, D40050_NAM_UNPAN),
+                         cd)[:D40050_UNPAN_KETA]
+
+
+def D40050_tsugi_denpno(con):
+    """発番ファイル（区分63・コードはブランク）の連番1を1カウントアップした番号。
+
+      但し 連番下限>連番1、又は 連番上限<連番1 の時は 連番下限からカウントアップ。
+    """
+    Q = cimdb.Q
+    r = cimdb.q1(con, 'SELECT %s AS r, %s AS a, %s AS b FROM %s'
+                 " WHERE TRIM(%s) = ? AND TRIM(%s) = ''"
+                 % (Q('RENBAN'), Q('RKAGEN'), Q('RJOGEN'), Q(D40050_HATUBAN),
+                    Q('HATKBN'), Q('HATUCD')), (D40050_HATKBN,))
+    if not r:
+        return 0
+    renban, shita, ue = _su(r['r']), _su(r['a']), _su(r['b'])
+    if shita > renban or ue < renban:
+        return shita + 1
+    return renban + 1
+
+
+def D40050_hatsu(con, seiban, kyou=None):
+    """画面2 の初期値。受注（鑑）があれば件名・注文先・届先を転記する。"""
+    hi, _ji = _nichiji(kyou)
+    kami = E20030_kami(con, seiban) if _mo(seiban) else None
+    todoke = D40030_kami_todoke(con, kami)
+    return {
+        'kami': kami, 'aru': bool(kami),
+        'skjdat': hi,
+        'kenmei': _mo(kami['KENMEI'])[:D40050_KENMEI_KETA] if kami else '',
+        'chumon': D40050_torihiki(con, kami['JCYUCD']) if kami else '',
+        'adrs1': todoke['adrs1'], 'adrs2': todoke['adrs2'],
+        'name': todoke['name'], 'tel': todoke['tel'],
+        'nkosu': 0, 'hanhh': '',
+    }
+
+
+def D40050_shiraberu(con, ire, kyou=None):
+    """画面の入力をひととおり調べる。返りは誤りの一覧と、出力する値。"""
+    ire = dict(ire or {})
+    a = []
+
+    def ng(ran, ban, chuki=''):
+        a.append((ran, ban, chuki))
+
+    seiban = _mo(ire.get('seiban'))
+    hatsu = D40050_hatsu(con, seiban, kyou)
+    kami = hatsu['kami']
+
+    #   Ａ－４ 出荷日（必須・日付チェックルーチン）
+    ok, skjdat = _a20010_hi(ire.get('skjdat', hatsu['skjdat']))
+    if not ok or not skjdat:
+        ng('出荷日', 'ERR001')
+
+    #   2.0.2.1 受注（鑑）がＩＮＶＡＬＩＤなら件名・注文先は入力、ＶＡＬＩＤなら出力
+    if kami:
+        kenmei, chumon = hatsu['kenmei'], hatsu['chumon']
+    else:
+        kenmei = _mo(ire.get('kenmei'))
+        chumon = _mo(ire.get('chumon'))
+
+    #   Ｂ－７ 運搬方法（名称マスタ 区分43 に存在すること）
+    hanhh = _mo(ire.get('hanhh', hatsu['hanhh']))
+    if hanhh and not _meisho_atari(meisho_hiku(con, D40050_NAM_UNPAN), hanhh):
+        ng('運搬方法', 'ERR002')
+
+    #   明細（項目10 まで）
+    sentaku = ire.get('meisai') or {}
+    meisai, mita = [], set()
+    for i in range(1, D40050_GYO + 1):
+        g = sentaku.get(str(i)) or {}
+        komoku = _su(g.get('komoku'))
+        hkata = _mo(g.get('hkata'))
+        suryo = _su(g.get('suryo'))
+        tani = _mo(g.get('tani'))
+        if not (komoku or hkata or suryo or tani):
+            continue
+        #   Ｂ－９ 品名形式・数量・単位のいずれかを入れたのに項目が0ならエラー
+        if (hkata or suryo or tani) and not komoku:
+            ng('項目（%d行目）' % i, 'ERR003')
+        #   ＥＲＲ００４（本文どおり、同じ項目番号を2回入れたとき）
+        if komoku and komoku in mita:
+            ng('項目（%d行目）' % i, 'ERR004', D40050_ERR004_CHUKI)
+        if komoku:
+            mita.add(komoku)
+        meisai.append({'gyo': i, 'komoku': komoku, 'hkata': hkata,
+                       'suryo': suryo, 'tani': tani})
+
+    return {'ayamari': a, 'kami': kami, 'seiban': seiban, 'skjdat': skjdat,
+            'kenmei': kenmei, 'chumon': chumon,
+            'adrs1': _mo(ire.get('adrs1', hatsu['adrs1'])),
+            'adrs2': _mo(ire.get('adrs2', hatsu['adrs2'])),
+            'name': _mo(ire.get('name', hatsu['name'])),
+            'tel': _mo(ire.get('tel', hatsu['tel'])),
+            'nkosu': _su(ire.get('nkosu', hatsu['nkosu'])),
+            'hanhh': hanhh, 'unpan_na': D40050_unpan_na(con, hanhh),
+            'meisai': meisai, 'denpno': D40050_tsugi_denpno(con),
+            'hatsu': hatsu}
+
+
+def D40050_dasu(con, shirabe, wsid='GAMEN', kyou=None):
+    """2.0.3.1 データ出力処理（出荷案内書ファイルへ追加／発番ファイルを更新）。"""
+    Q = cimdb.Q
+    if shirabe['ayamari']:
+        raise ValueError('誤りがあるので出力しません')
+    hi, ji = _nichiji(kyou)
+    denpno = shirabe['denpno']
+    ran = [('SEIBAN', shirabe['seiban']), ('SKJDAT', shirabe['skjdat']),
+           ('TORINM', shirabe['chumon']),
+           ('ADRS1', shirabe['adrs1']), ('ADRS2', shirabe['adrs2']),
+           ('NAME', shirabe['name']), ('TEL', shirabe['tel']),
+           ('KENMEI', shirabe['kenmei']), ('NKOSU', shirabe['nkosu']),
+           ('HANHH', shirabe['hanhh'])]
+    for i in range(1, D40050_GYO + 1):
+        g = next((x for x in shirabe['meisai'] if x['gyo'] == i), None)
+        ran += [('KOMOKU_%d' % i, g['komoku'] if g else 0),
+                ('HKATA__%d' % i, g['hkata'] if g else ''),
+                ('SURYO__%d' % i, g['suryo'] if g else 0),
+                ('TANI___%d' % i, g['tani'] if g else '')]
+    ran += [('DENPNO', denpno), ('YOBI1', ''), ('YOBI2', ''),
+            ('CRTDAY', hi), ('UPDDAY', hi), ('UPDTIM', ji), ('WSID', wsid)]
+    cimdb.ex(con, 'INSERT INTO %s (%s) VALUES (%s)'
+             % (Q(D40050_DENPYO), ', '.join(Q(k) for k, _v in ran),
+                ', '.join('?' for _k in ran)),
+             tuple(v for _k, v in ran))
+    #   発番ファイルの連番1を更新
+    c = cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?'
+                 " WHERE TRIM(%s) = ? AND TRIM(%s) = ''"
+                 % (Q(D40050_HATUBAN), Q('RENBAN'), Q('UPDDAY'), Q('UPDTIM'),
+                    Q('WSID'), Q('HATKBN'), Q('HATUCD')),
+                 (denpno, hi, ji, wsid, D40050_HATKBN))
+    return {'denpno': denpno, 'hatuban_kensu': c.rowcount,
+            'meisai_kensu': len(shirabe['meisai']),
+            'nani': '出荷案内書ファイルへ 1件 追加（伝票Ｎｏ %d・明細 %d行）'
+                    '／発番ファイル（区分%s）の連番1を %d に更新'
+                    % (denpno, len(shirabe['meisai']), D40050_HATKBN,
+                       denpno)}
+
+
+def D40050_rei(con, kazu=8):
+    """画面の練習用に、受注（鑑）にある製番をいくつか。"""
+    Q = cimdb.Q
+    sql = ('SELECT %s AS sb, %s AS ke FROM %s'
+           " WHERE TRIM(%s) = '' ORDER BY %s DESC"
+           % (Q('SEIBAN'), Q('KENMEI'), Q(D40050_KAMI), Q('DELFLG'),
+              Q('SEIBAN')))
+    return [{'seiban': _mo(r['sb']), 'kenmei': _mo(r['ke'])}
+            for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu))]
+
+
+def D40060KP(con, kyou=None):
+    """出荷案内書（帳票 ＡＮＮＡＩＳＹＯ）。伝票Ｎｏごとに1枚。"""
+    Q = cimdb.Q
+    hi, ji = _nichiji(kyou)
+    unpan = meisho_hiku(con, D40050_NAM_UNPAN)
+    tani = meisho_hiku(con, D40050_NAM_TANI)
+    mai = []
+    for r in cimdb.q(con, 'SELECT * FROM %s ORDER BY %s, %s, %s'
+                     % (Q(D40050_DENPYO), Q('DENPNO'), Q('SEIBAN'),
+                        Q('SKJDAT'))):
+        gyo = []
+        for i in range(1, D40050_GYO + 1):
+            if not (_su(r['KOMOKU_%d' % i]) or _mo(r['HKATA__%d' % i])
+                    or _su(r['SURYO__%d' % i]) or _mo(r['TANI___%d' % i])):
+                continue
+            gyo.append({'komoku': _su(r['KOMOKU_%d' % i]),
+                        'hkata': _mo(r['HKATA__%d' % i]),
+                        'suryo': _su(r['SURYO__%d' % i]),
+                        'tani': _mo(r['TANI___%d' % i]),
+                        'tani_na': _meisho_atari(tani, r['TANI___%d' % i])})
+        mai.append({
+            'denpno': _su(r['DENPNO']), 'skjdat': _su(r['SKJDAT']),
+            'seiban': _seiban_hyouji(r['SEIBAN']),
+            'chumon': _mo(r['TORINM']),
+            'adrs1': _mo(r['ADRS1']), 'adrs2': _mo(r['ADRS2']),
+            'name': _mo(r['NAME']), 'kenmei': _mo(r['KENMEI']),
+            'tel': _mo(r['TEL']), 'nkosu': _su(r['NKOSU']),
+            'hanhh': _mo(r['HANHH']),
+            'unpan_na': _meisho_atari(unpan, r['HANHH']),
+            'gyo': gyo})
+    return {'na': 'ＡＮＮＡＩＳＹＯ', 'midashi': '出荷案内書',
+            'hiduke': hi, 'jikan': ji, 'mai': mai, 'kazu': len(mai)}
+
+
+def D40050_gamen(con, ire=None, kyou=None):
+    """出荷案内書作成の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    d = {'ire': ire, 'kyou': hi, 'err': D40050_ERR, 'rei': D40050_rei(con),
+         'gyo': D40050_GYO, 'hatkbn': D40050_HATKBN,
+         'unpan_hyo': meisho_hiku(con, D40050_NAM_UNPAN),
+         'tani_hyo': meisho_hiku(con, D40050_NAM_TANI),
+         'chumon_chuki': D40050_CHUMON_CHUKI,
+         'err004_chuki': D40050_ERR004_CHUKI,
+         'denpno': D40050_tsugi_denpno(con)}
+    d['hatsu'] = D40050_hatsu(con, _mo(ire.get('seiban')), kyou)
+    d['kami'] = d['hatsu']['kami']
+    d['cho'] = D40060KP(con, kyou)
+    return d

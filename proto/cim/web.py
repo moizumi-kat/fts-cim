@@ -513,6 +513,33 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'D40050KO':
+            #   工程83（ＣＬ ＣＤ４Ｚ００５０）。画面→出荷案内書ファイル→帳票。
+            ire = {}
+            for na in ('seiban', 'skjdat', 'kenmei', 'chumon', 'adrs1',
+                       'adrs2', 'name', 'tel', 'nkosu', 'hanhh'):
+                if na in request.values:
+                    ire[na] = request.values.get(na)
+            meisai = {}
+            for kigo, na in (('k_', 'komoku'), ('h_', 'hkata'),
+                             ('s_', 'suryo'), ('t_', 'tani')):
+                for k, v in request.values.items():
+                    if k.startswith(kigo):
+                        meisai.setdefault(k[2:], {})[na] = v
+            ire['meisai'] = meisai
+            d = casetmod.D40050_gamen(con, ire)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.D40050_shiraberu(con, ire)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.D40050_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                        d['cho'] = casetmod.D40060KP(con)
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'E10080KP':
             #   工程49（ＣＬ ＣＥ１Ｄ００８０）。パラメタは無い。
             d = casetmod.E49_hitotoori(con)
