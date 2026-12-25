@@ -1773,4 +1773,100 @@
 </div>
 {% endif %}
 
+{% if j.pgm == 'B11000KO' %}
+<div class="card">
+  <div class="sec">入金情報入力画面（Ｂ１１０００Ｄ１）</div>
+  <form method="post" action="/caset/{{ no }}">
+    <table class="t">
+      <tr><th>日付（Ｈ－１）</th><td>{{ d.kyou }}</td>
+        <th>処理区分（Ｈ－２）</th><td>
+          <select name="shori">
+            {% for cd, na in d.shori_hyo|dictsort %}
+            <option value="{{ cd }}"{% if d.ire.shori == cd %} selected{% endif %}>{{ cd }}：{{ na }}</option>
+            {% endfor %}
+          </select></td>
+        <th>製番（Ｈ－３）</th><td>
+          <input name="seiban" value="{{ d.ire.seiban }}" size="8" list="b11rei"></td></tr>
+      <tr><th>入金日（Ｂ－１）</th><td><input name="nyuday" value="{{ d.ire.nyuday }}" size="10">
+          <span class="path">処理区分1のときだけ</span></td>
+        <th>件名（Ｂ－２）</th><td>{% if d.kami %}{{ d.kami.KENMEI }}{% endif %}</td>
+        <th>売上金額（Ｂ－３）</th><td class="r">{% if d.kami %}{{ '{:,}'.format(d.kami.URIKIN|int) }}{% endif %}</td></tr>
+    </table>
+    <datalist id="b11rei">
+      {% for r in d.rei.shinki %}<option value="{{ r.seiban }}">新規可 {{ r.kenmei }}</option>{% endfor %}
+      {% for r in d.rei.torikesi %}<option value="{{ r.seiban }}">取消可 {{ r.kenmei }}</option>{% endfor %}
+    </datalist>
+    <p style="margin-top:8px">
+      <button class="hb">調べる（項目チェック）</button>
+      <button class="hb main" name="kakunin" value="1">{{ d.msg.MSG003 }}（実行・お試し）</button>
+    </p>
+    <p class="path">入金日はＹＹＭＭＤＤ（6桁）でも、ファイルに入っている西暦8桁でも入れられます。
+      年≧90なら+19000000、それ以外は+20000000（出力項目仕様）。</p>
+  </form>
+  <p class="path" style="margin-top:6px"><b>練習用（新規できる製番）：</b>
+    {% for r in d.rei.shinki %}<a href="/caset/{{ no }}?shori=1&amp;seiban={{ r.seiban }}">{{ r.seiban }}</a>{% if not loop.last %}／{% endif %}{% endfor %}</p>
+  <p class="path"><b>練習用（取消できる製番＝入金済）：</b>
+    {% for r in d.rei.torikesi %}<a href="/caset/{{ no }}?shori=2&amp;seiban={{ r.seiban }}">{{ r.seiban }}</a>（{{ r.nyuday }}）{% if not loop.last %}／{% endif %}{% endfor %}</p>
+</div>
+
+{% if d.kami %}
+<div class="card">
+  <div class="sec">いまの受注ファイル（鑑）　{{ d.kami.SEIBAN }}</div>
+  <table class="t">
+    <tr><th>件名</th><th class="r">売上金額</th><th class="r">売上項目数</th>
+      <th class="r">合計項目数</th><th>入金フラグ</th><th class="r">入金日</th><th>削除フラグ</th></tr>
+    <tr><td>{{ d.kami.KENMEI }}</td><td class="r">{{ '{:,}'.format(d.kami.URIKIN|int) }}</td>
+      <td class="r">{{ d.kami.SURISU }}</td><td class="r">{{ d.kami.GOKE }}</td>
+      <td>{{ d.kami.NYUFLG or 'ＳＰＡＣＥ' }}</td><td class="r">{{ d.kami.NYUDAY }}</td>
+      <td>{{ d.kami.DELFLG or 'ＳＰＡＣＥ' }}</td></tr>
+  </table>
+  {% if kekka and kekka.ato %}
+  <table class="t" style="margin-top:8px">
+    <tr><th>更新後（お試し・ＲＯＬＬＢＡＣＫ前の姿）</th><th>入金フラグ</th><th class="r">入金日</th></tr>
+    <tr><td>{{ kekka.ato.SEIBAN }}</td><td><b>{{ kekka.ato.NYUFLG or 'ＳＰＡＣＥ' }}</b></td>
+      <td class="r"><b>{{ kekka.ato.NYUDAY }}</b></td></tr>
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if d.shirabe %}
+<div class="card">
+  <div class="sec">項目チェックの結果</div>
+  {% if d.shirabe.ayamari %}
+  <table class="t">
+    <tr><th>欄</th><th>メッセージ番号</th><th>本文</th><th>註</th></tr>
+    {% for ran, ban, chuki in d.shirabe.ayamari %}
+    <tr><td>{{ ran }}</td><td>{{ ban }}</td><td>{{ d.err.get(ban, '') }}</td>
+      <td class="path">{{ chuki }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="banner">誤りはありません。{{ d.msg.MSG003 }}</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="sec">この画面のきまり（仕様書より）</div>
+  <ul class="path">
+    <li><b>使うファイルは受注ファイル（鑑）ＡＪＵＧＦＬ１の1本だけ。</b>
+      更新するのは<b>入金日</b>と<b>入金フラグ</b>（＋更新日・更新時間）。</li>
+    <li><b>新規（処理区分1）</b>は、①受注ファイル（鑑）にある（ＥＲＲ００２）
+      ②取消フラグ＝削除フラグがＳＰＡＣＥ（ＥＲＲ００２）
+      ③入金フラグがＳＰＡＣＥ（ＥＲＲ００３）
+      ④<b>売上項目数≠0 かつ 売上項目数＝合計項目数</b>（ＥＲＲ００５）
+      のときだけ通ります。入金日は存在する日付であること（ＥＲＲ００６）。</li>
+    <li><b>取消（処理区分2）</b>は<b>入金フラグが1</b>のときだけ（ＥＲＲ００４）。
+      入金日にＺＥＲＯ、入金フラグにＳＰＡＣＥを設定します。</li>
+    <li>{{ d.chuki }}</li>
+    <li><b>実データで確かめたこと</b>（受注ファイル鑑 5,414件）：入金フラグ='1' が
+      <b>553件</b>、入金日≠0 も<b>553件</b>で、「フラグ1なのに日付0」
+      「フラグ空なのに日付≠0」は<b>どちらも0件</b>。入金済553件は
+      <b>全て 売上項目数≠0 かつ 売上項目数＝合計項目数</b>でした
+      （＝ＥＲＲ００５の条件どおり）。削除フラグ='1' は2件です。</li>
+  </ul>
+</div>
+{% endif %}
+
 {% endblock %}

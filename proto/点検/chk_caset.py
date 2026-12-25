@@ -1485,8 +1485,89 @@ def main():
     miru('ＲＯＬＬＢＡＣＫ後の鑑の受注率配制分Ｍ',
          _su(caset.A20010_kami(con, no14)['JRITHM']), _su(kami14['JRITHM']))
 
-    print('■ 17 工程との結びつき')
+    print('■ 17 B11000KO 入金情報入力 … 工程240')
+    #   使うファイルは受注ファイル（鑑）1本だけ。入金日と入金フラグを更新する。
+    miru('受注ファイル（鑑）の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s' % Q('AJUGFP'))['n']), 5414)
+    miru('入金フラグ＝1 の件数', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1'"
+        % (Q('AJUGFP'), Q('NYUFLG')))['n']), 553)
+    miru('入金日≠0 の件数', _su(cimdb.q1(
+        con, 'SELECT COUNT(*) AS n FROM %s WHERE %s <> 0'
+        % (Q('AJUGFP'), Q('NYUDAY')))['n']), 553)
+    miru('フラグ1なのに入金日0（あってはいけない）', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1' AND %s = 0"
+        % (Q('AJUGFP'), Q('NYUFLG'), Q('NYUDAY')))['n']), 0)
+    miru('フラグ空なのに入金日≠0（あってはいけない）', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '' AND %s <> 0"
+        % (Q('AJUGFP'), Q('NYUFLG'), Q('NYUDAY')))['n']), 0)
+    miru('入金済なのに売上項目数≠合計項目数（ＥＲＲ００５の条件）', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1' AND %s <> %s"
+        % (Q('AJUGFP'), Q('NYUFLG'), Q('SURISU'), Q('GOKE')))['n']), 0)
+    miru('入金済なのに売上項目数＝0', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1' AND %s = 0"
+        % (Q('AJUGFP'), Q('NYUFLG'), Q('SURISU')))['n']), 0)
+    miru('削除フラグ＝1（ＥＲＲ００２で弾かれる側）', _su(cimdb.q1(
+        con, "SELECT COUNT(*) AS n FROM %s WHERE TRIM(%s) = '1'"
+        % (Q('AJUGFP'), Q('DELFLG')))['n']), 2)
+
+    def shi240(**ire):
+        moto = {'shori': '1', 'seiban': '929038', 'nyuday': '261225'}
+        moto.update(ire)
+        return caset.B11000_shiraberu(con, moto)
+
+    def ban240(s):
+        return sorted(set(b for _r, b, _c in s['ayamari'] if b))
+
+    miru('新規（売上計上済・未入金）は誤りなし', ban240(shi240()), [])
+    miru('処理区分が1・2以外 → ERR001', ban240(shi240(shori='9')),
+         ['ERR001'])
+    miru('受注ファイルに無い製番 → ERR002',
+         ban240(shi240(seiban='ZZZZZZ')), ['ERR002'])
+    miru('削除（取消）フラグが立っている → ERR002',
+         'ERR002' in ban240(shi240(seiban='621048')), True)
+    miru('既に入金済に新規 → ERR003', ban240(shi240(seiban='929040')),
+         ['ERR003'])
+    miru('売上項目数が0 → ERR005', ban240(shi240(seiban='611026')),
+         ['ERR005'])
+    miru('売上項目数≠合計項目数（127／130）→ ERR005',
+         ban240(shi240(seiban='421106')), ['ERR005'])
+    miru('入金日が無い → ERR006', ban240(shi240(nyuday='')), ['ERR006'])
+    miru('ありえない入金日 → ERR006', ban240(shi240(nyuday='261332')),
+         ['ERR006'])
+    miru('取消（入金済）は誤りなし',
+         ban240(shi240(shori='2', seiban='929040', nyuday='')), [])
+    miru('未入金を取消 → ERR004',
+         ban240(shi240(shori='2', seiban='929038', nyuday='')), ['ERR004'])
+
+    #   出力（必ず ROLLBACK）
+    moto240 = caset.B11000_kami(con, '929038')
+    cimdb.tr_hajime(con)
+    try:
+        k240 = caset.B11000_dasu(con, shi240(), 'TENKEN')
+        miru('新規の更新件数', k240['kensu'], 1)
+        ato240 = caset.B11000_kami(con, '929038')
+        miru('入金日を入れた', _su(ato240['NYUDAY']), 20261225)
+        miru('入金フラグを1にした', _mo(ato240['NYUFLG']), '1')
+    finally:
+        con.rollback()
+    cimdb.tr_hajime(con)
+    try:
+        k240b = caset.B11000_dasu(
+            con, shi240(shori='2', seiban='929040', nyuday=''), 'TENKEN')
+        miru('取消の更新件数', k240b['kensu'], 1)
+        ato240b = caset.B11000_kami(con, '929040')
+        miru('入金日をＺＥＲＯにした', _su(ato240b['NYUDAY']), 0)
+        miru('入金フラグをＳＰＡＣＥにした', _mo(ato240b['NYUFLG']), '')
+    finally:
+        con.rollback()
+    miru('ＲＯＬＬＢＡＣＫ後の入金フラグ',
+         _mo(caset.B11000_kami(con, '929038')['NYUFLG']),
+         _mo(moto240['NYUFLG']))
+
+    print('■ 18 工程との結びつき')
     miru('工程14 は A20010KO', caset.KOUTEI[14]['pgm'], 'A20010KO')
+    miru('工程240 は B11000KO', caset.KOUTEI[240]['pgm'], 'B11000KO')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')

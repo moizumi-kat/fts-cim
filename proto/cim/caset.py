@@ -158,6 +158,16 @@ def M30611KP(con, kyou=None):
 #  工程→ここで作ったもの の対応（画面の振り分けに使う）
 # ================================================================
 KOUTEI = {
+    240: dict(pgm='B11000KO', nm='入金情報入力',
+              shurui='nyuryoku',
+              setsu='画面から製番を入力し、受注ファイル（鑑）の入金日・'
+                    '入金フラグの更新を行う。処理区分は 1新規／2取消 の2通り。'
+                    '新規は「まだ入金情報が無い」かつ「売上項目数≠0 かつ '
+                    '売上項目数＝合計項目数（全項目が売上計上済）」のときだけ、'
+                    '取消は「入金フラグが1」のときだけ通る。',
+              moto='C1SS11 プログラム概要定義／C1PS14 画面項目仕様／'
+                   'C1PS15 出力項目仕様／C1PS18 画面メッセージ定義／'
+                   'B2UI11 画面レイアウト・画面遷移図'),
     14: dict(pgm='A20010KO', nm='情報物件進捗登録（鑑）',
              shurui='nyuryoku',
              setsu='見積り処理を行った物件データに対して、物件情報の変更等を行う。'
@@ -5879,4 +5889,171 @@ def A20010_gamen(con, ire=None, kyou=None):
         d['komoku'] = A20010_komoku(con, mituno, _su(kami['BUHINM']) or 1)
     else:
         d['komoku'] = []
+    return d
+
+
+# ================================================================
+#  B11000KO  入金情報入力 … 工程240
+# ================================================================
+#   冊子6ページ（C1SS11 概要／C1PS14 画面項目仕様／C1PS15 出力項目仕様／
+#   B2UI11 画面レイアウト・画面遷移図／C1PS18 画面メッセージ定義）。
+#   サブシステムは B1 受注売上管理。
+#
+#   ■ 処理概要（C1SS11）
+#     「画面から製番を入力し、受注ファイル（鑑）の入金日、入金フラグの
+#       更新を行う。」使うファイルは受注ファイル（鑑）ＡＪＵＧＦＬ１ 1本だけ。
+#
+#   ■ 画面の流れ（B2UI11 画面遷移図）
+#     処理区分入力 →〔チェック〕→ 製番入力 →〔チェック〕
+#       ├ 処理区分=1（新規）→ 入金日入力 →〔チェック〕→ 確認 → 受注ファイル更新
+#       └ 処理区分=2（取消）→ 　　　　　　　　　　　　　確認 → 受注ファイル更新
+#     ＰＦ１０＝終了／ＰＦ５＝ひとつ前へ戻る
+#
+#   ■ 更新の中身（C1PS15 出力項目仕様・受注鑑レコード）
+#     入金日     … 処理区分1なら画面の入金日（年≧90なら+19000000、
+#                   それ以外は+20000000）。処理区分2ならＺＥＲＯ。
+#     入金フラグ … 処理区分1なら 1。処理区分2ならＳＰＡＣＥ。
+#     更新日・更新時間 … ジョブ日付・時間。
+#
+#   ■ 実データで確かめたこと（受注ファイル鑑 5,414件）
+#     ・入金フラグ='1' が553件。入金日≠0 も553件で、
+#       「フラグ1なのに日付0」「フラグ空なのに日付≠0」は**どちらも0件**。
+#       ＝入金フラグと入金日は必ず一緒に動いている（この画面のとおり）。
+#     ・入金済 553件は**全て 売上項目数≠0 かつ 売上項目数＝合計項目数**。
+#       ＝ＥＲＲ００５の条件どおり。
+#     ・削除フラグ='1' は2件（ＥＲＲ００２で弾かれる側）。
+#
+#   ■ 読み替え（村上様へのご確認）
+#     画面項目仕様 Ｈ－３(2) は「受注ファイル（鑑）の**取消フラグ**がＳＰＡＣＥ
+#     であること」だが、受注ファイル（鑑）の定義体に「取消フラグ」は無く、
+#     1桁のフラグは 業者変更／再／**削除**／入金／予備 の5本だけ。
+#     意味からして**削除フラグ（ＤＥＬＦＬＧ）**のことと読んだ。
+B11000_JUCHU = 'AJUGFP'         # 受注ファイル（鑑）ＡＪＵＧＦＬ１
+B11000_SHORI = {'1': '新規', '2': '取消'}
+B11000_NYUFLG = '1'             # 入金フラグ（設定する値）
+
+B11000_MSG = {
+    'MSG001': '処理区分を入力して下さい',
+    'MSG002': '製番を入力してください',
+    'MSG003': '確認してください',
+    'MSG004': '入金日を入力して下さい',
+}
+B11000_ERR = {
+    'ERR001': '処理区分に誤りがあります。再入力して下さい',
+    'ERR002': '受注ファイルに存在しません',
+    'ERR003': '既に入金情報が設定されています',
+    'ERR004': '入金情報が設定されていないため取消できません',
+    'ERR005': '売上計上されていない項目が存在します',
+    'ERR006': '入金日に誤りがあります。再入力して下さい',
+}
+B11000_TORIKESI_CHUKI = (
+    '画面項目仕様 Ｈ－３(2)の「取消フラグ」は、受注ファイル（鑑）の定義体に'
+    'その名前の項目が無いため、**削除フラグ（ＤＥＬＦＬＧ）**と読み替えています。'
+)
+
+
+def B11000_kami(con, seiban):
+    """受注ファイル（鑑）を製番で1本読む。"""
+    Q = cimdb.Q
+    if not _mo(seiban):
+        return None
+    return cimdb.q1(con, 'SELECT * FROM %s WHERE TRIM(%s) = ?'
+                    % (Q(B11000_JUCHU), Q('SEIBAN')), (_mo(seiban),))
+
+
+def B11000_shiraberu(con, ire, kyou=None):
+    """画面の入力をひととおり調べる。返りは誤りの一覧と、出力する値。"""
+    ire = dict(ire or {})
+    a = []
+
+    def ng(ran, ban, chuki=''):
+        a.append((ran, ban, chuki))
+
+    shori = _mo(ire.get('shori'))
+    seiban = _mo(ire.get('seiban'))
+    #   Ｈ－２ 処理区分（1:新規／2:取消 以外はエラー）
+    if shori not in B11000_SHORI:
+        ng('処理区分', 'ERR001')
+    #   Ｈ－３ 製番
+    kami = B11000_kami(con, seiban) if seiban else None
+    if not kami:
+        ng('製番', 'ERR002')
+    else:
+        if _mo(kami['DELFLG']) != '':
+            ng('製番', 'ERR002', B11000_TORIKESI_CHUKI)
+        if shori == '1':
+            if _mo(kami['NYUFLG']) != '':
+                ng('製番', 'ERR003')
+            if not (_su(kami['SURISU']) != 0
+                    and _su(kami['SURISU']) == _su(kami['GOKE'])):
+                ng('製番', 'ERR005',
+                   '売上項目数 %s／合計項目数 %s'
+                   % (_su(kami['SURISU']), _su(kami['GOKE'])))
+        elif shori == '2':
+            if _mo(kami['NYUFLG']) != B11000_NYUFLG:
+                ng('製番', 'ERR004')
+    #   Ｂ－１ 入金日（処理区分1のときだけ入れる）
+    nyuday = 0
+    if shori == '1':
+        ok, nyuday = _a20010_hi(ire.get('nyuday'))
+        if not ok or not nyuday:
+            ng('入金日', 'ERR006')
+    return {'ayamari': a, 'kami': kami, 'shori': shori, 'seiban': seiban,
+            'nyuday': nyuday,
+            'kenmei': _mo(kami['KENMEI']) if kami else '',
+            'urikin': _su(kami['URIKIN']) if kami else 0}
+
+
+def B11000_dasu(con, shirabe, wsid='GAMEN', kyou=None):
+    """受注ファイル（鑑）の入金日・入金フラグを更新する。"""
+    Q = cimdb.Q
+    if shirabe['ayamari']:
+        raise ValueError('誤りがあるので出力しません')
+    hi, ji = _nichiji(kyou)
+    if shirabe['shori'] == '1':
+        nyuday, nyuflg = shirabe['nyuday'], B11000_NYUFLG
+    else:
+        nyuday, nyuflg = 0, ''
+    c = cimdb.ex(con, 'UPDATE %s SET %s = ?, %s = ?, %s = ?, %s = ?, %s = ?'
+                 ' WHERE TRIM(%s) = ?'
+                 % (Q(B11000_JUCHU), Q('NYUDAY'), Q('NYUFLG'), Q('UPDDAY'),
+                    Q('UPDTIM'), Q('WSID'), Q('SEIBAN')),
+                 (nyuday, nyuflg, hi, ji, wsid, shirabe['seiban']))
+    return {'kensu': c.rowcount, 'nyuday': nyuday, 'nyuflg': nyuflg,
+            'nani': '受注ファイル（鑑）を %d件 更新（入金日 %s／入金フラグ %s）'
+                    % (c.rowcount, nyuday, nyuflg or 'ＳＰＡＣＥ')}
+
+
+def B11000_rei(con, kazu=8):
+    """画面の練習用に、新規できる製番と、取消できる製番をいくつか。"""
+    Q = cimdb.Q
+    out = {'shinki': [], 'torikesi': []}
+    sql = ('SELECT %s AS sb, %s AS ke, %s AS ki, %s AS su, %s AS go FROM %s'
+           " WHERE TRIM(%s) = '' AND TRIM(%s) = '' AND %s <> 0 AND %s = %s"
+           ' ORDER BY %s DESC'
+           % (Q('SEIBAN'), Q('KENMEI'), Q('URIKIN'), Q('SURISU'), Q('GOKE'),
+              Q(B11000_JUCHU), Q('DELFLG'), Q('NYUFLG'), Q('SURISU'),
+              Q('SURISU'), Q('GOKE'), Q('SEIBAN')))
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu)):
+        out['shinki'].append({'seiban': _mo(r['sb']), 'kenmei': _mo(r['ke']),
+                              'urikin': _su(r['ki'])})
+    sql = ('SELECT %s AS sb, %s AS ke, %s AS ki, %s AS hi FROM %s'
+           " WHERE TRIM(%s) = '' AND TRIM(%s) = ? ORDER BY %s DESC"
+           % (Q('SEIBAN'), Q('KENMEI'), Q('URIKIN'), Q('NYUDAY'),
+              Q(B11000_JUCHU), Q('DELFLG'), Q('NYUFLG'), Q('SEIBAN')))
+    for r in cimdb.q(con, cimdb.kagiri_sql(sql, kazu), (B11000_NYUFLG,)):
+        out['torikesi'].append({'seiban': _mo(r['sb']), 'kenmei': _mo(r['ke']),
+                                'urikin': _su(r['ki']), 'nyuday': _su(r['hi'])})
+    return out
+
+
+def B11000_gamen(con, ire=None, kyou=None):
+    """入金情報入力の画面1枚ぶん。"""
+    ire = dict(ire or {})
+    hi, _ji = _nichiji(kyou)
+    d = {'ire': ire, 'kyou': hi, 'msg': B11000_MSG, 'err': B11000_ERR,
+         'shori_hyo': B11000_SHORI, 'rei': B11000_rei(con),
+         'chuki': B11000_TORIKESI_CHUKI}
+    seiban = _mo(ire.get('seiban'))
+    d['kami'] = B11000_kami(con, seiban) if seiban else None
     return d

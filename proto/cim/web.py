@@ -513,6 +513,25 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'B11000KO':
+            #   工程240 入金情報入力。
+            ire = {'shori': request.values.get('shori') or '1',
+                   'seiban': request.values.get('seiban') or '',
+                   'nyuday': request.values.get('nyuday') or ''}
+            d = casetmod.B11000_gamen(con, ire)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.B11000_shiraberu(con, ire)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.B11000_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                        kekka['ato'] = dict(casetmod.B11000_kami(
+                            con, d['shirabe']['seiban']))
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'A20010KO':
             #   工程14 情報物件進捗登録（鑑）。
             #   画面から返ってきた欄だけを ire に入れる（無い欄は鑑の値を使う）。
