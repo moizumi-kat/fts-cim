@@ -1181,7 +1181,117 @@ def main():
          _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
                       % Q(caset.D40030_JISSEKI))['n']), mae75)
 
-    print('■ 15 工程との結びつき')
+    print('■ 15 D40040KO ユニット出荷実績入力（工程76）')
+    miru('処理区分は6通り', sorted(caset.D40040_SHORI), list('123456'))
+    miru('出荷区分は3（ユニット）固定', caset.D40040_SKKBN, '3')
+    miru('伝票Ｎｏの発番は工程75 と同じ区分63', caset.D40030_HATKBN, '63')
+    #   ★ 未出荷理由（名称マスタ 区分42）が実データに在る
+    riyu = caset.D40040_riyu_hyo(con)
+    miru('未出荷理由（名称区分42）が実データに在る', len(riyu) >= 10, True)
+    miru('01 は鈑金不良', riyu.get('01'), '鈑金不良')
+    miru('05 は組立遅れ', riyu.get('05'), '組立遅れ')
+    print('      %d通り … %s' % (len(riyu),
+          ' '.join('%s=%s' % (k, v) for k, v in sorted(riyu.items())[:6])))
+    #   枠（9＝出荷／10＝再出荷）の決め方
+    for sh, s1, s2 in (('1', 9, 10), ('2', 9, 10), ('3', 9, 9),
+                       ('4', 10, 10), ('5', 9, 10), ('6', 9, 10)):
+        miru('処理区分%s の枠（指示1／指示2）' % sh,
+             (caset.D40040_waku(sh, '1'), caset.D40040_waku(sh, '2')),
+             (s1, s2))
+    #   出荷実績の処理区分
+    miru('3計画外 は 1 出荷', caset.D40040_srkbn('3', '2'), '1')
+    miru('4再出荷 は 2 再出荷', caset.D40040_srkbn('4', '1'), '2')
+    miru('1ユニットは出荷指示の処理区分をそのまま',
+         (caset.D40040_srkbn('1', '1'), caset.D40040_srkbn('1', '2')),
+         ('1', '2'))
+
+    r76 = caset.D40040_rei(con, 1)[0]
+    sb76, km76, hi76 = r76['seiban'], r76['komoku'], r76['hi']
+    ich76 = caset.D40040_unit_ichiran(con, sb76, km76, 9)
+    miru('ユニット一覧が出る', len(ich76) >= 1, True)
+    print('      %s 項目%s のユニット … %s'
+          % (sb76, km76, ' '.join('%s(%s)' % (u['cd'], u['na'])
+                                  for u in ich76)))
+
+    def shi76(**k):
+        ire = {'shori': '1', 'denpno': '', 'seiban': sb76,
+               'komoku': str(km76), 'skydat': str(hi76),
+               'skjdat': '20991231', 'adrs1': 'あ', 'adrs2': '',
+               'name': 'い', 'tel': '0120', 'nkosu': '1', 'hanhh': '',
+               'keijo': '1', 'suryo': '1', 'sksyok': '', 'unyu': '1',
+               'sentaku': {ich76[0]['cd']: '1'}, 'riyu': {}}
+        ire.update(k)
+        r = caset.D40040_shiraberu(con, ire)
+        return [b for _a, b in r['ayamari']], r
+    miru('処理区分が1〜6以外 → ERR001', 'ERR001' in shi76(shori='9')[0], True)
+    miru('製番が無い → ERR002', 'ERR002' in shi76(seiban='ZZZZZZ')[0], True)
+    miru('項目が受注に無い → ERR004', 'ERR004' in shi76(komoku='9999')[0],
+         True)
+    miru('日付が変 → ERR011', 'ERR011' in shi76(skjdat='271345')[0], True)
+    miru('当日以前 → ERR012', 'ERR012' in shi76(skjdat='900101')[0], True)
+    miru('運搬方法が名称43に無い → ERR013',
+         'ERR013' in shi76(hanhh='ZZZZ')[0], True)
+    miru('出荷計上が1/2以外 → ERR014', 'ERR014' in shi76(keijo='9')[0], True)
+    miru('数量0 → ERR015', 'ERR015' in shi76(suryo='0')[0], True)
+    miru('要らないのに生産計上職場 → ERR018',
+         'ERR018' in shi76(sksyok='6100')[0], True)
+    miru('運輸が1/2以外 → ERR019', 'ERR019' in shi76(unyu='9')[0], True)
+    miru('選択が1以外 → ERR020',
+         'ERR020' in shi76(sentaku={ich76[0]['cd']: 'X'})[0], True)
+    miru('ユニットを選ばない → ERR021', 'ERR021' in shi76(sentaku={})[0],
+         True)
+    if len(ich76) >= 2:
+        miru('理由が名称42に無い → ERR022',
+             'ERR022' in shi76(riyu={ich76[1]['cd']: 'ZZ'})[0], True)
+    miru('出すユニットに理由 → ERR023',
+         'ERR023' in shi76(riyu={ich76[0]['cd']: '05'})[0], True)
+    miru('伝票Ｎｏが出荷実績に無い → ERR025',
+         'ERR025' in shi76(shori='6', denpno='999999')[0], True)
+    b76, rr76 = shi76()
+    miru('ふつうの新規はエラー無し', b76, [])
+    miru('選んだユニットだけ出す', rr76['atai']['unitcd'], [ich76[0]['cd']])
+    miru('出荷実績の出荷区分は3', caset.D40040_SKKBN, '3')
+
+    #   出力（お試し。必ず取り消す）
+    mae76 = _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                         % Q(caset.D40030_JISSEKI))['n'])
+    mxd76 = _su(cimdb.q1(con, 'SELECT MAX(%s) AS m FROM %s'
+                         % (Q('DENPNO'), Q(caset.D40030_HEADER)))['m'])
+    cimdb.tr_hajime(con)
+    try:
+        k76 = caset.D40040_dasu(con, rr76, 'TENKEN')
+        miru('出荷実績ファイルへ1件', k76['out'], 1)
+        miru('出荷実績ヘッダーへ1件', k76['header'], 1)
+        miru('伝票Ｎｏは発番の次', k76['denpno'], mxd76 + 1)
+        ins76 = cimdb.q1(con, 'SELECT %s AS b, %s AS k, %s AS d FROM %s'
+                         ' WHERE %s = ?'
+                         % (Q('SKKBN'), Q('SKKEIJ'), Q('DKSYOK'),
+                            Q(caset.D40030_JISSEKI), Q('DENPNO')),
+                         (k76['denpno'],))
+        miru('入れた行の出荷区分は3', _mo(ins76['b']), '3')
+        miru('出荷計上は画面のとおり', _mo(ins76['k']), '1')
+        miru('出図計上職場は条件に当たらないのでブランク',
+             _mo(ins76['d']), '')
+    finally:
+        con.rollback()
+    miru('お試しなので元どおり',
+         _su(cimdb.q1(con, 'SELECT COUNT(*) AS n FROM %s'
+                      % Q(caset.D40030_JISSEKI))['n']), mae76)
+    #   計画外（処理区分3）は出荷指示のフラグを立てない
+    _b, rr76c = shi76(shori='3')
+    cimdb.tr_hajime(con)
+    try:
+        k76c = caset.D40040_dasu(con, rr76c, 'TENKEN')
+        miru('計画外は出荷指示の実績入力フラグを立てない', k76c['shiji'], 0)
+        miru('計画外の処理区分は 1 出荷', rr76c['atai']['srkbn'], '1')
+    finally:
+        con.rollback()
+    #   再出荷（処理区分4）は枠10
+    _b, rr76s = shi76(shori='4')
+    miru('再出荷は枠10', rr76s['atai']['waku'], 10)
+    miru('再出荷の処理区分は 2 再出荷', rr76s['atai']['srkbn'], '2')
+
+    print('■ 16 工程との結びつき')
     miru('工程234 は M12000KB', caset.KOUTEI[234]['pgm'], 'M12000KB')
     miru('工程396 は M30611KP', caset.KOUTEI[396]['pgm'], 'M30611KP')
     miru('工程59 は E10040KB', caset.KOUTEI[59]['pgm'], 'E10040KB')
@@ -1198,6 +1308,7 @@ def main():
     miru('工程66 は D40010KO', caset.KOUTEI[66]['pgm'], 'D40010KO')
     miru('工程67 は D40020KO', caset.KOUTEI[67]['pgm'], 'D40020KO')
     miru('工程75 は D40030KO', caset.KOUTEI[75]['pgm'], 'D40030KO')
+    miru('工程76 は D40040KO', caset.KOUTEI[76]['pgm'], 'D40040KO')
     miru('aru(234)', caset.aru(234), True)
     miru('aru(999)', caset.aru(999), False)
     con.close()

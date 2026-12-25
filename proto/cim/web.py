@@ -513,6 +513,38 @@ def caset_page(no):
                     con.rollback()          # お試しなので必ず取り消す
         elif j['pgm'] == 'M30611KP':
             d = casetmod.M30611KP(con)
+        elif j['pgm'] == 'D40040KO':
+            ire = {'shori': request.values.get('shori') or '1',
+                   'denpno': request.values.get('denpno') or '',
+                   'seiban': request.values.get('seiban') or '',
+                   'komoku': request.values.get('komoku') or '',
+                   'skydat': request.values.get('skydat') or '',
+                   'skjdat': request.values.get('skjdat') or '',
+                   'adrs1': request.values.get('adrs1') or '',
+                   'adrs2': request.values.get('adrs2') or '',
+                   'name': request.values.get('name') or '',
+                   'tel': request.values.get('tel') or '',
+                   'nkosu': request.values.get('nkosu') or '',
+                   'hanhh': request.values.get('hanhh') or '',
+                   'keijo': request.values.get('keijo') or '1',
+                   'suryo': request.values.get('suryo') or '1',
+                   'sksyok': request.values.get('sksyok') or '',
+                   'unyu': request.values.get('unyu') or '1'}
+            for na, kigo in (('sentaku', 'u_'), ('riyu', 'r_')):
+                ire[na] = dict((k[2:], v) for k, v in request.values.items()
+                               if k.startswith(kigo))
+            d = casetmod.D40040_gamen(con, ire)
+            if request.method == 'POST':
+                d['shirabe'] = casetmod.D40040_shiraberu(con, ire)
+                if (not d['shirabe']['ayamari']
+                        and request.values.get('kakunin') == '1'):
+                    cimdb.tr_hajime(con)
+                    try:
+                        kekka = casetmod.D40040_dasu(con, d['shirabe'],
+                                                     'GAMEN')
+                        kekka['ok'] = True
+                    finally:
+                        con.rollback()      # お試しなので必ず取り消す
         elif j['pgm'] == 'D40030KO':
             ire = {'shori': request.values.get('shori') or '1',
                    'denpno': request.values.get('denpno') or '',
