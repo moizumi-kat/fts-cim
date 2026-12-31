@@ -113,6 +113,15 @@ def _atai(cob, naga):
         return SYORI          # いまは None（上の註を参照）
     if cob in ('項目', '項番', '受注項目', '明細項番', '項目番号'):
         return k['komoku']
+    # ■ 「指定開始１〜／指定終了１〜」のような**範囲指定**（2026-12-31）
+    #   工程123 項目指定実行予算額照会 は、製番を入れただけでは
+    #   「検索項目を入力して下さい」で止まる。範囲を入れて初めて
+    #   原価を集計する。**それらしい入力**として 1本目に 001〜999
+    #   （＝全項目）を入れる。2本目以降は空のまま。
+    if cob.startswith('指定開始') or cob.startswith('開始項目'):
+        return '001' if cob.endswith(('１', '1')) else None
+    if cob.startswith('指定終了') or cob.startswith('終了項目'):
+        return '999' if cob.endswith(('１', '1')) else None
     # 年月日を分けて打たせる画面（開始年・開始月・開始日／終了〜）
     if cob in ('年', '開始年', '終了年'):
         return k['nen4'] if naga >= 4 else k['nen']

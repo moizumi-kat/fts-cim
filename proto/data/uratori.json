@@ -9,7 +9,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "25秒で終わらないので、やめました（画面の入力待ちかもしれません。上の「画面に条件を入れて動かす」から条件を入れてみてく",
-  "byou": 61.1
+  "byou": 61.3
  },
  {
   "no": 4,
@@ -19,7 +19,7 @@
   "iri": 11,
   "ire": 5,
   "nashi": 0,
-  "ari": 15,
+  "ari": 10,
   "tomatta": "",
   "byou": 0.1
  },
@@ -31,7 +31,7 @@
   "iri": 7,
   "ire": 1,
   "nashi": 4,
-  "ari": 7,
+  "ari": 6,
   "tomatta": "",
   "byou": 0.1
  },
@@ -45,7 +45,7 @@
   "nashi": 3,
   "ari": 4,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 10,
@@ -57,7 +57,7 @@
   "nashi": 3,
   "ari": 5,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.5
  },
  {
   "no": 11,
@@ -69,7 +69,7 @@
   "nashi": 3,
   "ari": 4,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 12,
@@ -93,7 +93,7 @@
   "nashi": 0,
   "ari": 1,
   "tomatta": "",
-  "byou": 0.4
+  "byou": 0.5
  },
  {
   "no": 15,
@@ -105,7 +105,7 @@
   "nashi": 9,
   "ari": 14,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.7
  },
  {
   "no": 16,
@@ -117,7 +117,7 @@
   "nashi": 8,
   "ari": 36,
   "tomatta": "",
-  "byou": 4.6
+  "byou": 5.9
  },
  {
   "no": 19,
@@ -129,7 +129,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 2.7
+  "byou": 3.4
  },
  {
   "no": 20,
@@ -141,7 +141,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.6
+  "byou": 0.9
  },
  {
   "no": 22,
@@ -153,7 +153,7 @@
   "nashi": 0,
   "ari": 75,
   "tomatta": "",
-  "byou": 7.2
+  "byou": 9.6
  },
  {
   "no": 23,
@@ -163,9 +163,9 @@
   "iri": 20,
   "ire": 2,
   "nashi": 2,
-  "ari": 7,
+  "ari": 36,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 26,
@@ -177,7 +177,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 27,
@@ -189,7 +189,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.9
+  "byou": 1.1
  },
  {
   "no": 28,
@@ -201,7 +201,7 @@
   "nashi": 3,
   "ari": 15,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 29,
@@ -211,9 +211,9 @@
   "iri": 81,
   "ire": 20,
   "nashi": 6,
-  "ari": 6,
+  "ari": 5,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 31,
@@ -225,7 +225,7 @@
   "nashi": 0,
   "ari": 21,
   "tomatta": "",
-  "byou": 7.9
+  "byou": 10.6
  },
  {
   "no": 32,
@@ -235,7 +235,7 @@
   "iri": 32,
   "ire": 10,
   "nashi": 0,
-  "ari": 3,
+  "ari": 9,
   "tomatta": "",
   "byou": 0.1
  },
@@ -249,7 +249,7 @@
   "nashi": 9,
   "ari": 11,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 34,
@@ -271,9 +271,9 @@
   "iri": 3,
   "ire": 1,
   "nashi": 10,
-  "ari": 6,
-  "tomatta": "",
-  "byou": 0.4
+  "ari": 12,
+  "tomatta": "Mikansei: 知らない項目 画面－操作表示－強調（原文 0行）",
+  "byou": 0.7
  },
  {
   "no": 39,
@@ -283,7 +283,7 @@
   "iri": 4,
   "ire": 2,
   "nashi": 23,
-  "ari": 24,
+  "ari": 30,
   "tomatta": "",
   "byou": 0.1
  },
@@ -297,7 +297,7 @@
   "nashi": 3,
   "ari": 4,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 46,
@@ -307,7 +307,7 @@
   "iri": 4,
   "ire": 2,
   "nashi": 6,
-  "ari": 6,
+  "ari": 8,
   "tomatta": "",
   "byou": 0.0
  },
@@ -319,7 +319,7 @@
   "iri": 4,
   "ire": 2,
   "nashi": 6,
-  "ari": 6,
+  "ari": 8,
   "tomatta": "",
   "byou": 0.0
  },
@@ -331,7 +331,7 @@
   "iri": 10,
   "ire": 4,
   "nashi": 0,
-  "ari": 0,
+  "ari": 10,
   "tomatta": "",
   "byou": 0.1
  },
@@ -345,7 +345,7 @@
   "nashi": 4,
   "ari": 5,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.7
  },
  {
   "no": 52,
@@ -381,7 +381,7 @@
   "nashi": 3,
   "ari": 3,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 57,
@@ -391,7 +391,7 @@
   "iri": 4,
   "ire": 2,
   "nashi": 0,
-  "ari": 0,
+  "ari": 6,
   "tomatta": "",
   "byou": 0.0
  },
@@ -403,7 +403,7 @@
   "iri": 3,
   "ire": 1,
   "nashi": 0,
-  "ari": 1,
+  "ari": 7,
   "tomatta": "",
   "byou": 0.1
  },
@@ -413,11 +413,11 @@
   "kind": "帳票",
   "pgm": "BANJO1CF",
   "iri": 67,
-  "ire": 2,
+  "ire": 8,
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 62,
@@ -428,8 +428,8 @@
   "ire": 3,
   "nashi": 0,
   "ari": 0,
-  "tomatta": "25秒で終わらないので、やめました（画面の入力待ちかもしれません。上の「画面に条件を入れて動かす」から条件を入れてみてく",
-  "byou": 25.4
+  "tomatta": "",
+  "byou": 0.7
  },
  {
   "no": 63,
@@ -440,8 +440,8 @@
   "ire": 4,
   "nashi": 0,
   "ari": 0,
-  "tomatta": "25秒で終わらないので、やめました（画面の入力待ちかもしれません。上の「画面に条件を入れて動かす」から条件を入れてみてく",
-  "byou": 25.2
+  "tomatta": "",
+  "byou": 0.3
  },
  {
   "no": 68,
@@ -453,7 +453,7 @@
   "nashi": 2,
   "ari": 22,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.7
  },
  {
   "no": 69,
@@ -464,8 +464,8 @@
   "ire": 4,
   "nashi": 0,
   "ari": 0,
-  "tomatta": "25秒で終わらないので、やめました（画面の入力待ちかもしれません。上の「画面に条件を入れて動かす」から条件を入れてみてく",
-  "byou": 25.4
+  "tomatta": "",
+  "byou": 0.7
  },
  {
   "no": 70,
@@ -476,8 +476,8 @@
   "ire": 3,
   "nashi": 0,
   "ari": 0,
-  "tomatta": "25秒で終わらないので、やめました（画面の入力待ちかもしれません。上の「画面に条件を入れて動かす」から条件を入れてみてく",
-  "byou": 25.2
+  "tomatta": "",
+  "byou": 0.3
  },
  {
   "no": 71,
@@ -488,8 +488,8 @@
   "ire": 2,
   "nashi": 0,
   "ari": 0,
-  "tomatta": "25秒で終わらないので、やめました（画面の入力待ちかもしれません。上の「画面に条件を入れて動かす」から条件を入れてみてく",
-  "byou": 25.3
+  "tomatta": "",
+  "byou": 0.5
  },
  {
   "no": 78,
@@ -511,9 +511,9 @@
   "iri": 81,
   "ire": 20,
   "nashi": 6,
-  "ari": 6,
+  "ari": 5,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 92,
@@ -525,7 +525,7 @@
   "nashi": 3,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 96,
@@ -535,9 +535,9 @@
   "iri": 8,
   "ire": 6,
   "nashi": 2,
-  "ari": 1,
+  "ari": 6,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 9.2
  },
  {
   "no": 98,
@@ -547,9 +547,9 @@
   "iri": 103,
   "ire": 2,
   "nashi": 0,
-  "ari": 182,
+  "ari": 179,
   "tomatta": "",
-  "byou": 1.6
+  "byou": 2.1
  },
  {
   "no": 99,
@@ -559,7 +559,7 @@
   "iri": 3,
   "ire": 2,
   "nashi": 0,
-  "ari": 0,
+  "ari": 1,
   "tomatta": "",
   "byou": 0.0
  },
@@ -571,7 +571,7 @@
   "iri": 6,
   "ire": 3,
   "nashi": 0,
-  "ari": 1,
+  "ari": 7,
   "tomatta": "",
   "byou": 0.1
  },
@@ -585,7 +585,7 @@
   "nashi": 3,
   "ari": 18,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.6
  },
  {
   "no": 107,
@@ -597,7 +597,7 @@
   "nashi": 1,
   "ari": 38,
   "tomatta": "",
-  "byou": 0.4
+  "byou": 0.5
  },
  {
   "no": 108,
@@ -607,9 +607,9 @@
   "iri": 5,
   "ire": 2,
   "nashi": 0,
-  "ari": 0,
+  "ari": 8,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 109,
@@ -633,7 +633,7 @@
   "nashi": 17,
   "ari": 20,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 111,
@@ -645,7 +645,7 @@
   "nashi": 19,
   "ari": 25,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.6
  },
  {
   "no": 112,
@@ -655,9 +655,9 @@
   "iri": 4,
   "ire": 2,
   "nashi": 17,
-  "ari": 19,
+  "ari": 27,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 113,
@@ -669,7 +669,7 @@
   "nashi": 22,
   "ari": 31,
   "tomatta": "",
-  "byou": 0.7
+  "byou": 0.9
  },
  {
   "no": 114,
@@ -681,7 +681,7 @@
   "nashi": 51,
   "ari": 27,
   "tomatta": "",
-  "byou": 1.7
+  "byou": 2.5
  },
  {
   "no": 115,
@@ -693,7 +693,7 @@
   "nashi": 0,
   "ari": 34,
   "tomatta": "",
-  "byou": 1.3
+  "byou": 1.7
  },
  {
   "no": 116,
@@ -705,7 +705,7 @@
   "nashi": 62,
   "ari": 62,
   "tomatta": "",
-  "byou": 2.6
+  "byou": 3.3
  },
  {
   "no": 118,
@@ -727,9 +727,9 @@
   "iri": 19,
   "ire": 2,
   "nashi": 0,
-  "ari": 32,
+  "ari": 31,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.4
  },
  {
   "no": 120,
@@ -753,7 +753,7 @@
   "nashi": 0,
   "ari": 28,
   "tomatta": "",
-  "byou": 1.6
+  "byou": 2.2
  },
  {
   "no": 123,
@@ -761,11 +761,11 @@
   "kind": "照会",
   "pgm": "SGENKS1O",
   "iri": 74,
-  "ire": 4,
+  "ire": 6,
   "nashi": 0,
-  "ari": 40,
+  "ari": 38,
   "tomatta": "",
-  "byou": 1.5
+  "byou": 2.3
  },
  {
   "no": 124,
@@ -773,11 +773,11 @@
   "kind": "登録・更新",
   "pgm": "SGENKP1O",
   "iri": 25,
-  "ire": 2,
+  "ire": 4,
   "nashi": 0,
-  "ari": 37,
+  "ari": 31,
   "tomatta": "",
-  "byou": 0.4
+  "byou": 0.5
  },
  {
   "no": 125,
@@ -785,11 +785,11 @@
   "kind": "登録・更新",
   "pgm": "SGENKP2O",
   "iri": 25,
-  "ire": 2,
+  "ire": 4,
   "nashi": 0,
-  "ari": 31,
+  "ari": 26,
   "tomatta": "",
-  "byou": 1.8
+  "byou": 2.3
  },
  {
   "no": 126,
@@ -797,11 +797,11 @@
   "kind": "照会",
   "pgm": "SGENKSAO",
   "iri": 89,
-  "ire": 4,
+  "ire": 6,
   "nashi": 0,
-  "ari": 39,
+  "ari": 37,
   "tomatta": "",
-  "byou": 1.7
+  "byou": 3.0
  },
  {
   "no": 127,
@@ -809,11 +809,11 @@
   "kind": "登録・更新",
   "pgm": "SGENKPAO",
   "iri": 25,
-  "ire": 2,
+  "ire": 4,
   "nashi": 0,
-  "ari": 37,
+  "ari": 31,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.8
  },
  {
   "no": 128,
@@ -821,11 +821,11 @@
   "kind": "照会",
   "pgm": "SGENKSBO",
   "iri": 89,
-  "ire": 4,
+  "ire": 6,
   "nashi": 0,
-  "ari": 39,
+  "ari": 37,
   "tomatta": "",
-  "byou": 1.8
+  "byou": 2.6
  },
  {
   "no": 129,
@@ -835,9 +835,9 @@
   "iri": 127,
   "ire": 23,
   "nashi": 0,
-  "ari": 1,
+  "ari": 11,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.4
  },
  {
   "no": 130,
@@ -847,7 +847,7 @@
   "iri": 4,
   "ire": 2,
   "nashi": 24,
-  "ari": 26,
+  "ari": 33,
   "tomatta": "",
   "byou": 0.2
  },
@@ -859,9 +859,9 @@
   "iri": 4,
   "ire": 2,
   "nashi": 25,
-  "ari": 27,
+  "ari": 34,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.4
  },
  {
   "no": 132,
@@ -883,9 +883,9 @@
   "iri": 4,
   "ire": 2,
   "nashi": 21,
-  "ari": 22,
+  "ari": 29,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.8
  },
  {
   "no": 134,
@@ -897,7 +897,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 2.2
+  "byou": 2.9
  },
  {
   "no": 135,
@@ -909,7 +909,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 137,
@@ -921,7 +921,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 141,
@@ -933,7 +933,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 143,
@@ -957,7 +957,7 @@
   "nashi": 3,
   "ari": 5,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 145,
@@ -993,7 +993,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.4
  },
  {
   "no": 148,
@@ -1005,7 +1005,7 @@
   "nashi": 3,
   "ari": 5,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 149,
@@ -1017,7 +1017,7 @@
   "nashi": 3,
   "ari": 4,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 150,
@@ -1051,9 +1051,9 @@
   "iri": 171,
   "ire": 17,
   "nashi": 0,
-  "ari": 32,
+  "ari": 30,
   "tomatta": "",
-  "byou": 1.4
+  "byou": 4.4
  },
  {
   "no": 156,
@@ -1065,7 +1065,7 @@
   "nashi": 0,
   "ari": 29,
   "tomatta": "",
-  "byou": 1.5
+  "byou": 2.2
  },
  {
   "no": 157,
@@ -1077,7 +1077,7 @@
   "nashi": 1,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.4
  },
  {
   "no": 158,
@@ -1089,7 +1089,7 @@
   "nashi": 1,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.4
  },
  {
   "no": 160,
@@ -1099,9 +1099,9 @@
   "iri": 98,
   "ire": 3,
   "nashi": 2,
-  "ari": 2,
+  "ari": 6,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 161,
@@ -1113,7 +1113,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 162,
@@ -1125,7 +1125,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 164,
@@ -1137,7 +1137,7 @@
   "nashi": 0,
   "ari": 25,
   "tomatta": "",
-  "byou": 1.3
+  "byou": 2.2
  },
  {
   "no": 165,
@@ -1149,7 +1149,7 @@
   "nashi": 2,
   "ari": 3,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 166,
@@ -1161,7 +1161,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "Mikansei: 知らない項目 宛先－宛先コード（原文 0行）",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 168,
@@ -1171,9 +1171,9 @@
   "iri": 111,
   "ire": 5,
   "nashi": 0,
-  "ari": 6,
+  "ari": 4,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.4
  },
  {
   "no": 172,
@@ -1185,7 +1185,7 @@
   "nashi": 1,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 173,
@@ -1221,7 +1221,7 @@
   "nashi": 8,
   "ari": 8,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.1
  },
  {
   "no": 179,
@@ -1233,7 +1233,7 @@
   "nashi": 72,
   "ari": 72,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.9
  },
  {
   "no": 180,
@@ -1245,7 +1245,7 @@
   "nashi": 73,
   "ari": 72,
   "tomatta": "",
-  "byou": 0.5
+  "byou": 0.7
  },
  {
   "no": 182,
@@ -1257,7 +1257,7 @@
   "nashi": 1,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 185,
@@ -1269,7 +1269,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 186,
@@ -1339,9 +1339,9 @@
   "iri": 129,
   "ire": 9,
   "nashi": 0,
-  "ari": 11,
+  "ari": 72,
   "tomatta": "",
-  "byou": 5.3
+  "byou": 7.2
  },
  {
   "no": 212,
@@ -1351,9 +1351,9 @@
   "iri": 242,
   "ire": 10,
   "nashi": 0,
-  "ari": 28,
+  "ari": 120,
   "tomatta": "",
-  "byou": 5.1
+  "byou": 6.7
  },
  {
   "no": 218,
@@ -1365,7 +1365,7 @@
   "nashi": 1,
   "ari": 6,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 220,
@@ -1387,9 +1387,9 @@
   "iri": 4,
   "ire": 2,
   "nashi": 0,
-  "ari": 1,
+  "ari": 7,
   "tomatta": "",
-  "byou": 0.7
+  "byou": 0.9
  },
  {
   "no": 228,
@@ -1401,7 +1401,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 234,
@@ -1425,7 +1425,7 @@
   "nashi": 2,
   "ari": 3,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 238,
@@ -1437,7 +1437,7 @@
   "nashi": 2,
   "ari": 3,
   "tomatta": "",
-  "byou": 0.4
+  "byou": 0.5
  },
  {
   "no": 247,
@@ -1449,7 +1449,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 253,
@@ -1459,9 +1459,9 @@
   "iri": 5,
   "ire": 3,
   "nashi": 0,
-  "ari": 0,
+  "ari": 7,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 256,
@@ -1471,7 +1471,7 @@
   "iri": 4,
   "ire": 1,
   "nashi": 9,
-  "ari": 8,
+  "ari": 10,
   "tomatta": "",
   "byou": 0.1
  },
@@ -1485,7 +1485,7 @@
   "nashi": 5,
   "ari": 5,
   "tomatta": "",
-  "byou": 0.4
+  "byou": 0.5
  },
  {
   "no": 263,
@@ -1497,7 +1497,7 @@
   "nashi": 0,
   "ari": 3,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 264,
@@ -1509,7 +1509,7 @@
   "nashi": 0,
   "ari": 1,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.4
  },
  {
   "no": 265,
@@ -1531,7 +1531,7 @@
   "iri": 18,
   "ire": 6,
   "nashi": 0,
-  "ari": 1,
+  "ari": 6,
   "tomatta": "",
   "byou": 0.1
  },
@@ -1543,7 +1543,7 @@
   "iri": 10,
   "ire": 7,
   "nashi": 0,
-  "ari": 0,
+  "ari": 6,
   "tomatta": "",
   "byou": 0.1
  },
@@ -1555,7 +1555,7 @@
   "iri": 61,
   "ire": 2,
   "nashi": 2,
-  "ari": 11,
+  "ari": 4,
   "tomatta": "",
   "byou": 0.3
  },
@@ -1567,9 +1567,9 @@
   "iri": 4,
   "ire": 2,
   "nashi": 23,
-  "ari": 25,
+  "ari": 31,
   "tomatta": "",
-  "byou": 0.8
+  "byou": 1.1
  },
  {
   "no": 271,
@@ -1579,9 +1579,9 @@
   "iri": 4,
   "ire": 2,
   "nashi": 5,
-  "ari": 5,
+  "ari": 7,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 272,
@@ -1593,7 +1593,7 @@
   "nashi": 3,
   "ari": 47,
   "tomatta": "",
-  "byou": 0.4
+  "byou": 0.6
  },
  {
   "no": 276,
@@ -1603,9 +1603,9 @@
   "iri": 341,
   "ire": 29,
   "nashi": 16,
-  "ari": 11,
+  "ari": 21,
   "tomatta": "",
-  "byou": 19.3
+  "byou": 29.1
  },
  {
   "no": 278,
@@ -1629,7 +1629,7 @@
   "nashi": 3,
   "ari": 28,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.4
  },
  {
   "no": 293,
@@ -1641,7 +1641,7 @@
   "nashi": 0,
   "ari": 1,
   "tomatta": "",
-  "byou": 0.8
+  "byou": 1.2
  },
  {
   "no": 296,
@@ -1653,7 +1653,7 @@
   "nashi": 7,
   "ari": 7,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.5
  },
  {
   "no": 297,
@@ -1665,7 +1665,7 @@
   "nashi": 2,
   "ari": 8,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.4
  },
  {
   "no": 300,
@@ -1677,7 +1677,7 @@
   "nashi": 2,
   "ari": 8,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.7
  },
  {
   "no": 307,
@@ -1687,7 +1687,7 @@
   "iri": 4,
   "ire": 2,
   "nashi": 0,
-  "ari": 1,
+  "ari": 2,
   "tomatta": "",
   "byou": 0.2
  },
@@ -1699,9 +1699,9 @@
   "iri": 4,
   "ire": 2,
   "nashi": 23,
-  "ari": 24,
+  "ari": 31,
   "tomatta": "",
-  "byou": 0.4
+  "byou": 0.6
  },
  {
   "no": 319,
@@ -1713,7 +1713,7 @@
   "nashi": 6,
   "ari": 31,
   "tomatta": "",
-  "byou": 1.8
+  "byou": 2.8
  },
  {
   "no": 320,
@@ -1725,7 +1725,7 @@
   "nashi": 3,
   "ari": 6,
   "tomatta": "",
-  "byou": 0.6
+  "byou": 0.8
  },
  {
   "no": 321,
@@ -1737,7 +1737,7 @@
   "nashi": 0,
   "ari": 53,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.3
  },
  {
   "no": 322,
@@ -1749,7 +1749,7 @@
   "nashi": 6,
   "ari": 58,
   "tomatta": "",
-  "byou": 1.5
+  "byou": 2.5
  },
  {
   "no": 324,
@@ -1759,9 +1759,9 @@
   "iri": 175,
   "ire": 23,
   "nashi": 2,
-  "ari": 1,
+  "ari": 2,
   "tomatta": "",
-  "byou": 0.7
+  "byou": 1.1
  },
  {
   "no": 325,
@@ -1771,9 +1771,9 @@
   "iri": 174,
   "ire": 23,
   "nashi": 2,
-  "ari": 1,
+  "ari": 2,
   "tomatta": "",
-  "byou": 0.9
+  "byou": 1.5
  },
  {
   "no": 336,
@@ -1784,8 +1784,8 @@
   "ire": 2,
   "nashi": 0,
   "ari": 0,
-  "tomatta": "25秒で終わらないので、やめました（画面の入力待ちかもしれません。上の「画面に条件を入れて動かす」から条件を入れてみてく",
-  "byou": 25.3
+  "tomatta": "",
+  "byou": 0.4
  },
  {
   "no": 337,
@@ -1797,7 +1797,7 @@
   "nashi": 0,
   "ari": 21,
   "tomatta": "",
-  "byou": 7.2
+  "byou": 12.6
  },
  {
   "no": 338,
@@ -1809,7 +1809,7 @@
   "nashi": 0,
   "ari": 17,
   "tomatta": "",
-  "byou": 7.3
+  "byou": 10.9
  },
  {
   "no": 339,
@@ -1821,7 +1821,7 @@
   "nashi": 0,
   "ari": 17,
   "tomatta": "",
-  "byou": 7.3
+  "byou": 11.1
  },
  {
   "no": 340,
@@ -1831,9 +1831,9 @@
   "iri": 152,
   "ire": 29,
   "nashi": 0,
-  "ari": 222,
+  "ari": 212,
   "tomatta": "",
-  "byou": 9.2
+  "byou": 16.2
  },
  {
   "no": 341,
@@ -1843,9 +1843,9 @@
   "iri": 32,
   "ire": 4,
   "nashi": 0,
-  "ari": 41,
+  "ari": 36,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.4
  },
  {
   "no": 345,
@@ -1869,7 +1869,7 @@
   "nashi": 3,
   "ari": 4,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 357,
@@ -1881,7 +1881,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.2
+  "byou": 0.4
  },
  {
   "no": 358,
@@ -1917,7 +1917,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 361,
@@ -1929,7 +1929,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.5
  },
  {
   "no": 362,
@@ -1941,7 +1941,7 @@
   "nashi": 3,
   "ari": 77,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.4
  },
  {
   "no": 377,
@@ -1965,7 +1965,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 1.1
+  "byou": 1.7
  },
  {
   "no": 380,
@@ -1977,7 +1977,7 @@
   "nashi": 4,
   "ari": 4,
   "tomatta": "",
-  "byou": 0.3
+  "byou": 0.5
  },
  {
   "no": 382,
@@ -1989,7 +1989,7 @@
   "nashi": 23,
   "ari": 23,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 384,
@@ -2013,7 +2013,7 @@
   "nashi": 6,
   "ari": 5,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 388,
@@ -2037,7 +2037,7 @@
   "nashi": 2,
   "ari": 2,
   "tomatta": "",
-  "byou": 0.1
+  "byou": 0.2
  },
  {
   "no": 392,
@@ -2049,7 +2049,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 1.5
+  "byou": 2.4
  },
  {
   "no": 394,
@@ -2061,7 +2061,7 @@
   "nashi": 0,
   "ari": 0,
   "tomatta": "",
-  "byou": 1.7
+  "byou": 2.4
  },
  {
   "no": 398,
@@ -2071,7 +2071,7 @@
   "iri": 4,
   "ire": 2,
   "nashi": 2,
-  "ari": 4,
+  "ari": 3,
   "tomatta": "",
   "byou": 0.1
  },
@@ -2085,7 +2085,7 @@
   "nashi": 3,
   "ari": 3,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 404,
@@ -2097,7 +2097,7 @@
   "nashi": 3,
   "ari": 4,
   "tomatta": "",
-  "byou": 0.0
+  "byou": 0.1
  },
  {
   "no": 405,
@@ -2109,6 +2109,6 @@
   "nashi": 3,
   "ari": 3,
   "tomatta": "",
-  "byou": 0.8
+  "byou": 1.2
  }
 ]
