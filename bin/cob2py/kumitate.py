@@ -869,6 +869,13 @@ def kumu(michi):
     ne += copy_ireru(t, go)
     ne += gamen_ireru(t, go, d_i, p_i)
     fc = data.file_control(go, io_i, d_i) if (io_i >= 0 and d_i > io_i) else {}
+    # ★ＥＸＴＥＲＮＡＬ のファイルに印を付ける（2026-12-31・data.fd_external 参照）
+    #   呼ぶ側と呼ばれる側で共有するファイル。印が無いと、子が書いた画面が
+    #   親に残らない（工程1 見積登録が打ち切りになっていた原因）。
+    if d_i >= 0 and p_i > d_i:
+        for _na in data.fd_external(go, d_i, p_i):
+            if _na in fc:
+                fc[_na]['external'] = True
     fdrec = data.fd_rec(go, d_i, p_i) if d_i >= 0 else {}
     fdrec.update(fd_copy_rec(go, d_i, p_i))
     joining = fd_joining(go, d_i, p_i) if d_i >= 0 else {}

@@ -1704,6 +1704,40 @@ class Pgm:
             n = min(k1.naga, k2.naga)
             r2.b[k2.ichi:k2.ichi + n] = r1.b[k1.ichi:k1.ichi + n]
 
+    # ── ＥＸＴＥＲＮＡＬ のファイルを、呼ぶ側と分け合う ──────────
+    #   ＥＸＴＥＲＮＡＬ は「呼ぶ側と呼ばれる側で**同じファイルを共有する**」
+    #   書き方（原文47本・うち5本は画面ファイル）。試作では親子それぞれが
+    #   自分の控えを持つので、**子が書いた画面が親に残らない**。
+    #   工程1 見積登録（Ａ１００１０ＰＯ）は子が画面を書くため、親から見ると
+    #   「1枚も書いていない」ことになり、止める合図が立たずに
+    #   47,730回 回って打ち切りになっていた（2026-12-31 実測）。
+    _GAMEN_INKO = ('gamen_tome', 'gamen_ire', 'gamen_att',
+                   'gamen_machi_tome', 'gamen_kai')
+
+    def _external_na(self, ko):
+        """子のファイルのうち、ＥＸＴＥＲＮＡＬ と書いてあるものの名前。"""
+        return [fn for fn, d in (getattr(ko, 'FAIRU', {}) or {}).items()
+                if isinstance(d, dict) and d.get('external')]
+
+    def _external_wakeru(self, ko):
+        """呼ぶ前に、共有するものを子へ渡す。"""
+        for fn in self._external_na(ko):
+            # **同じ list を持たせる**ので、子が append すると親にも残る
+            ko.kaita[fn] = self.kaita.setdefault(fn, [])
+            ko.machi[fn] = self.machi.setdefault(fn, [])
+            if self.f.get(fn) is not None:
+                ko.f[fn] = self.f[fn]
+        # 試作の合図（何枚で止める・打った値・押された鍵）も渡す
+        for a in self._GAMEN_INKO:
+            if hasattr(self, a):
+                setattr(ko, a, getattr(self, a))
+
+    def _external_modosu(self, ko):
+        """戻ってきたら、子で変わった合図を引き取る。"""
+        for a in self._GAMEN_INKO:
+            if hasattr(ko, a):
+                setattr(self, a, getattr(ko, a))
+
     def yobu(self, na, hiki):
         na = str(na).strip().upper()
         if na in self.ASP:
@@ -1722,6 +1756,7 @@ class Pgm:
         if cls is None:
             raise Mikansei('CALL %s' % na, 0)
         ko = cls(con=self.con, db=self.db, sousa=self.sousa, kyou=self._kyou)
+        self._external_wakeru(ko)
         uke = list(getattr(ko, 'UKETORI', []) or [])
         self._hiki_utsusu(ko, hiki, uke)
         Pgm._FUKASA += 1
@@ -1732,4 +1767,5 @@ class Pgm:
         finally:
             Pgm._FUKASA -= 1
         ko._hiki_utsusu(self, uke, hiki)      # 戻す
+        self._external_modosu(ko)
         return

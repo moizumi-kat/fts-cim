@@ -1193,6 +1193,35 @@ def fd_ko(settou, cols, na=None, kuri=None, gun=None):
     return seigyo_soto_naosu(oya)
 
 
+def fd_external(go, hajime, owari):
+    """`FD <ファイル名> … EXTERNAL.` のファイル名を集める（2026-12-31）。
+
+       ■ なぜ要るか（実測）
+         ＥＸＴＥＲＮＡＬ は「呼ぶ側と呼ばれる側で**同じファイルを共有する**」
+         書き方。原文 47本が使っており、うち5本は
+             FD  画面ファイル                EXTERNAL.
+         と**画面**を共有している。
+         試作では呼ぶ側・呼ばれる側それぞれが自分の控え（`kaita`／`machi`）を
+         持つので、**子が書いた画面が親に残らない**。
+         工程1 見積登録（Ａ１００１０ＰＯ）は子（鑑・項目・明細…）が画面を
+         書くため、親から見ると「1枚も書いていない」ことになり、
+         止める合図が立たずに 47,730回 回って打ち切りになっていた。
+    """
+    out = set()
+    ima = None
+    i = hajime
+    while i < owari:
+        g = go[i]
+        if g.na('FD', 'SD') and i + 1 < owari:
+            ima = go[i+1].v; i += 2; continue
+        if g.na('EXTERNAL') and ima:
+            out.add(ima); i += 1; continue
+        if g.na('WORKING-STORAGE', 'LINKAGE'):
+            break
+        i += 1
+    return out
+
+
 def fd_rec(go, hajime, owari):
     """FILE SECTION の「FD ファイル名 … 01 レコード名」の対応を取る。
 

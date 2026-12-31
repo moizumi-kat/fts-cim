@@ -933,5 +933,7 @@ def ugokasu(na, ire=None, byou=25, kakikomu=False, kai=None):
         #   （推測で桁を置いて、それらしく見せることはしない）。
         from . import gamen_cob
         kekka['gamen_cob'] = gamen_cob.hyo(na, rec)
-    kekka['kaita'] = {k: len(v) for k, v in kaita.items()}
+    # 0件のものは出さない（ＥＸＴＥＲＮＡＬ の共有で、書いていない
+    #   ファイルまで名前だけ並ぶため。2026-12-31）
+    kekka['kaita'] = {k: len(v) for k, v in kaita.items() if v}
     return kekka
