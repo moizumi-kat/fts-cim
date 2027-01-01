@@ -711,7 +711,7 @@ class Pgm:
             b = v if isinstance(v, bytes) else str(v).encode('cp932', 'replace')
             r.nama_ireru(k, b, kai)
             return
-        r.ireru(k.na, v, kai)
+        r.ireru_k(k, v, kai)          # 名前で引き直さない（kioku.ireru_k）
 
     def J(self, na):
         """88レベル（条件名）。いまは写していないので止める。"""
@@ -1402,28 +1402,37 @@ class Pgm:
         #   当たらない。しかも _hyo_settou が (r, k) を既に持っているので、
         #   S を通さず記憶域へ直接入れられる（S の最後の1行と同じ）。
         #   印の形をした文字列が万一入っていたら S に任せる＝結果は変わらない。
-        for na, r, k, retsu in self._hyo_settou(s):
-            if k.occurs:
-                for i in range(k.occurs):
-                    c = self._retsu_na(retsu, i + 1, fa.rec)
-                    if c:
-                        try:
-                            v = fa.rec[c]
-                            if isinstance(v, str) and v[:1] == '\x00':
-                                self.S(na, v, kai=i)
-                            else:
-                                r.ireru(k.na, v, i)
-                        except Exception:
-                            pass
-            elif retsu in fa.rec:
-                try:
-                    v = fa.rec[retsu]
-                    if isinstance(v, str) and v[:1] == '\x00':
-                        self.S(na, v)
-                    else:
-                        r.ireru(k.na, v, 0)
-                except Exception:
-                    pass
+        #   ★さらに、**割り当てを1回だけ決めて覚える**（2026-12-31）
+        #     接頭辞を調べ直し、繰返しの列名（`BASE_1` `BASE__1`）を組み直す
+        #     のは**レコードが変わっても同じ**。工程317 山積データの作成
+        #     （ＴＥＮＳＯ１ＣＦ）を測ると、20秒のうち **13.0秒がここ**
+        #     （46,535件ぶん）だった。形は覚えて、値だけ入れる。
+        #     入れるのも `ireru_k`（名前で引き直さない）にする。
+        tebiki = self._ireru_tebiki2.get(f) \
+            if hasattr(self, '_ireru_tebiki2') else None
+        if tebiki is None:
+            tebiki = []
+            for na, r, k, retsu in self._hyo_settou(s):
+                if k.occurs:
+                    for i in range(k.occurs):
+                        c = self._retsu_na(retsu, i + 1, fa.rec)
+                        if c:
+                            tebiki.append((na, r, k, c, i))
+                elif retsu in fa.rec:
+                    tebiki.append((na, r, k, retsu, 0))
+            if not hasattr(self, '_ireru_tebiki2'):
+                self._ireru_tebiki2 = {}
+            self._ireru_tebiki2[f] = tebiki
+        rec = fa.rec
+        for na, r, k, c, i in tebiki:
+            try:
+                v = rec[c]
+                if isinstance(v, str) and v[:1] == '\x00':
+                    self.S(na, v, kai=i)      # 印（SPACE 等）は S に任せる
+                else:
+                    r.ireru_k(k, v, i)
+            except Exception:
+                pass
 
     def _rec_ireru_01(self, f, fa):
         """接頭辞の無いファイルの読み取りを、**その 01 レコードへ**写す。
@@ -1436,33 +1445,52 @@ class Pgm:
         """
         if fa is None:
             return
-        for rna, r in self.ryoiki.items():
-            if f not in r.hyo:
-                continue
-            for na, k in r.hyo.items():
-                if not k.kata:
+        # ■ 割り当てを**1回だけ**決めて覚える（2026-12-31 実測で直した）
+        #   ここは「読んだ1件を項目へ配る」ところで、**レコードごとに
+        #   毎回** 記憶域を総なめし、項目名を `-`／全角ハイフンで切り直し、
+        #   繰返しの列名を組み直していた。**どれもレコードが変わっても
+        #   同じ**（形の話であって値の話ではない）。
+        #   工程90 未工程一覧表（ＫＵＭＩＫＦ４Ｏ）を測ると、20秒のうち
+        #   **14.5秒がここ**（受注項目を 29,168件 読んだぶん）だった。
+        #   形は1回決めて覚え、2件目からは覚えた並びに値を入れるだけにする。
+        tebiki = self._ireru_tebiki.get(f) if hasattr(self, '_ireru_tebiki') \
+            else None
+        if tebiki is None:
+            tebiki = []
+            for rna, r in self.ryoiki.items():
+                if f not in r.hyo:
                     continue
-                kouho = [na]
-                for sep in ('-', '\uff0d'):
-                    if sep in na:
-                        kouho.append(na.split(sep, 1)[1])
-                        break
-                for retsu in kouho:
-                    if k.occurs:
-                        for i in range(k.occurs):
-                            c = self._retsu_na(retsu, i + 1, fa.rec)
-                            if c:
-                                try:
-                                    self.S(na, fa.rec[c], kai=i, oya=rna)
-                                except Exception:
-                                    pass
-                    elif retsu in fa.rec:
-                        try:
-                            self.S(na, fa.rec[retsu], oya=rna)
-                        except Exception:
-                            pass
-                        break
-            return
+                for na, k in r.hyo.items():
+                    if not k.kata:
+                        continue
+                    kouho = [na]
+                    for sep in ('-', '\uff0d'):
+                        if sep in na:
+                            kouho.append(na.split(sep, 1)[1])
+                            break
+                    for retsu in kouho:
+                        if k.occurs:
+                            for i in range(k.occurs):
+                                c = self._retsu_na(retsu, i + 1, fa.rec)
+                                if c:
+                                    tebiki.append((na, rna, c, i))
+                        elif retsu in fa.rec:
+                            tebiki.append((na, rna, retsu, None))
+                            break
+                break                      # 最初に見つかった記憶域だけ
+            if not hasattr(self, '_ireru_tebiki'):
+                self._ireru_tebiki = {}
+            self._ireru_tebiki[f] = tebiki
+        rec = fa.rec
+        for na, rna, c, kai in tebiki:
+            try:
+                if kai is None:
+                    self.S(na, rec[c], oya=rna)
+                else:
+                    self.S(na, rec[c], kai=kai, oya=rna)
+            except Exception:
+                pass
+        return
 
     @staticmethod
     def _retsu_na(moto, n, rec):

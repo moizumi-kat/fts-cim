@@ -80,7 +80,12 @@ class Ryoiki:
     def nama_ireru(self, k, v, kai=0):
         i = self._ichi(k, kai)
         self._hamiru(k, i)
-        v = (v + b' ' * k.naga)[:k.naga]
+        # ★桁がぴったりなら、詰め直さない（2026-12-31）
+        #   `(v + b' ' * k.naga)[:k.naga]` は**毎回2つバイト列を作る**。
+        #   読んだレコードを項目へ配るところで1件あたり数十回呼ばれ、
+        #   工程90 では 280万回。長さが合っているときは何もしなくてよい。
+        if len(v) != k.naga:
+            v = (v + b' ' * k.naga)[:k.naga]
         self.b[i:i + k.naga] = v
 
     # ── 値として ────────────────────────────────
@@ -92,7 +97,15 @@ class Ryoiki:
         return b.decode('cp932', 'replace')
 
     def ireru(self, na, v, kai=0):
-        k = self.hyo[na]
+        return self.ireru_k(self.hyo[na], v, kai)
+
+    def ireru_k(self, k, v, kai=0):
+        """項目を**名前で引き直さずに**入れる（2026-12-31）。
+
+           `Pgm.S` は `_hiku` で項目を引いたあと `ireru(k.na, …)` と
+           **名前でもう一度引いて**いた。読んだレコードを配るところで
+           1件あたり数十回呼ばれるので、この二度引きが効く。
+        """
         if k.kata == '9':
             self.nama_ireru(k, self._kazu_byte(k, v), kai)
         elif v is None:

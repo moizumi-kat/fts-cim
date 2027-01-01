@@ -756,6 +756,52 @@ def _ire_na(ire, iri):
     return {'ire': out, 'kara': kara}
 
 
+def _naze_owaranai(na):
+    """終わらないときの、いちばんありそうな理由（2026-12-31）。"""
+    u = uketori(na)
+    if u:
+        return ('このプログラムは呼ぶ側（ＣＬ）から '
+                + '・'.join(u[:3])
+                + ' を受け取る作りです。区分が空だとどの枝にも入らず'
+                '終わらないので、下の「帳票を出す／処理の記録」から'
+                'ＣＬ の手順で動かしてください。')
+    if gamen_mochi(na):
+        return ('画面の入力待ちかもしれません。'
+                '上の「画面に条件を入れて動かす」から条件を入れてみてください。')
+    # 画面を持たない（＝帳票・処理）のに終わらないのは、たいてい件数。
+    #   打ち切りを延ばせば最後まで動くものが多い（2026-12-31 実測：
+    #   ＴＥＮＳＯ１ＣＦ 26秒／ＫＵＭＫＡＮ１Ｏ 63秒／Ｆ１０４２０ＰＢ 63秒）。
+    return ('件数が多いだけのことが多く、打ち切りを延ばせば最後まで'
+            '動きます。中身は下の「帳票を出す／処理の記録」から'
+            '条件を入れてご覧ください。')
+
+
+def uketori(na):
+    """そのプログラムが**呼ぶ側から受け取る項目**（ＵＳＩＮＧ）の名前。
+
+       ■ なぜ要るか（2026-12-31 実測・工程64 作業指示書出力）
+         Ｄ２００５２ＰＢ は
+             PROCEDURE DIVISION USING LINK-HAKKBN
+         で**指示書発行区分**を受け取り、本体は
+
+             PERFORM DATA-SEL-RTN UNTIL CSJI2-END = "END" OR CSJI4-END = "END"
+               IF LINK-HAKKBN = 1 … （通常発行の位置決め・END を立てる）
+               IF LINK-HAKKBN = 2 … （再発行の位置決め・END を立てる）
+
+         という作り。**区分が空だとどちらにも入らず END が立たない**ので、
+         何も起きないまま回り続ける。20秒で 1,963,143周（実測）。
+         ＣＬ（ＣＤ２Ｚ００５４．ＣＬ）は
+             CALL PGM-D20052PB.@LIBL,PARA-(?HAKKBN,?SDPNOF,?SDPNOT,…)
+         と渡しているので、**ＣＬ から動かせば通る**。
+         こういう原文は **71本**ある。打ち切ったときに、そう書いて
+         「帳票を出す」へご案内する。
+    """
+    try:
+        return list(getattr(_cls(na), 'UKETORI', []) or [])
+    except Exception:
+        return []
+
+
 def ugokasu(na, ire=None, byou=25, kakikomu=False, kai=None):
     """プログラム1本を動かして、画面と止まった場所を返す。
 
@@ -824,10 +870,8 @@ def ugokasu(na, ire=None, byou=25, kakikomu=False, kai=None):
                               % ('STOP RUN' if isinstance(e, StopRun)
                                  else 'EXIT PROGRAM'))
         except Yameta:
-            hako['tomatta'] = ('%d秒で終わらないので、やめました'
-                               '（画面の入力待ちかもしれません。'
-                               '上の「画面に条件を入れて動かす」から'
-                               '条件を入れてみてください）' % byou)
+            hako['tomatta'] = ('%d秒で終わらないので、やめました。%s'
+                               % (byou, _naze_owaranai(na)))
         except BaseException as e:            # noqa: BLE001
             # メッセージは切らない（原因は後ろに書いてあることが多い。
             #   2026-12-09 に取り込み側で実害が出た）
@@ -888,10 +932,8 @@ def ugokasu(na, ire=None, byou=25, kakikomu=False, kai=None):
                 th.join(2)
             except Exception:
                 pass
-        kekka['tomatta'] = ('%d秒で終わりませんでした'
-                            '（画面の入力待ちかもしれません。'
-                            '上の「画面に条件を入れて動かす」から'
-                            '条件を入れてみてください）' % byou)
+        kekka['tomatta'] = ('%d秒で終わりませんでした。%s'
+                            % (byou, _naze_owaranai(na)))
         # ★**ここで返さない**（2026-12-25）
         #   以前は時間切れのときだけ、下の「画面に書かれたものを切り分ける」
         #   を通らずに返していた。そのため**途中まで書けていた画面や帳票を
